@@ -1,0 +1,202 @@
+
+/* =========================================
+   BR.10 — Environment Engine Test Screen
+   ========================================= */
+
+.app {
+  position: relative;
+  isolation: isolate;
+
+  min-height: 100vh;
+  min-height: 100svh;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  overflow: hidden;
+  padding: var(--space-5);
+
+  background-color: var(--color-background);
+
+  transition:
+    background-color var(--duration-slow) ease;
+}
+
+/* =========================================
+   Environment background layers
+   ========================================= */
+
+.environment-backgrounds {
+  position: absolute;
+  inset: 0;
+
+  z-index: var(--z-background);
+
+  pointer-events: none;
+}
+
+.environment-background {
+  position: absolute;
+  inset: 0;
+
+  background-size: cover;
+  background-repeat: no-repeat;
+
+  opacity: 0;
+
+  transition:
+    opacity 900ms ease-in-out;
+}
+
+.environment-background.is-active {
+  opacity: 1;
+}
+
+/* Overlay improves text readability */
+.environment-overlay {
+  position: absolute;
+  inset: 0;
+
+  z-index: var(--z-background);
+
+  background: linear-gradient(
+    90deg,
+    rgba(0, 0, 0, 0.65) 0%,
+    rgba(0, 0, 0, 0.35) 45%,
+    rgba(0, 0, 0, 0.12) 100%
+  );
+
+  pointer-events: none;
+}
+
+
+/* =========================================
+   Foundation content
+   ========================================= */
+
+.foundation {
+  position: relative;
+  z-index: var(--z-content);
+
+  width: 100%;
+  max-width: 800px;
+
+  text-align: center;
+}
+
+.brand {
+  color: var(--color-primary);
+
+  font-family: var(--font-mono);
+  font-size: var(--text-base);
+  font-weight: var(--weight-medium);
+
+  letter-spacing: 0.2em;
+  margin-bottom: var(--space-5);
+
+  transition:
+    color var(--duration-normal) ease;
+}
+
+.foundation h1 {
+  font-size: clamp(2rem, 6vw, 5rem);
+  font-weight: var(--weight-medium);
+
+  line-height: 1.1;
+  letter-spacing: -0.05em;
+
+  transition:
+    color var(--duration-normal) ease;
+}
+
+.description {
+  color: var(--color-muted);
+  font-size: var(--text-base);
+
+  margin-top: var(--space-4);
+}
+
+/* =========================================
+   Environment information
+   ========================================= */
+
+.environment-info {
+  margin-top: var(--space-7);
+}
+
+.environment-label {
+  color: var(--color-muted);
+
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+
+  letter-spacing: 0.15em;
+}
+
+.environment-info h2 {
+  color: var(--color-primary);
+
+  font-size: var(--text-3xl);
+
+  margin-top: var(--space-2);
+
+  transition:
+    color var(--duration-normal) ease;
+}
+
+.environment-info p {
+  color: var(--color-muted);
+
+  font-size: var(--text-sm);
+
+  margin-top: var(--space-2);
+}
+
+
+/* =========================================
+   Development status
+   ========================================= */
+
+.status {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+
+  gap: var(--space-2);
+
+  margin-top: var(--space-7);
+
+  color: var(--color-muted);
+
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+}
+
+.status-dot {
+  width: 7px;
+  height: 7px;
+
+  background-color: var(--color-success);
+
+  border-radius: var(--radius-full);
+}
+
+/* =========================================
+   Accessibility
+   ========================================= */
+
+@media (prefers-reduced-motion: reduce) {
+  .app,
+  .environment-background,
+  .brand,
+  .foundation h1,
+  .environment-info h2,
+  .environment-button {
+    transition: none;
+  }
+
+  .environment-button:hover {
+    transform: none;
+  }
+}

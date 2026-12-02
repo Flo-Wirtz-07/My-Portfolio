@@ -1,0 +1,49 @@
+
+/* =========================================
+   BR.10 — Reusable Layout Classes
+   ========================================= */
+
+/* Consistent content width throughout the site */
+.container {
+  width: 100%;
+  max-width: calc(
+    var(--container-width) +
+    var(--container-padding) * 2
+  );
+
+  margin-inline: auto;
+  padding-inline: var(--container-padding);
+}
+
+/* Consistent vertical section spacing */
+.section {
+  position: relative;
+  padding-block: var(--section-spacing);
+}
+
+/* Full viewport section for our cinematic hero */
+.full-screen {
+  min-height: 100vh;
+  min-height: 100svh;
+}
+
+/* Reusable vertical layout */
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+/* Reusable horizontal layout */
+.cluster {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+/* Centre content on both axes */
+.center {
+  display: grid;
+  place-items: center;
+}

@@ -1,0 +1,429 @@
+/* ========================================
+   Navbar — Layout
+======================================== */
+
+.portfolio-header {
+  position: fixed;
+
+  top: 28px;
+  left: 4%;
+  right: 4%;
+
+  /* Three columns keep the navigation centered. */
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+
+  gap: 24px;
+
+  z-index: 1000;
+
+  /* Allow interaction with the background
+     outside the navbar components. */
+  pointer-events: none;
+}
+
+/* ========================================
+   Brand — Personal Avatar
+======================================== */
+
+/* Circular Liquid Glass container. */
+.navbar-brand {
+  /* Default avatar container size. */
+  --avatar-size: 56px;
+
+  justify-self: start;
+
+  width: var(--avatar-size);
+  height: var(--avatar-size);
+
+  min-width: var(--avatar-size);
+  min-height: var(--avatar-size);
+
+  max-width: var(--avatar-size);
+  max-height: var(--avatar-size);
+
+  box-sizing: border-box;
+
+  padding: 0;
+
+  border-radius: 50%;
+  overflow: hidden;
+
+  flex-shrink: 0;
+
+  pointer-events: auto;
+}
+
+/* Clickable Home button inside the glass. */
+.navbar-brand .brand-link {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: var(--avatar-size);
+  height: var(--avatar-size);
+
+  min-height: 0;
+
+  padding: 0;
+
+  box-sizing: border-box;
+
+  border-radius: 50%;
+  overflow: hidden;
+
+  text-decoration: none;
+}
+
+/* Personal avatar image. */
+.navbar-brand .brand-avatar {
+  display: block;
+
+  /* Leave a small gap around the image. */
+  width: calc(var(--avatar-size) - 4px);
+  height: calc(var(--avatar-size) - 4px);
+
+  max-width: calc(var(--avatar-size) - 4px);
+  max-height: calc(var(--avatar-size) - 4px);
+
+  /* Preserve the original image proportions. */
+  object-fit: contain;
+  object-position: center;
+
+  flex-shrink: 0;
+
+  user-select: none;
+  pointer-events: none;
+
+  /* Smooth, gradual hover animation. */
+  transition: transform 450ms
+    cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Gently enlarge the avatar on hover. */
+.brand-link:hover .brand-avatar {
+  transform: scale(1.08);
+}
+
+/* ========================================
+   Centre Navigation
+======================================== */
+
+.navbar-dock {
+  justify-self: center;
+
+  pointer-events: auto;
+}
+
+/* Container holding all navigation links. */
+.navbar-links {
+  display: flex;
+  align-items: center;
+
+  gap: 3px;
+  padding: 5px;
+}
+
+/* ========================================
+   Navigation Item
+======================================== */
+
+.navbar-link {
+  position: relative;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  gap: 8px;
+
+  min-height: 44px;
+  padding: 0 19px;
+
+  border-radius: 100px;
+
+  color: rgba(255, 255, 255, 0.76);
+
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1;
+
+  white-space: nowrap;
+  text-decoration: none;
+
+  transition: color 250ms ease;
+}
+
+/* Keep the icon and label above
+   the animated glass indicator. */
+.navbar-link-icon,
+.navbar-link-label {
+  position: relative;
+  z-index: 1;
+}
+
+/* Navigation icon animation. */
+.navbar-link-icon {
+  flex-shrink: 0;
+
+  transition:
+    color 300ms ease,
+    transform 300ms ease;
+}
+
+/* Hover state. */
+.navbar-link:hover {
+  color: #ffffff;
+}
+
+/* Subtle upward movement on hover. */
+.navbar-link:hover .navbar-link-icon {
+  transform: translateY(-1px);
+}
+
+/* Currently selected navigation item. */
+.navbar-link.is-active {
+  color: #ffffff;
+}
+
+/* Active icon inherits the environment color. */
+.navbar-link.is-active .navbar-link-icon {
+  color: var(--color-primary, #b9a0f5);
+}
+
+/* ========================================
+   Environment Controls
+======================================== */
+
+.navbar-controls {
+  justify-self: end;
+
+  pointer-events: auto;
+}
+
+/* ========================================
+   Accessibility
+======================================== */
+
+/* Visible outline for keyboard navigation. */
+.navbar-link:focus-visible {
+  outline: 2px solid
+    var(--color-primary, #b9a0f5);
+
+  outline-offset: 3px;
+}
+
+/* Keep the avatar focus outline inside
+   the circular container to avoid clipping. */
+.brand-link:focus-visible {
+  outline: 2px solid
+    var(--color-primary, #b9a0f5);
+
+  outline-offset: -3px;
+}
+
+/* ========================================
+   Tablet
+   Screen width: 851px – 1100px
+======================================== */
+
+@media (max-width: 1100px) {
+  .portfolio-header {
+    left: 3%;
+    right: 3%;
+
+    gap: 14px;
+  }
+
+  /* Compact avatar for tablet screens. */
+  .navbar-brand {
+    --avatar-size: 50px;
+  }
+
+  /* Reduce navigation spacing. */
+  .navbar-link {
+    padding: 0 12px;
+
+    font-size: 12px;
+    gap: 6px;
+  }
+}
+
+/* ========================================
+   Mobile
+   Screen width: 850px and below
+======================================== */
+
+@media (max-width: 850px) {
+  .portfolio-header {
+    top: 18px;
+    left: 18px;
+    right: 18px;
+
+    /* Avatar on the left,
+       environment controls on the right. */
+    grid-template-columns: 1fr 1fr;
+  }
+
+  /* Position avatar in the top-left corner. */
+  .navbar-brand {
+    --avatar-size: 48px;
+
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  /* Position environment controls
+     in the top-right corner. */
+  .navbar-controls {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  /* Move navigation to a floating bottom dock. */
+  .navbar-dock {
+    position: fixed;
+
+    left: 50%;
+
+    /* Respect mobile device safe areas. */
+    bottom: max(
+      20px,
+      env(safe-area-inset-bottom)
+    );
+
+    transform: translateX(-50%);
+
+    max-width: calc(100vw - 20px);
+  }
+
+  /* Compact spacing between navigation items. */
+  .navbar-links {
+    gap: 2px;
+    padding: 5px;
+  }
+
+  /* Stack icons above their labels. */
+  .navbar-link {
+    flex-direction: column;
+
+    min-width: 56px;
+    min-height: 52px;
+
+    padding: 7px;
+    gap: 5px;
+
+    font-size: 10px;
+  }
+
+  /* Mobile navigation icon dimensions. */
+  .navbar-link-icon {
+    width: 19px;
+    height: 19px;
+  }
+}
+
+/* ========================================
+   Small Mobile
+   Screen width: 380px and below
+======================================== */
+
+@media (max-width: 380px) {
+  .navbar-link {
+    min-width: 48px;
+
+    padding: 6px;
+
+    font-size: 9px;
+  }
+}
+
+/* ========================================
+   Desktop — Premium Navbar Dimensions
+   Screen width: 1101px and above
+======================================== */
+
+@media (min-width: 1101px) {
+  .portfolio-header {
+    top: 36px;
+    left: 4%;
+    right: 4%;
+
+    gap: 32px;
+  }
+
+  /* Match the desktop navigation height. */
+  .navbar-brand {
+    --avatar-size: 68px;
+  }
+
+  /* Navigation container. */
+  .navbar-links {
+    gap: 5px;
+    padding: 6px;
+  }
+
+  /* Larger desktop navigation items. */
+  .navbar-link {
+    min-height: 56px;
+    padding: 0 28px;
+
+    font-size: 16px;
+    font-weight: 500;
+
+    gap: 10px;
+  }
+
+  /* Desktop navigation icons. */
+  .navbar-link-icon {
+    width: 21px;
+    height: 21px;
+  }
+}
+
+/* ========================================
+   Large Desktop / Ultrawide Displays
+   Screen width: 1600px and above
+======================================== */
+
+@media (min-width: 1600px) {
+  /* Match the larger navigation capsule. */
+  .navbar-brand {
+    --avatar-size: 74px;
+  }
+
+  /* Increase navigation spacing. */
+  .navbar-link {
+    min-height: 62px;
+    padding: 0 34px;
+
+    font-size: 17px;
+  }
+
+  /* Larger navigation icons. */
+  .navbar-link-icon {
+    width: 22px;
+    height: 22px;
+  }
+}
+
+/* ========================================
+   Reduced Motion Accessibility
+======================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  .portfolio-header * {
+    transition: none;
+  }
+
+  /* Disable avatar zoom. */
+  .brand-link:hover .brand-avatar {
+    transform: none;
+  }
+
+  /* Disable icon movement. */
+  .navbar-link:hover .navbar-link-icon {
+    transform: none;
+  }
+}

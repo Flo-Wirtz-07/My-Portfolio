@@ -1,0 +1,57 @@
+
+/* =========================================
+   BR.10 — Global Typography
+   ========================================= */
+
+body {
+  font-family: var(--font-primary);
+  font-size: var(--text-base);
+  font-weight: var(--weight-regular);
+  line-height: 1.6;
+}
+
+/* Default heading styles */
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  color: var(--color-text);
+  font-weight: var(--weight-medium);
+  line-height: 1.15;
+  letter-spacing: -0.04em;
+}
+
+/* Paragraph styling */
+p {
+  line-height: 1.7;
+}
+
+/* Links inherit their surrounding text colour */
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+/* Technical text uses our monospace font */
+code,
+pre,
+.mono {
+  font-family: var(--font-mono);
+}
+
+/* Reusable text utilities */
+.text-muted {
+  color: var(--color-muted);
+}
+
+.text-accent {
+  color: var(--color-primary);
+}
+
+/* Selected text appearance */
+::selection {
+  background-color: var(--color-primary);
+  color: var(--color-background);
+}

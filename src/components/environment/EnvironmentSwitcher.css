@@ -1,0 +1,167 @@
+/* ========================================
+   Environment Controls
+======================================== */
+
+.environment-options {
+  display: flex;
+  align-items: center;
+
+  gap: 3px;
+  padding: 5px;
+}
+
+.environment-option {
+  position: relative;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 44px;
+  height: 44px;
+
+  padding: 0;
+
+  border: 0;
+  border-radius: 50%;
+
+  background: transparent;
+
+  color: rgba(255, 255, 255, 0.65);
+
+  cursor: pointer;
+
+  transition: color 300ms ease;
+}
+
+.environment-icon {
+  position: relative;
+  z-index: 1;
+
+  transition: transform 300ms ease;
+}
+
+.environment-option:hover {
+  color: #ffffff;
+}
+
+.environment-option:hover .environment-icon {
+  transform: scale(1.08);
+}
+
+.environment-option.is-active {
+  color: var(--color-primary, #b9a0f5);
+}
+
+/* ========================================
+   Tooltip
+======================================== */
+
+.environment-tooltip {
+  position: absolute;
+
+  top: calc(100% + 18px);
+  left: 50%;
+
+  z-index: 10;
+
+  padding: 7px 12px;
+
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 8px;
+
+  background: rgba(15, 15, 20, 0.8);
+
+  backdrop-filter: blur(16px);
+
+  color: #ffffff;
+
+  font-size: 11px;
+  font-weight: 500;
+  white-space: nowrap;
+
+  opacity: 0;
+  visibility: hidden;
+
+  transform: translate(-50%, -5px);
+
+  pointer-events: none;
+
+  transition:
+    opacity 200ms ease,
+    visibility 200ms ease,
+    transform 200ms ease;
+}
+
+.environment-option:hover .environment-tooltip,
+.environment-option:focus-visible .environment-tooltip {
+  opacity: 1;
+  visibility: visible;
+
+  transform: translate(-50%, 0);
+}
+
+.environment-option:focus-visible {
+  outline: 2px solid
+    var(--color-primary, #b9a0f5);
+
+  outline-offset: 3px;
+}
+
+/* ========================================
+   Mobile
+======================================== */
+
+@media (max-width: 600px) {
+  .environment-option {
+    width: 37px;
+    height: 37px;
+  }
+
+  .environment-icon {
+    width: 18px;
+    height: 18px;
+  }
+}
+
+/* ========================================
+   Desktop — Environment Controls
+======================================== */
+
+@media (min-width: 1101px) {
+  .environment-options {
+    padding: 6px;
+    gap: 5px;
+  }
+
+  .environment-option {
+    width: 56px;
+    height: 56px;
+  }
+
+  .environment-icon {
+    width: 25px;
+    height: 25px;
+  }
+
+  .environment-tooltip {
+    font-size: 13px;
+    padding: 9px 15px;
+  }
+}
+
+/* ========================================
+   Large Desktop / Ultrawide Displays
+======================================== */
+
+@media (min-width: 1600px) {
+  .environment-option {
+    width: 62px;
+    height: 62px;
+  }
+
+  .environment-icon {
+    width: 27px;
+    height: 27px;
+  }
+}

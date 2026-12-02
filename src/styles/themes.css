@@ -1,0 +1,70 @@
+
+/* =========================================
+   BR.10 — Environment Themes
+   ========================================= */
+
+/* Environment 01 — Elysium */
+:root[data-environment="elysium"] {
+  --color-background: #09090e;
+  --color-surface: #15131f;
+
+  --color-primary: #c4a7e7;
+  --color-secondary: #625478;
+
+  --color-text: #f0edf5;
+  --color-muted: #9b96a6;
+
+  --color-border: rgba(196, 167, 231, 0.12);
+  --color-glow: rgba(196, 167, 231, 0.18);
+}
+
+/* Environment 02 — Genesis */
+:root[data-environment="genesis"] {
+  --color-background: #10080d;
+  --color-surface: #211019;
+
+  --color-primary: #e8a0bf;
+  --color-secondary: #85445f;
+
+  --color-text: #f5eaf0;
+  --color-muted: #b89ba9;
+
+  --color-border: rgba(232, 160, 191, 0.12);
+  --color-glow: rgba(232, 160, 191, 0.18);
+}
+
+/* Environment 03 — Aeternum */
+:root[data-environment="aeternum"] {
+  --color-background: #050a14;
+  --color-surface: #0d192a;
+
+  --color-primary: #83b4f5;
+  --color-secondary: #345c91;
+
+  --color-text: #e8f0fc;
+  --color-muted: #92a5be;
+
+  --color-border: rgba(131, 180, 245, 0.12);
+  --color-glow: rgba(131, 180, 245, 0.18);
+}
+
+/* Smooth global colour transitions */
+body {
+  transition:
+    background-color var(--duration-slow) ease,
+    color var(--duration-normal) ease;
+}
+
+/* Environment-aware scrollbar */
+html {
+  scrollbar-color:
+    var(--color-secondary)
+    var(--color-background);
+}
+
+/* Accessibility */
+@media (prefers-reduced-motion: reduce) {
+  body {
+    transition: none;
+  }
+}
