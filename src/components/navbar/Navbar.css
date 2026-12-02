@@ -32,6 +32,9 @@
   /* Default avatar container size. */
   --avatar-size: 56px;
 
+  /* Environment colour intensity. */
+  --avatar-tint: 20%;
+
   justify-self: start;
 
   width: var(--avatar-size);
@@ -53,6 +56,16 @@
   flex-shrink: 0;
 
   pointer-events: auto;
+
+  /* Environment-adaptive glass background. */
+  background: color-mix(
+    in srgb,
+    var(--color-primary, #b9a0f5) var(--avatar-tint),
+    transparent
+  );
+
+  /* Smooth transition between environments. */
+  transition: background-color 600ms ease;
 }
 
 /* Clickable Home button inside the glass. */
@@ -74,6 +87,9 @@
   overflow: hidden;
 
   text-decoration: none;
+
+  /* Allow the environment glass to show through. */
+  background: transparent;
 }
 
 /* Personal avatar image. */
@@ -95,6 +111,9 @@
 
   user-select: none;
   pointer-events: none;
+
+  /* Keep the image background transparent. */
+  background: transparent;
 
   /* Smooth, gradual hover animation. */
   transition: transform 450ms
@@ -413,6 +432,7 @@
 ======================================== */
 
 @media (prefers-reduced-motion: reduce) {
+  .portfolio-header,
   .portfolio-header * {
     transition: none;
   }
