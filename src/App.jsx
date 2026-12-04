@@ -1,166 +1,48 @@
-/* ========================================
-   BR.10 — Application Entry Component
-
-   Manages independent page navigation
-   and provides a persistent Navbar.
-======================================== */
-
-import { useEffect, useState } from "react";
-
+/* ============================================================
+   BR.10 — Application entry
+   Keeps navigation outside the animated scene and synchronizes
+   URL hashes with the requested ASCII SHIFT destination.
+   ============================================================ */
+import { useCallback, useEffect, useState } from "react";
 import Navbar from "./components/navbar/Navbar";
 import About from "./components/about/About";
-
+import { getCurrentPage, pageOrder } from "./data/navigation";
 import "./App.css";
 
-
-/* ========================================
-   Page Configuration
-======================================== */
-
+// Public destinations only. Other strategies remain in AsciiMirror.
 const PAGES = {
-
-  home: {
-    strategy: "collapse",
-    mirrored: false,
-  },
-
-  about: {
-    strategy: "mirror",
-    mirrored: true,
-  },
-
-  projects: {
-    strategy: "assembly",
-    mirrored: false,
-  },
-
-  playground: {
-    strategy: "glitch",
-    mirrored: true,
-  },
-
-  contact: {
-    strategy: "signal",
-    mirrored: false,
-  },
-
+  home: { strategy: "collapse", mirrored: false },
+  about: { strategy: "mirror", mirrored: true },
+  projects: { strategy: "assembly", mirrored: false },
 };
 
+export default function App() {
+  const [requestedPage, setRequestedPage] = useState(getCurrentPage);
 
-/* ========================================
-   Resolve Current Page
-
-   Supports direct URLs, browser history
-   and the existing Navbar hash links.
-======================================== */
-
-function getCurrentPage() {
-
-  const hash = window.location.hash
-    .replace(/^#\/?/, "")
-    .toLowerCase();
-
-  return Object.hasOwn(PAGES, hash)
-    ? hash
-    : "home";
-
-}
-
-
-/* ========================================
-   Application
-======================================== */
-
-function App() {
-
-  /* Requested destination page. */
-
-  const [requestedPage, setRequestedPage] =
-    useState(getCurrentPage);
-
-
-  /* ========================================
-     Navigation Listener
-
-     The existing Navbar updates the URL
-     hash. Listen for these changes without
-     modifying its visual implementation.
-  ======================================== */
-
+  // Browser Back/Forward and direct hash links share the same handler.
   useEffect(() => {
-
-    function handleNavigation() {
-
+    function syncPage() {
       setRequestedPage(getCurrentPage());
-
     }
-
-    window.addEventListener(
-      "hashchange",
-      handleNavigation
-    );
-
-    return () => {
-
-      window.removeEventListener(
-        "hashchange",
-        handleNavigation
-      );
-
-    };
-
+    window.addEventListener("hashchange", syncPage);
+    return () => window.removeEventListener("hashchange", syncPage);
   }, []);
 
-
-  /* ========================================
-     Programmatic Navigation
-
-     Allows Hero buttons and future page
-     components to request a destination.
-  ======================================== */
-
-  function navigate(page) {
-
-    if (!Object.hasOwn(PAGES, page)) return;
-
-    window.location.hash = page;
-
-  }
-
-
-  /* ========================================
-     Application Layout
-  ======================================== */
+  // A stable callback avoids reinstalling the wheel listener unnecessarily.
+  const navigate = useCallback((page) => {
+    if (pageOrder.includes(page)) window.location.hash = page;
+  }, []);
 
   return (
-
     <>
-
-      {/* Persistent floating navigation. */}
-
-      <Navbar />
-
-
-      {/* Shared cinematic page controller. */}
-
+      <Navbar activeSection={requestedPage} />
       <main className="app">
-
         <About
-
           requestedPage={requestedPage}
-
           pageConfig={PAGES}
-
           onNavigate={navigate}
-
         />
-
       </main>
-
     </>
-
   );
-
 }
-
-export default App;

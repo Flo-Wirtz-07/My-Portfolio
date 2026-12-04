@@ -1,0 +1,973 @@
+/* ============================================================
+   COMPONENT: SOCIAL ORBIT
+   FILE: SocialOrbit.css
+   PROJECT: BR.10 — Beyond the Binary
+   ============================================================
+
+   PURPOSE
+   ------------------------------------------------------------
+   Provides an interactive social navigation menu attached
+   to the personal chibi avatar in the portfolio navbar.
+
+   When activated, social media buttons expand from the
+   avatar into a downward-right circular arrangement.
+
+   DESIGN PRINCIPLES
+   ------------------------------------------------------------
+   1. Preserve the original navbar layout.
+   2. Adapt glass colours to the selected environment.
+   3. Apply bloom-ball materials only to social buttons.
+   4. Maintain smooth opening and closing animations.
+   5. Support desktop, tablet and mobile screen sizes.
+   6. Respect user accessibility preferences.
+
+   DEPENDENCIES
+   ------------------------------------------------------------
+   SocialOrbit.jsx
+       Handles menu state, social links and interactions.
+
+   Navbar.css
+       Provides the original navbar and avatar styling.
+
+   socials.js
+       Defines social platforms, colours and orbit angles.
+
+   themes.css / environment styling
+       Provides the active environment's primary colour.
+
+   ============================================================ */
+
+
+/* ============================================================
+   01. ROOT CONTAINER & CONFIGURATION
+   ============================================================ */
+
+.social-orbit {
+  /*
+   * Component-level design tokens.
+   *
+   * These variables control the dimensions of the avatar,
+   * social buttons and circular expansion path.
+   *
+   * Responsive overrides are defined at the bottom of
+   * this stylesheet.
+   */
+
+  --avatar-size: 76px;
+  --orbit-radius: 136px;
+  --orb-size: 44px;
+
+  /*
+   * Establish a local positioning context for all orbit
+   * elements without affecting the surrounding navbar.
+   */
+
+  position: relative;
+
+  /*
+   * Place the avatar inside the first column of the
+   * original three-column navbar layout.
+   */
+
+  grid-column: 1;
+  grid-row: 1;
+
+  justify-self: start;
+
+  /* Keep the container square to maintain a circular avatar. */
+
+  width: var(--avatar-size);
+  height: var(--avatar-size);
+
+  /*
+   * Prevent the invisible container from intercepting
+   * interactions with the underlying portfolio.
+   *
+   * Interactive children explicitly enable pointer events.
+   */
+
+  pointer-events: none;
+
+  /* Keep the social orbit above neighbouring navbar elements. */
+
+  z-index: 3;
+}
+
+
+/* ============================================================
+   02. PERSONAL AVATAR
+   ============================================================ */
+
+.social-orbit .navbar-brand {
+  /*
+   * Inherit the avatar dimensions from the orbit container.
+   *
+   * This overrides the avatar's independent size variable
+   * defined in Navbar.css, keeping both components in sync.
+   */
+
+  --avatar-size: inherit;
+
+  position: relative;
+
+  /*
+   * Keep the avatar above the orbit guide and invisible
+   * interaction bridge.
+   */
+
+  z-index: 3;
+
+  /* Restore interaction for the avatar button. */
+
+  pointer-events: auto;
+}
+
+
+/* ============================================================
+   03. INVISIBLE INTERACTION BRIDGE
+   ============================================================ */
+
+/*
+ * The bridge prevents the social menu from closing when
+ * the pointer travels between the avatar and social buttons.
+ *
+ * Without this region, moving through the empty space
+ * between buttons could trigger the pointer-leave handler
+ * and prematurely collapse the menu.
+ */
+
+.orbit-bridge {
+  /* Disable the interaction region while the menu is closed. */
+
+  display: none;
+
+  position: absolute;
+
+  top: 0;
+  left: 0;
+
+  /*
+   * Horizontal coverage:
+   *
+   * Avatar radius
+   * + orbit radius
+   * + social button radius
+   * + additional interaction tolerance.
+   */
+
+  width: calc(
+    var(--avatar-size) / 2 +
+    var(--orbit-radius) +
+    var(--orb-size) / 2 +
+    8px
+  );
+
+  /*
+   * Vertical coverage follows the same principle, with
+   * slightly more tolerance below the social buttons.
+   */
+
+  height: calc(
+    var(--avatar-size) / 2 +
+    var(--orbit-radius) +
+    var(--orb-size) / 2 +
+    12px
+  );
+}
+
+/*
+ * SocialOrbit.jsx applies the is-open class when the
+ * menu is expanded.
+ */
+
+.is-open .orbit-bridge {
+  display: block;
+
+  pointer-events: auto;
+}
+
+
+/* ============================================================
+   04. DECORATIVE ORBIT ARC
+   ============================================================ */
+
+/*
+ * A subtle quarter-circle guide visually connects the
+ * avatar with the expanded social media buttons.
+ *
+ * Unlike a centred semicircular orbit, this arrangement
+ * expands downwards and towards the right, preventing
+ * social buttons from extending beyond the left screen edge.
+ */
+
+.orbit-arc {
+  position: absolute;
+
+  /* Start the arc at the centre of the avatar. */
+
+  top: 50%;
+  left: 50%;
+
+  width: var(--orbit-radius);
+  height: var(--orbit-radius);
+
+  /*
+   * Use the active environment colour at reduced intensity.
+   *
+   * Lavender acts as a fallback when the environment's
+   * primary colour variable is unavailable.
+   */
+
+  border-right: 1px solid
+    color-mix(
+      in srgb,
+      var(--color-primary, #c4a7e7) 35%,
+      transparent
+    );
+
+  border-bottom: 1px solid
+    color-mix(
+      in srgb,
+      var(--color-primary, #c4a7e7) 35%,
+      transparent
+    );
+
+  /* Round only the bottom-right corner into a quarter-circle. */
+
+  border-radius: 0 0 100% 0;
+
+  /*
+   * The collapsed arc begins at 60% of its final size.
+   *
+   * Scaling from the top-left corner keeps the animation
+   * anchored to the centre of the avatar.
+   */
+
+  transform: scale(0.6);
+  transform-origin: top left;
+
+  opacity: 0;
+
+  /*
+   * Animate geometry and visibility independently.
+   *
+   * The shorter opacity duration creates a gentle fade
+   * while the arc expands towards its final dimensions.
+   */
+
+  transition:
+    transform 450ms ease,
+    opacity 250ms ease;
+
+  /* The decorative arc must never intercept interactions. */
+
+  pointer-events: none;
+}
+
+/* Expanded orbit guide. */
+
+.is-open .orbit-arc {
+  opacity: 0.65;
+
+  transform: scale(1);
+}
+
+
+/* ============================================================
+   05. SOCIAL LINKS POSITIONING
+   ============================================================ */
+
+/*
+ * The links layer occupies the avatar's positioning context.
+ *
+ * Individual social buttons are positioned independently
+ * using absolute positioning and calculated translations.
+ */
+
+.orbit-links {
+  position: absolute;
+
+  inset: 0;
+
+  pointer-events: none;
+}
+
+
+/* ------------------------------------------------------------
+   05.1. Individual Orbit Position
+   ------------------------------------------------------------ */
+
+.orbit-position {
+  position: absolute;
+
+  /*
+   * Initially position every social button at the centre
+   * of the avatar.
+   */
+
+  top: 50%;
+  left: 50%;
+
+  width: var(--orb-size);
+  height: var(--orb-size);
+
+  /*
+   * Absolute positioning aligns the top-left corner of
+   * each button with the avatar centre.
+   *
+   * A negative half-size margin compensates for this,
+   * aligning the button's actual centre instead.
+   */
+
+  margin: calc(var(--orb-size) / -2);
+
+  /* All buttons start at the same collapsed origin. */
+
+  transform: translate(0, 0);
+
+  /*
+   * The custom cubic-bezier curve provides a quick initial
+   * expansion followed by a gradual deceleration.
+   *
+   * --orbit-reverse is supplied by SocialOrbit.jsx and
+   * controls the staggered closing sequence.
+   */
+
+  transition:
+    transform
+    480ms
+    cubic-bezier(0.22, 1, 0.36, 1)
+    var(--orbit-reverse);
+
+  pointer-events: none;
+}
+
+
+/* ------------------------------------------------------------
+   05.2. Expanded Orbit Position
+   ------------------------------------------------------------ */
+
+.is-open .orbit-position {
+  /*
+   * Calculate each button's final Cartesian coordinates.
+   *
+   * SocialOrbit.jsx supplies the directional values:
+   *
+   * --orbit-x = horizontal direction
+   * --orbit-y = vertical direction
+   *
+   * Multiplying these values by the orbit radius positions
+   * each button along its assigned circular trajectory.
+   */
+
+  transform: translate(
+    calc(var(--orbit-radius) * var(--orbit-x)),
+    calc(var(--orbit-radius) * var(--orbit-y))
+  );
+
+  /*
+   * Override the closing delay with the opening delay.
+   *
+   * Each button receives a different delay, creating the
+   * staggered expansion effect.
+   */
+
+  transition-delay: var(--orbit-delay);
+}
+
+
+/* ------------------------------------------------------------
+   05.3. Motion Wrapper
+   ------------------------------------------------------------ */
+
+/*
+ * Framer Motion controls the inner wrapper's scale and
+ * opacity independently of the CSS positioning animation.
+ *
+ * Separating these responsibilities prevents the positioning
+ * transform from conflicting with the motion transform.
+ */
+
+.orbit-motion {
+  width: 100%;
+  height: 100%;
+}
+
+
+/* ============================================================
+   06. SOCIAL BUTTON — BASE STYLING
+   ============================================================ */
+
+.social-ball {
+  position: relative;
+
+  display: block;
+
+  width: 100%;
+  height: 100%;
+
+  border-radius: 50%;
+
+  color: white;
+  text-decoration: none;
+
+  /*
+   * Collapsed buttons must not remain clickable even when
+   * they are visually hidden behind the avatar.
+   */
+
+  pointer-events: none;
+
+  /*
+   * Hover and press interactions use a separate transform
+   * from the outer positioning wrapper.
+   */
+
+  transition:
+    transform 350ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Enable social button interactions only when expanded. */
+
+.is-open .social-ball {
+  pointer-events: auto;
+}
+
+/*
+ * Enlarge the hovered button by 12% to provide clear
+ * visual feedback without changing the orbit layout.
+ */
+
+.social-ball:hover {
+  transform: scale(1.12);
+}
+
+/*
+ * Compress the button while pressed to simulate a
+ * tactile, spring-like interaction.
+ */
+
+.social-ball:active {
+  transform: scale(0.82);
+}
+
+/*
+ * Social platforms without configured URLs remain visible
+ * but should not display a misleading clickable cursor.
+ */
+
+.social-ball[aria-disabled="true"] {
+  cursor: default;
+}
+
+
+/* ============================================================
+   07. BLOOM-BALL GLASS MATERIAL
+   ============================================================ */
+
+/*
+ * Each social button consists of multiple visual layers:
+ *
+ * 1. Outer glass shell
+ * 2. Coloured rear sphere
+ * 3. Coloured front sphere
+ * 4. Social platform logo
+ * 5. Glass reflection
+ * 6. Specular bloom highlight
+ *
+ * Combining these layers creates the appearance of a
+ * three-dimensional glass sphere using CSS alone.
+ */
+
+
+/* ------------------------------------------------------------
+   07.1. Outer Glass Shell
+   ------------------------------------------------------------ */
+
+.orb-shell {
+  position: absolute;
+
+  inset: 0;
+
+  border-radius: 50%;
+
+  /* Clip all internal material layers to the circular shell. */
+
+  overflow: hidden;
+
+  display: grid;
+  place-items: center;
+
+  /*
+   * Rotate the material layers to create a diagonal
+   * lighting direction.
+   *
+   * The platform logo receives an opposite rotation
+   * to remain upright.
+   */
+
+  transform: rotate(-45deg);
+
+  /*
+   * Asymmetric borders simulate directional light hitting
+   * one side of the glass sphere more strongly.
+   */
+
+  border-right: 2px solid #ffffff70;
+  border-left: 2px solid #ffffff18;
+
+  /*
+   * Blend a small amount of the active environment colour
+   * into the translucent glass material.
+   */
+
+  background: color-mix(
+    in srgb,
+    var(--color-primary, #c4a7e7) 9%,
+    #ffffff08
+  );
+
+  /*
+   * Outer shadow provides depth.
+   * Inner shadow creates subtle glass-edge illumination.
+   */
+
+  box-shadow:
+    0 5px 14px #0006,
+    inset 0 0 6px #ffffff12;
+
+  /* Blur the portfolio background behind the glass shell. */
+
+  backdrop-filter: blur(7px);
+}
+
+
+/* ------------------------------------------------------------
+   07.2. Rear Coloured Sphere
+   ------------------------------------------------------------ */
+
+.orb-back {
+  position: relative;
+
+  /*
+   * Keep the coloured material above the reflection layer
+   * so the social logo remains clearly visible.
+   */
+
+  z-index: 1;
+
+  display: grid;
+  place-items: center;
+
+  width: 72%;
+
+  aspect-ratio: 1;
+
+  border-radius: 50%;
+
+  /*
+   * Platform-specific colours are supplied through CSS
+   * variables generated by SocialOrbit.jsx.
+   */
+
+  background: linear-gradient(
+    135deg,
+    var(--orb-base),
+    var(--orb-light)
+  );
+
+  /* Add depth between the inner sphere and outer shell. */
+
+  box-shadow: -3px 3px 8px #0008;
+}
+
+
+/* ------------------------------------------------------------
+   07.3. Front Coloured Sphere
+   ------------------------------------------------------------ */
+
+.orb-front {
+  display: grid;
+  place-items: center;
+
+  width: 84%;
+
+  aspect-ratio: 1;
+
+  border-radius: 50%;
+
+  /*
+   * Reverse the rear sphere's gradient direction.
+   *
+   * Opposing gradients create a layered lighting effect
+   * and make the material appear more three-dimensional.
+   */
+
+  background: linear-gradient(
+    135deg,
+    var(--orb-light),
+    var(--orb-base)
+  );
+}
+
+
+/* ------------------------------------------------------------
+   07.4. Platform Logo
+   ------------------------------------------------------------ */
+
+.social-ball .orbit-icon {
+  position: relative;
+
+  z-index: 2;
+
+  width: 68%;
+  height: 68%;
+
+  /*
+   * Preserve the logo's dimensions when rendered inside
+   * a constrained layout.
+   */
+
+  flex-shrink: 0;
+
+  /*
+   * Maintain a solid white platform mark for contrast
+   * against the coloured glass material.
+   */
+
+  color: #fff;
+  fill: #fff;
+  stroke: none;
+
+  /*
+   * Counteract the outer shell's -45-degree rotation,
+   * keeping the platform logo visually upright.
+   */
+
+  transform: rotate(45deg);
+
+  opacity: 1;
+
+  transition:
+    opacity 300ms,
+    filter 300ms;
+}
+
+/*
+ * Some platform icons use outlined SVG groups instead
+ * of solid filled paths.
+ *
+ * Preserve their transparent interiors and white outlines.
+ */
+
+.social-ball .orbit-icon g[fill="none"] {
+  fill: none;
+  stroke: #fff;
+}
+
+
+/* ------------------------------------------------------------
+   07.5. Glass Reflection
+   ------------------------------------------------------------ */
+
+.orb-glass {
+  position: absolute;
+
+  inset: 0;
+
+  /*
+   * Use a restrained white reflection instead of a bright
+   * opaque highlight that could obscure the platform logo.
+   */
+
+  background: linear-gradient(
+    90deg,
+    transparent,
+    #ffffff38
+  );
+
+  /*
+   * Shift the reflection towards the upper portion of
+   * the sphere to simulate overhead lighting.
+   */
+
+  transform: translateY(-55%);
+
+  transition:
+    transform 450ms cubic-bezier(0.22, 1, 0.36, 1);
+
+  pointer-events: none;
+}
+
+
+/* ------------------------------------------------------------
+   07.6. Specular Bloom Highlight
+   ------------------------------------------------------------ */
+
+/*
+ * A small point of light adds a polished glass appearance.
+ *
+ * Multiple low-opacity shadows create a soft glow without
+ * introducing an excessively bright reflection.
+ */
+
+.orb-bloom {
+  position: absolute;
+
+  top: 8%;
+  right: 23%;
+
+  width: 2px;
+  height: 2px;
+
+  background: #ffffff90;
+
+  border-radius: 50%;
+
+  box-shadow:
+    0 0 4px 1px #ffffff50,
+    0 0 7px 2px #ffffff20;
+
+  pointer-events: none;
+}
+
+
+/* ============================================================
+   08. PLATFORM-SPECIFIC MATERIAL OVERRIDES
+   ============================================================ */
+
+/*
+ * GitHub uses a dedicated graphite gradient to maintain
+ * strong contrast with the white Octocat logo.
+ *
+ * Other platforms use their configured brand colours.
+ */
+
+.social-ball[aria-label="GitHub"] .orb-front {
+  background: linear-gradient(
+    135deg,
+    #41414b,
+    #141419
+  );
+}
+
+
+/* ============================================================
+   09. GLASS MATERIAL INTERACTIONS
+   ============================================================ */
+
+/*
+ * Move the reflection slightly when hovered to simulate
+ * light shifting across the surface of the glass sphere.
+ */
+
+.social-ball:hover .orb-glass {
+  transform: translateY(-45%);
+}
+
+/*
+ * Add a subtle glow around the platform logo.
+ *
+ * Keep the logo fully opaque throughout the interaction
+ * to preserve readability.
+ */
+
+.social-ball:hover .orbit-icon {
+  opacity: 1;
+
+  filter: drop-shadow(0 0 2px #ffffff60);
+}
+
+
+/* ============================================================
+   10. SOCIAL PLATFORM TOOLTIPS
+   ============================================================ */
+
+/*
+ * Tooltips identify the social platform without permanently
+ * displaying text around the avatar.
+ *
+ * Left alignment is intentional because the avatar is
+ * positioned near the left edge of the viewport.
+ */
+
+.orbit-tooltip {
+  position: absolute;
+
+  /*
+   * Position the tooltip 8px below its associated
+   * social media button.
+   */
+
+  top: calc(100% + 8px);
+  left: 0;
+
+  /*
+   * Begin slightly above the final position so the tooltip
+   * can gently slide down while fading into view.
+   */
+
+  transform: translateY(-4px);
+
+  opacity: 0;
+  visibility: hidden;
+
+  padding: 7px 10px;
+
+  background: #101018ed;
+
+  border: 1px solid #ffffff25;
+  border-radius: 8px;
+
+  font-size: 11px;
+
+  /* Prevent short platform labels from wrapping. */
+
+  white-space: nowrap;
+
+  transition:
+    opacity 200ms,
+    transform 200ms;
+
+  /*
+   * Tooltips are informational only and must not interfere
+   * with social button interactions.
+   */
+
+  pointer-events: none;
+}
+
+
+/* ------------------------------------------------------------
+   10.1. Visible Tooltip
+   ------------------------------------------------------------ */
+
+/*
+ * Support both mouse hover and keyboard navigation.
+ *
+ * Keyboard users receive the same platform information
+ * when focusing a social link.
+ */
+
+.social-ball:hover .orbit-tooltip,
+.social-ball:focus-visible .orbit-tooltip {
+  opacity: 1;
+  visibility: visible;
+
+  transform: translateY(0);
+}
+
+
+/* ============================================================
+   11. KEYBOARD ACCESSIBILITY
+   ============================================================ */
+
+/*
+ * Provide a visible focus indicator when navigating
+ * between social buttons using the keyboard.
+ *
+ * The indicator inherits the active environment colour
+ * to remain visually consistent with the portfolio.
+ */
+
+.social-ball:focus-visible {
+  outline: 2px solid var(--color-primary, #c4a7e7);
+
+  outline-offset: 3px;
+}
+
+
+/* ============================================================
+   12. RESPONSIVE DESIGN
+   ============================================================ */
+
+/*
+ * RESPONSIVE DIMENSIONS
+ * ------------------------------------------------------------
+ * Desktop:
+ *   Avatar       = 76px
+ *   Orbit radius = 136px
+ *   Social orb   = 44px
+ *
+ * Tablet:
+ *   Avatar       = 64px
+ *   Orbit radius = 136px
+ *   Social orb   = 44px
+ *
+ * Mobile:
+ *   Avatar       = 56px
+ *   Orbit radius = 120px
+ *   Social orb   = 40px
+ *
+ * Small mobile:
+ *   Avatar       = 56px
+ *   Orbit radius = 112px
+ *   Social orb   = 38px
+ *
+ * Desktop values are defined in the root container.
+ * Only dimensions that change are overridden below.
+ */
+
+
+/* ------------------------------------------------------------
+   12.1. Tablet — 851px to 1100px
+   ------------------------------------------------------------ */
+
+@media (min-width: 851px) and (max-width: 1100px) {
+  .social-orbit {
+    --avatar-size: 64px;
+  }
+}
+
+
+/* ------------------------------------------------------------
+   12.2. Mobile — 850px and Below
+   ------------------------------------------------------------ */
+
+@media (max-width: 850px) {
+  .social-orbit {
+    --avatar-size: 56px;
+    --orbit-radius: 120px;
+    --orb-size: 40px;
+  }
+}
+
+
+/* ------------------------------------------------------------
+   12.3. Small Mobile — 480px and Below
+   ------------------------------------------------------------ */
+
+@media (max-width: 480px) {
+  .social-orbit {
+    --orbit-radius: 112px;
+    --orb-size: 38px;
+  }
+}
+
+
+/* ============================================================
+   13. REDUCED MOTION ACCESSIBILITY
+   ============================================================ */
+
+/*
+ * Respect the operating system's reduced-motion preference.
+ *
+ * Disable CSS transitions within the social orbit so
+ * users who are sensitive to motion can interact with
+ * the component without animated movement.
+ *
+ * JavaScript-driven Framer Motion animations must be
+ * handled separately inside SocialOrbit.jsx.
+ */
+
+@media (prefers-reduced-motion: reduce) {
+  .social-orbit *,
+  .social-orbit *::before {
+    transition: none !important;
+  }
+}
+
+
+/* ============================================================
+   END OF SOCIAL ORBIT STYLESHEET
+   ============================================================ */

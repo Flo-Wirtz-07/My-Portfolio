@@ -1,31 +1,13 @@
-/* ========================================
-   BR.10 — Application Layout
-======================================== */
-
+/* BR.10 — Application layout. Keep page scrolling on the document. */
 .app {
   position: relative;
-
   width: 100%;
-
+  min-width: 0;
   min-height: 100vh;
   min-height: 100svh;
-
-    /* Allow sticky cinematic sections to work
-     with the document's natural scrolling. */
-
-  overflow: visible;
-
   background-color: var(--color-background);
-
-  transition:
-    background-color
-    var(--duration-slow, 500ms)
-    ease;
+  transition: background-color var(--duration-slow, 500ms) ease;
 }
-
-/* ========================================
-   Reduced Motion Accessibility
-======================================== */
 
 @media (prefers-reduced-motion: reduce) {
   .app {

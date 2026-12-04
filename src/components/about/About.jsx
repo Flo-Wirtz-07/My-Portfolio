@@ -7,15 +7,14 @@ import { animate, motion, useMotionValue, useReducedMotion, useTransform } from 
 import Hero from "../hero/Hero";
 import AsciiMirror, { captureTextParticles } from "../ascii/AsciiMirror";
 import { useEnvironment } from "../../hooks/useEnvironment";
+import { pageOrder } from "../../data/navigation";
 import "./About.css";
 
 const COPY = {
   about: ["02 / ABOUT ME", "Bishal Ray.", "From Bhubaneswar to cloud engineering."],
   projects: ["03 / PROJECTS", "Selected work.", "Ideas, architecture and engineering."],
-  playground: ["04 / PLAYGROUND", "Beyond the binary.", "Experiments in creative engineering."],
-  contact: ["05 / CONTACT", "Let's connect.", "Open to conversations and opportunities."],
 };
-const PAGE_ORDER = ["home", "about", "projects", "playground", "contact"];
+
 const HERO_TEXT = ".hero-content, .hero-environment, .hero-scroll-indicator, .hero-signature";
 const smooth = t => t * t * (3 - 2 * t);
 
@@ -53,7 +52,7 @@ export default function About({ requestedPage = "home", pageConfig, onNavigate }
       const root = document.scrollingElement || document.documentElement;
       const atBoundary = down ? root.scrollTop + root.clientHeight >= root.scrollHeight - 3 : root.scrollTop <= 3;
       if (!atBoundary) { state.total = 0; return; }
-      const next = PAGE_ORDER[PAGE_ORDER.indexOf(active) + (down ? 1 : -1)];
+      const next = pageOrder[pageOrder.indexOf(active) + (down ? 1 : -1)];
       if (!next) return;
       if (event.cancelable) event.preventDefault();
       if (now - state.last > 180 || Math.sign(state.total) !== Math.sign(delta)) state.total = 0;
@@ -135,8 +134,8 @@ export default function About({ requestedPage = "home", pageConfig, onNavigate }
   };
 
   return (
-    <section aria-label="Portfolio page" style={{ position: "relative", minHeight: "100svh" }}>
-      <div ref={sceneRef} style={{ position: "relative", isolation: "isolate", overflow: "hidden" }}>
+    <section className="shift-page" aria-label="Portfolio page">
+      <div ref={sceneRef} className="shift-scene">
         {/* Reuse the approved Hero artwork and environment crossfade. */}
         <Hero
           backgroundStyle={artworkStyle}
@@ -146,9 +145,16 @@ export default function About({ requestedPage = "home", pageConfig, onNavigate }
         />
         {/* Temporary destination headings. Full page designs follow separately. */}
         {visiblePages.map(page => (
-          <motion.div key={page} data-shift-page={page}
-            inert={!!flight ? true : undefined}
-            style={{ position: "absolute", top: "50%", transform: "translateY(-50%)", left: pageConfig[page].mirrored ? "52%" : "8%", right: pageConfig[page].mirrored ? "5%" : "52%", zIndex: 3, opacity: opacityFor(page), pointerEvents: flight ? "none" : "auto" }}>
+          <motion.div
+            key={page}
+            data-shift-page={page}
+            className={`shift-copy${pageConfig[page].mirrored ? " is-mirrored" : ""}`}
+            inert={flight ? true : undefined}
+            style={{
+              opacity: opacityFor(page),
+              pointerEvents: flight ? "none" : "auto",
+            }}
+          >
             <span className="genesis-eyebrow">{COPY[page][0]}</span>
             <h2 className="genesis-title">{COPY[page][1]}</h2>
             <p className="genesis-description">{COPY[page][2]}</p>

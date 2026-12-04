@@ -11,7 +11,7 @@
 
   /* Three columns keep the navigation centered. */
   display: grid;
-  grid-template-columns: 1fr auto 1fr;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   align-items: center;
 
   gap: 24px;
@@ -129,9 +129,10 @@
    Centre Navigation
 ======================================== */
 
-.navbar-dock {
+.navbar-dock-position {
+  grid-column: 2;
+  grid-row: 1;
   justify-self: center;
-
   pointer-events: auto;
 }
 
@@ -216,6 +217,8 @@
 ======================================== */
 
 .navbar-controls {
+  grid-column: 3;
+  grid-row: 1;
   justify-self: end;
 
   pointer-events: auto;
@@ -255,11 +258,6 @@
     gap: 14px;
   }
 
-  /* Compact avatar for tablet screens. */
-  .navbar-brand {
-    --avatar-size: 50px;
-  }
-
   /* Reduce navigation spacing. */
   .navbar-link {
     padding: 0 12px;
@@ -282,15 +280,7 @@
 
     /* Avatar on the left,
        environment controls on the right. */
-    grid-template-columns: 1fr 1fr;
-  }
-
-  /* Position avatar in the top-left corner. */
-  .navbar-brand {
-    --avatar-size: 48px;
-
-    grid-column: 1;
-    grid-row: 1;
+    grid-template-columns: minmax(0, 1fr) auto;
   }
 
   /* Position environment controls
@@ -301,7 +291,7 @@
   }
 
   /* Move navigation to a floating bottom dock. */
-  .navbar-dock {
+  .navbar-dock-position {
     position: fixed;
 
     left: 50%;
@@ -314,7 +304,10 @@
 
     transform: translateX(-50%);
 
-    max-width: calc(100vw - 20px);
+    width: max-content;
+    max-width: calc(100% - 20px);
+    grid-column: auto;
+    grid-row: auto;
   }
 
   /* Compact spacing between navigation items. */
@@ -327,7 +320,7 @@
   .navbar-link {
     flex-direction: column;
 
-    min-width: 56px;
+    min-width: 64px;
     min-height: 52px;
 
     padding: 7px;
@@ -372,11 +365,6 @@
     gap: 32px;
   }
 
-  /* Match the desktop navigation height. */
-  .navbar-brand {
-    --avatar-size: 68px;
-  }
-
   /* Navigation container. */
   .navbar-links {
     gap: 5px;
@@ -407,11 +395,6 @@
 ======================================== */
 
 @media (min-width: 1600px) {
-  /* Match the larger navigation capsule. */
-  .navbar-brand {
-    --avatar-size: 74px;
-  }
-
   /* Increase navigation spacing. */
   .navbar-link {
     min-height: 62px;
@@ -446,4 +429,9 @@
   .navbar-link:hover .navbar-link-icon {
     transform: none;
   }
+}
+/* SocialOrbit.css owns the responsive avatar dimensions. */
+.navbar-brand button.brand-link {
+  border: 0;
+  cursor: pointer;
 }

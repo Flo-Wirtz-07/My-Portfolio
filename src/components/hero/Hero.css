@@ -663,6 +663,7 @@
   }
 
   .hero-content {
+    min-width: 0;
     max-width: 600px;
   }
 
@@ -688,8 +689,10 @@
   }
 
   .hero-name {
+    max-width: 100%;
+    overflow-wrap: anywhere;
     font-size: clamp(
-      3rem,
+      2.5rem,
       11vw,
       5rem
     );
@@ -848,7 +851,6 @@
     transform: none;
   }
 }
-
 
 /* ========================================
    Animated Résumé — Configuration
@@ -1538,7 +1540,6 @@
     opacity: 1;
   }
 }
-
 
 /* ========================================
    Hero — Scroll Indicator
