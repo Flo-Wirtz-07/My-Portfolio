@@ -10,6 +10,11 @@
   min-height: 100vh;
   min-height: 100svh;
 
+    /* Allow sticky cinematic sections to work
+     with the document's natural scrolling. */
+
+  overflow: visible;
+
   background-color: var(--color-background);
 
   transition:

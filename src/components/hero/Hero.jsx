@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from "react";
+
 import {
   motion,
   AnimatePresence,
@@ -11,6 +12,7 @@ import { environments } from "../../data/environments";
 import LiquidGlass from "../common/liquid-glass/LiquidGlass";
 
 import "./Hero.css";
+
 
 /* ========================================
    Multilingual Greetings
@@ -28,6 +30,7 @@ const greetings = [
   { text: "Olá", lang: "pt" },
 ];
 
+
 /* ========================================
    Résumé Configuration
 ======================================== */
@@ -40,14 +43,26 @@ const RESUME_FILENAME = "Bishal-Ray-Resume.pdf";
 // Minimum duration of the visual download animation.
 const DOWNLOAD_DURATION = 3000;
 
+
 /* ========================================
    Hero Component
+
+   The ASCII Genesis controller can animate
+   the foreground, background and overlay
+   independently through Motion Values.
 ======================================== */
 
-function Hero() {
+function Hero({
+  foregroundStyle,
+  backgroundStyle,
+  overlayStyle,
+  onJourneyStart,
+} = {}) {
+
   const { environment, environmentId } = useEnvironment();
 
   const prefersReducedMotion = useReducedMotion();
+
 
   /* ========================================
      Automatic Greeting Rotation
@@ -56,6 +71,7 @@ function Hero() {
   const [greetingIndex, setGreetingIndex] = useState(0);
 
   useEffect(() => {
+
     // Keep the greeting stationary for reduced motion.
     if (prefersReducedMotion) return;
 
@@ -68,7 +84,9 @@ function Hero() {
 
     // Prevent duplicate intervals after unmounting.
     return () => clearInterval(interval);
+
   }, [prefersReducedMotion]);
+
 
   /* ========================================
      Résumé Download State
@@ -89,25 +107,32 @@ function Hero() {
   const downloadController = useRef(null);
 
   useEffect(() => {
+
     return () => {
+
       downloadController.current?.abort();
 
       if (resumeObjectUrl.current) {
         URL.revokeObjectURL(resumeObjectUrl.current);
       }
+
     };
+
   }, []);
+
 
   /* ========================================
      Résumé Download Handler
   ======================================== */
 
   async function handleResumeClick() {
+
     // Ignore repeated clicks during an active download.
     if (downloadLock.current) return;
 
     // Once retrieved, open the PDF in a new browser tab.
     if (resumeStatus === "complete") {
+
       window.open(
         resumeObjectUrl.current || RESUME_URL,
         "_blank",
@@ -115,6 +140,7 @@ function Hero() {
       );
 
       return;
+
     }
 
     downloadLock.current = true;
@@ -128,6 +154,7 @@ function Hero() {
     const startTime = performance.now();
 
     try {
+
       /* ----------------------------------------
          Retrieve the actual PDF
       ---------------------------------------- */
@@ -152,6 +179,7 @@ function Hero() {
         throw new Error("The retrieved file is not a PDF.");
       }
 
+
       /* ----------------------------------------
          Complete the visual animation
       ---------------------------------------- */
@@ -163,13 +191,16 @@ function Hero() {
         : Math.max(0, DOWNLOAD_DURATION - elapsedTime);
 
       if (remainingTime > 0) {
+
         await new Promise((resolve) => {
           setTimeout(resolve, remainingTime);
         });
+
       }
 
       // Do not continue if the component was unmounted.
       if (controller.signal.aborted) return;
+
 
       /* ----------------------------------------
          Create a browser-accessible PDF URL
@@ -186,6 +217,7 @@ function Hero() {
       );
 
       resumeObjectUrl.current = objectUrl;
+
 
       /* ----------------------------------------
          Trigger the browser download
@@ -204,17 +236,24 @@ function Hero() {
 
       // The PDF is retrieved and the download initiated.
       setResumeStatus("complete");
+
     } catch (error) {
+
       // An aborted request is not a download failure.
       if (controller.signal.aborted) return;
 
       console.error("Résumé download failed:", error);
 
       setResumeStatus("error");
+
     } finally {
+
       downloadLock.current = false;
+
     }
+
   }
+
 
   /* ========================================
      Environment Information
@@ -227,6 +266,7 @@ function Hero() {
   const environmentNumber = String(
     environmentIndex + 1
   ).padStart(2, "0");
+
 
   /* ========================================
      Résumé Button Labels
@@ -246,25 +286,38 @@ function Hero() {
     error: "Unable to retrieve résumé. Please retry.",
   };
 
+
   /* ========================================
      Hero Layout
   ======================================== */
 
   return (
+
     <section
       className="hero"
-      id="home"
       aria-labelledby="hero-title"
     >
+
       {/* ========================================
           Environment Background Layers
+
+          ASCII Genesis controls the opacity
+          and horizontal orientation of this
+          wrapper through backgroundStyle.
+
+          Individual environment images retain
+          their original positioning and
+          crossfade behaviour.
       ======================================== */}
 
-      <div
+      <motion.div
         className="environment-backgrounds"
+        style={backgroundStyle}
         aria-hidden="true"
       >
+
         {environments.map((item) => (
+
           <div
             key={item.id}
             className={`environment-background ${
@@ -277,27 +330,51 @@ function Hero() {
               backgroundPosition: item.position,
             }}
           />
-        ))}
-      </div>
 
-      {/* Improve readability over the background. */}
-      <div
+        ))}
+
+      </motion.div>
+
+
+      {/* ========================================
+          Environment Overlay
+
+          The shading fades out during particle
+          migration and returns in its mirrored
+          orientation for the final About profile.
+
+          Preserve the existing CSS class name.
+      ======================================== */}
+
+      <motion.div
         className="environment-overlay"
+        style={overlayStyle}
         aria-hidden="true"
       />
 
+
       {/* ========================================
           Main Introduction
+
+          Foreground visibility is controlled
+          independently of the environment.
       ======================================== */}
 
-      <div className="hero-content">
+      <motion.div
+        className="hero-content"
+        style={foregroundStyle}
+      >
+
         {/* Introductory label. */}
 
         <div className="hero-eyebrow hero-reveal">
+
           <span className="hero-eyebrow-line" />
 
           <span>HUMAN. ENGINEER. EXPLORER</span>
+
         </div>
+
 
         {/* Main heading with multilingual greeting. */}
 
@@ -306,15 +383,19 @@ function Hero() {
           id="hero-title"
           aria-label="Hi, I'm Bishal Ray."
         >
+
           <span
             className="hero-greeting"
             aria-hidden="true"
           >
+
             <span className="hero-greeting-window">
+
               <AnimatePresence
                 mode="wait"
                 initial={false}
               >
+
                 <motion.span
                   key={greetingIndex}
                   lang={greetings[greetingIndex].lang}
@@ -336,13 +417,19 @@ function Hero() {
                     ease: [0.22, 1, 0.36, 1],
                   }}
                 >
+
                   {greetings[greetingIndex].text}
+
                 </motion.span>
+
               </AnimatePresence>
+
             </span>
 
             <span>, I'm</span>
+
           </span>
+
 
           {/* Name remains stationary. */}
 
@@ -350,13 +437,18 @@ function Hero() {
             className="hero-name"
             aria-hidden="true"
           >
+
             Bishal Ray.
+
           </span>
+
         </h1>
+
 
         {/* Professional identity. */}
 
         <p className="hero-role hero-reveal">
+
           Cloud is my craft
 
           <span className="hero-role-divider">·</span>
@@ -366,14 +458,19 @@ function Hero() {
           <span className="hero-role-divider">·</span>
 
           Football is my obsession
+
         </p>
+
 
         {/* Personal introduction. */}
 
         <p className="hero-description hero-reveal">
+
           A little logic, a little chaos, and an endless
           curiosity for what's next.
+
         </p>
+
 
         {/* ========================================
             Primary Actions
@@ -381,26 +478,31 @@ function Hero() {
 
         <div className="hero-actions hero-reveal">
 
+
           {/* ----------------------------------------
               Explore My Work
+
               Existing implementation preserved.
           ---------------------------------------- */}
 
           <LiquidGlass
             className="hero-action-glass hero-action-glass-primary"
           >
+
             <button
               className="hero-button hero-button-primary"
               type="button"
               aria-disabled="true"
               title="Projects section coming soon"
             >
+
               Explore My Work
 
               <span
                 className="hero-button-icon"
                 aria-hidden="true"
               >
+
                 <svg
                   viewBox="0 0 24 24"
                   fill="none"
@@ -409,11 +511,17 @@ function Hero() {
                   strokeLinecap="round"
                   strokeLinejoin="round"
                 >
+
                   <path d="M6 18 18 6M6 6h12v12" />
+
                 </svg>
+
               </span>
+
             </button>
+
           </LiquidGlass>
+
 
           {/* ----------------------------------------
               Animated Résumé Button
@@ -426,6 +534,7 @@ function Hero() {
             className="hero-resume-slot"
             data-status={resumeStatus}
           >
+
             {/* Invisible sizing element.
                 Prevents layout movement during download. */}
 
@@ -433,14 +542,18 @@ function Hero() {
               className="hero-button hero-resume-sizer"
               aria-hidden="true"
             >
+
               Résumé
 
               <span className="hero-button-icon" />
+
             </span>
+
 
             <LiquidGlass
               className="hero-action-glass hero-action-glass-secondary"
             >
+
               <button
                 className="hero-button hero-button-secondary"
                 type="button"
@@ -450,11 +563,15 @@ function Hero() {
                 aria-disabled={resumeStatus === "downloading"}
                 title={resumeLabels[resumeStatus]}
               >
+
                 {/* Animated button label. */}
 
                 <span className="hero-resume-label">
+
                   {resumeLabels[resumeStatus]}
+
                 </span>
+
 
                 {/* Orbiting download indicator. */}
 
@@ -463,12 +580,14 @@ function Hero() {
                   aria-hidden="true"
                 />
 
+
                 {/* Circular icon surface. */}
 
                 <span
                   className="hero-button-icon"
                   aria-hidden="true"
                 >
+
                   {/* Original downward arrow. */}
 
                   <svg
@@ -480,16 +599,21 @@ function Hero() {
                     strokeLinecap="round"
                     strokeLinejoin="round"
                   >
+
                     <path d="M12 4v15m-6-6 6 6 6-6" />
+
                   </svg>
+
 
                   {/* Filling animation during retrieval. */}
 
                   <span className="hero-resume-fill" />
 
+
                   {/* Uiverse-inspired square indicator. */}
 
                   <span className="hero-resume-square" />
+
 
                   {/* Success checkmark. */}
 
@@ -502,8 +626,11 @@ function Hero() {
                     strokeLinecap="round"
                     strokeLinejoin="round"
                   >
+
                     <path d="m5 12 4 4L19 6" />
+
                   </svg>
+
 
                   {/* Retry icon for failed requests. */}
 
@@ -516,14 +643,21 @@ function Hero() {
                     strokeLinecap="round"
                     strokeLinejoin="round"
                   >
+
                     <path d="M20 7v5h-5" />
 
                     <path d="M20 12a8 8 0 1 0-2.3 5.7" />
+
                   </svg>
+
                 </span>
+
               </button>
+
             </LiquidGlass>
+
           </div>
+
 
           {/* Accessible download status announcement. */}
 
@@ -532,22 +666,32 @@ function Hero() {
             role="status"
             aria-live="polite"
           >
+
             {resumeAnnouncements[resumeStatus]}
+
           </span>
+
         </div>
-      </div>
+
+      </motion.div>
+
 
       {/* ========================================
           Environment Information
       ======================================== */}
 
-      <div
+      <motion.div
         className="hero-environment"
         aria-live="polite"
+        style={foregroundStyle}
       >
+
         <div className="hero-environment-heading">
+
           <span className="hero-environment-number">
+
             {environmentNumber}
+
           </span>
 
           <span className="hero-environment-separator">
@@ -555,56 +699,91 @@ function Hero() {
           </span>
 
           <span className="hero-environment-name">
+
             {environment.name}
+
           </span>
+
         </div>
 
         <p className="hero-environment-title">
+
           {environment.title}
+
         </p>
 
         <p className="hero-environment-description">
+
           {environment.description}
+
         </p>
-      </div>
+
+      </motion.div>
 
 
       {/* ========================================
           Scroll Indicator
       ======================================== */}
 
-      <button
+      <motion.button
         className="hero-scroll-indicator"
         type="button"
-        aria-label="Scroll to About Me"
+        aria-label="Scroll to my personal journey"
+        style={foregroundStyle}
         onClick={() => {
-          // Locate the next section of the portfolio.
-          const aboutSection = document.getElementById("about");
 
-          // The About section will be added in Phase 05.
+          /* Use the continuous journey controller
+             when the Hero is inside ASCII Genesis. */
+
+          if (onJourneyStart) {
+
+            onJourneyStart();
+
+            return;
+
+          }
+
+
+          /* Conventional navigation fallback. */
+
+          const aboutSection =
+            document.getElementById("about");
+
           if (!aboutSection) return;
 
-          // Respect reduced-motion accessibility preferences.
           aboutSection.scrollIntoView({
-            behavior: prefersReducedMotion ? "instant" : "smooth",
+
+            behavior: prefersReducedMotion
+              ? "instant"
+              : "smooth",
+
             block: "start",
+
           });
+
         }}
       >
+
         {/* Minimal mouse outline. */}
 
         <span
           className="hero-scroll-mouse"
           aria-hidden="true"
         >
+
           <span className="hero-scroll-wheel" />
+
         </span>
+
 
         {/* Descriptive scroll label. */}
 
         <span className="hero-scroll-label">
+
           Scroll to explore
+
         </span>
+
 
         {/* Floating downward chevron. */}
 
@@ -618,21 +797,33 @@ function Hero() {
           strokeLinejoin="round"
           aria-hidden="true"
         >
+
           <path d="m6 9 6 6 6-6" />
+
         </svg>
-      </button>
+
+      </motion.button>
+
 
       {/* ========================================
           Portfolio Signature
       ======================================== */}
 
-      <div className="hero-signature">
+      <motion.div
+        className="hero-signature"
+        style={foregroundStyle}
+      >
+
         <span className="hero-signature-line" />
 
         <span>BR.10 — BEYOND THE BINARY</span>
-      </div>
+
+      </motion.div>
+
     </section>
+
   );
+
 }
 
 export default Hero;

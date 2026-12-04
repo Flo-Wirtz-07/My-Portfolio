@@ -1,0 +1,390 @@
+
+/* ========================================
+   ASCII Genesis — Scene Configuration
+======================================== */
+
+.genesis-journey {
+
+  --genesis-accent:
+    var(--color-primary, #c4a7e7);
+
+  --genesis-viewport: 100vh;
+
+  position: relative;
+
+  width: 100%;
+
+  /* Five additional viewport heights
+     provide space for the scroll timeline. */
+
+  height: calc(var(--genesis-viewport) * 6);
+
+}
+
+@supports (height: 100svh) {
+
+  .genesis-journey {
+    --genesis-viewport: 100svh;
+  }
+
+}
+
+
+/* ========================================
+   Sticky Cinematic Viewport
+======================================== */
+
+.genesis-scene {
+
+  position: sticky;
+
+  top: 0;
+
+  isolation: isolate;
+
+  width: 100%;
+
+  height: var(--genesis-viewport);
+
+  overflow: hidden;
+
+  background-color: var(--color-background);
+
+}
+
+
+/* ========================================
+   Existing Hero Integration
+
+   Keep the original Hero layout intact
+   inside the pinned viewport.
+======================================== */
+
+.genesis-scene > .hero {
+
+  width: 100%;
+
+  height: 100%;
+
+  min-height: 0;
+
+}
+
+
+/* ========================================
+   ASCII Particle Layer
+
+   Reserved for the future Canvas renderer.
+======================================== */
+
+.genesis-particle-layer {
+
+  position: absolute;
+
+  inset: 0;
+
+  z-index: 2;
+
+  pointer-events: none;
+
+}
+
+
+/* ========================================
+   Foreground Storytelling Layer
+======================================== */
+
+.genesis-story {
+
+  position: absolute;
+
+  top: 50%;
+
+  left: 8%;
+
+  z-index: 3;
+
+  width: 40%;
+
+  max-width: 720px;
+
+  transform: translateY(-50%);
+
+  pointer-events: none;
+
+  overflow-wrap: break-word;
+
+}
+
+
+/* ========================================
+   Story Typography
+======================================== */
+
+.genesis-eyebrow {
+
+  display: block;
+
+  margin-bottom: 24px;
+
+  color: var(--genesis-accent);
+
+  font-family: var(--font-mono, monospace);
+
+  font-size: 11px;
+
+  font-weight: 500;
+
+  letter-spacing: 0.18em;
+
+}
+
+
+.genesis-title {
+
+  margin: 0;
+
+  color: #f5f5f7;
+
+  font-size: clamp(3rem, 6vw, 6.5rem);
+
+  font-weight: 600;
+
+  line-height: 1.05;
+
+  letter-spacing: -0.06em;
+
+}
+
+
+.genesis-description {
+
+  margin: 24px 0 0;
+
+  color: rgba(255, 255, 255, 0.72);
+
+  font-size: clamp(0.95rem, 1.4vw, 1.15rem);
+
+  line-height: 1.8;
+
+}
+
+
+/* ========================================
+   Development Timeline Indicator
+
+   Temporary visual feedback for verifying
+   the Motion scroll progress value.
+======================================== */
+
+.genesis-debug {
+
+  position: absolute;
+
+  bottom: 24px;
+
+  left: 50%;
+
+  z-index: 5;
+
+  width: min(240px, 65%);
+
+  transform: translateX(-50%);
+
+  pointer-events: none;
+
+}
+
+
+.genesis-debug-heading {
+
+  display: flex;
+
+  align-items: center;
+
+  justify-content: space-between;
+
+  margin-bottom: 12px;
+
+  color: var(--genesis-accent);
+
+  font-family: var(--font-mono, monospace);
+
+  font-size: 10px;
+
+  letter-spacing: 0.12em;
+
+}
+
+
+.genesis-debug-track {
+
+  width: 100%;
+
+  height: 2px;
+
+  overflow: hidden;
+
+  border-radius: 10px;
+
+  background-color: rgba(255, 255, 255, 0.15);
+
+}
+
+
+.genesis-debug-fill {
+
+  width: 100%;
+
+  height: 100%;
+
+  border-radius: inherit;
+
+  background-color: var(--genesis-accent);
+
+  transform-origin: left center;
+
+}
+
+
+/* ========================================
+   About Navigation Anchor
+
+   Align the About navigation target with
+   the final pinned frame.
+======================================== */
+
+.genesis-about-anchor {
+
+  position: absolute;
+
+  bottom: var(--genesis-viewport);
+
+  left: 0;
+
+  width: 1px;
+
+  height: 1px;
+
+  pointer-events: none;
+
+}
+
+
+/* ========================================
+   Reduced Motion Layout
+======================================== */
+
+.genesis-static-about {
+
+  --genesis-accent:
+    var(--color-primary, #c4a7e7);
+
+  display: flex;
+
+  flex-direction: column;
+
+  justify-content: center;
+
+  min-height: 70svh;
+
+  padding: 120px 8%;
+
+  box-sizing: border-box;
+
+}
+
+
+/* ========================================
+   Responsive Layout
+======================================== */
+
+@media (max-width: 850px) {
+
+  .genesis-story {
+
+    /* Horizontal travel is disabled on
+       narrow screens to prevent clipping. */
+
+    left: 7% !important;
+
+    width: 86%;
+
+  }
+
+  .genesis-title {
+
+    font-size: clamp(2.5rem, 10vw, 4.5rem);
+
+  }
+
+  .genesis-description {
+
+    font-size: 14px;
+
+  }
+
+  .genesis-debug {
+
+    bottom: max(
+      130px,
+      calc(env(safe-area-inset-bottom) + 110px)
+    );
+
+  }
+
+}
+
+
+/* ========================================
+   ASCII Mirror — Particle Rendering Layer
+
+   Positions the particle engine over the
+   environment and below the storytelling.
+======================================== */
+
+.genesis-particle-layer {
+  position: absolute;
+  inset: 0;
+
+  z-index: 2;
+
+  width: 100%;
+  height: 100%;
+
+  overflow: hidden;
+
+  pointer-events: none;
+}
+
+
+/* ========================================
+   ASCII Mirror — Canvas Surface
+
+   Keeps the canvas aligned with the
+   dimensions of the sticky viewport.
+======================================== */
+
+.ascii-mirror-canvas {
+  display: block;
+
+  width: 100%;
+  height: 100%;
+
+  pointer-events: none;
+}
+
+
+/* ========================================
+   Environment Transformation
+
+   Mirror the background around its centre
+   without affecting the Hero foreground.
+======================================== */
+
+.genesis-scene .environment-backgrounds,
+.genesis-scene .environment-overlay {
+  transform-origin: center center;
+
+  will-change: transform, opacity;
+}

@@ -3,7 +3,7 @@
 ======================================== */
 
 import Navbar from "./components/navbar/Navbar";
-import Hero from "./components/hero/Hero";
+import About from "./components/about/About";
 
 import "./App.css";
 
@@ -16,8 +16,8 @@ function App() {
       {/* Main portfolio content. */}
       <main className="app">
 
-        {/* Phase 04 — Cinematic introduction. */}
-        <Hero />
+        {/* Phase 05 — Personal journey. */}
+        <About />
 
         {/* Future portfolio sections:
             About
