@@ -1,6 +1,6 @@
 
 /* ========================================
-   BR.10 — ASCII Mirror Engine
+   BR.10 — ASCII SHIFT Engine
 
    Converts environment images into ASCII
    particles and reconstructs them in a
@@ -33,9 +33,9 @@ const CONFIG = {
 
   dissolveDuration: 0.23,
 
-  travelStart: 0.18,
+  travelStart: 0.12,
 
-  travelEnd: 0.82,
+  travelEnd: 0.72,
 
   horizontalScatter: 90,
 
@@ -331,6 +331,113 @@ function sampleImage(
 
 
 /* ========================================
+   Destination Strategies
+
+   All offsets vanish at both endpoints.
+   The default mirror retains the original path.
+======================================== */
+
+function strategyOffset(strategy, particle, width, height, travel) {
+  const envelope = Math.sin(Math.PI * travel);
+  const { x, y, seedX, seedY } = particle;
+  const dx = x - width / 2;
+  const dy = y - height / 2;
+
+  switch (strategy) {
+    case "collapse": {
+      const angle = travel * Math.PI * 2 * envelope;
+      const radius = 1 - envelope * 0.94;
+      return {
+        x: (dx * Math.cos(angle) - dy * Math.sin(angle)) * radius - dx,
+        y: (dx * Math.sin(angle) + dy * Math.cos(angle)) * radius - dy,
+      };
+    }
+    case "assembly": {
+      const size = 64;
+      return {
+        x: (Math.round(x / size) * size - x + seedX * 45) * envelope,
+        y: (Math.round(y / size) * size - y + seedY * 45) * envelope,
+      };
+    }
+    case "glitch": {
+      const band = Math.floor(y / 22);
+      return {
+        x: Math.sin(band * 19.7 + Math.floor(travel * 18)) * width * 0.32 * envelope,
+        y: 0,
+      };
+    }
+    case "signal":
+      return {
+        x: 0,
+        y: (-dy + Math.sin(x * 0.025 + travel * 8) * height * 0.07) * envelope,
+      };
+    default:
+      return { x: 0, y: 0 };
+  }
+}
+
+/* Capture visible typography in scene-local coordinates.
+   The navigation controller will capture outgoing and incoming
+   pages separately, before hiding their foregrounds. */
+export function captureTextParticles(scene, selectors) {
+  if (!scene) return [];
+  const bounds = scene.getBoundingClientRect();
+  const width = Math.round(bounds.width);
+  const height = Math.round(bounds.height);
+  if (!width || !height) return [];
+  const canvas = document.createElement("canvas");
+  canvas.width = width;
+  canvas.height = height;
+  const ctx = canvas.getContext("2d", { willReadFrequently: true });
+  if (!ctx) return [];
+  ctx.fillStyle = "white";
+  ctx.textBaseline = "alphabetic";
+  const visited = new Set();
+  for (const root of scene.querySelectorAll(selectors)) {
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    while (walker.nextNode()) {
+      const node = walker.currentNode;
+      if (visited.has(node)) continue;
+      visited.add(node);
+      const element = node.parentElement;
+      const style = getComputedStyle(element);
+      if (style.visibility !== "visible" || style.display === "none" ||
+          element.closest(".hero-resume-sizer, .hero-resume-announcement")) continue;
+      ctx.font = `${style.fontStyle} ${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
+      const range = document.createRange();
+      for (let i = 0; i < node.length;) {
+        const char = String.fromCodePoint(node.textContent.codePointAt(i));
+        range.setStart(node, i);
+        i += char.length;
+        range.setEnd(node, i);
+        if (!char.trim()) continue;
+        const rect = range.getBoundingClientRect();
+        if (!rect.width || !rect.height) continue;
+        const metrics = ctx.measureText(char);
+        const ascent = metrics.fontBoundingBoxAscent ?? parseFloat(style.fontSize) * 0.8;
+        const descent = metrics.fontBoundingBoxDescent ?? parseFloat(style.fontSize) * 0.2;
+        ctx.fillText(char, rect.left - bounds.left,
+          rect.top - bounds.top + (rect.height - ascent - descent) / 2 + ascent);
+      }
+    }
+  }
+  const pixels = ctx.getImageData(0, 0, width, height).data;
+  const particles = [];
+  const spacing = Math.max(4, Math.ceil(Math.sqrt(width * height / 12000)));
+  for (let y = 0; y < height; y += spacing) {
+    for (let x = 0; x < width; x += spacing) {
+      const brightness = pixels[(y * width + x) * 4 + 3] / 255;
+      if (brightness < 0.12) continue;
+      particles.push({ x, y, brightness, color: "#f5f2fa",
+        seedX: Math.sin(x * 12.9898 + y * 78.233),
+        seedY: Math.cos(x * 0.17 + y * 0.13),
+        character: ASCII_CHARACTERS[(x + y) % ASCII_CHARACTERS.length] });
+    }
+  }
+  return particles;
+}
+
+/* ========================================
    ASCII Mirror Component
 ======================================== */
 
@@ -341,6 +448,10 @@ function AsciiMirror({
   scrollProgress,
 
   onReady,
+  strategy = "mirror",
+  fromMirrored = false,
+  toMirrored = true,
+  textParticlesRef,
 
 }) {
 
@@ -454,9 +565,10 @@ function AsciiMirror({
 
     for (const particle of particlesRef.current) {
 
+      // Spatial dispersion must end BEFORE the artwork crossfade begins.
       const strength =
 
-        dissolve *
+        Math.sin(Math.PI * travel) *
 
         (0.4 + particle.brightness);
 
@@ -516,12 +628,12 @@ function AsciiMirror({
          1000px viewport ends at x = 900.
       ======================================== */
 
-      const destinationX =
-        width - particle.x;
+      const sourceX = fromMirrored ? width - particle.x : particle.x;
+      const destinationX = toMirrored ? width - particle.x : particle.x;
 
       const mirroredX = lerp(
 
-        particle.x,
+        sourceX,
 
         destinationX,
 
@@ -554,16 +666,25 @@ function AsciiMirror({
          Final Particle Coordinates
       ======================================== */
 
-      const x = mirroredX + scatterX;
-
-      const y =
-
-        particle.y +
-
-        scatterY +
-
-        arc;
-
+      // Collapse uses two explicit legs, not a rotation layered over
+      // horizontal mirroring. Each leg stays on its own side of center.
+      let x, y;
+      if (strategy === "collapse") {
+        const cx = width / 2;
+        const cy = height / 2;
+        const arriving = travel >= 0.5;
+        const radius = arriving ? smoothstep((travel - 0.5) * 2)
+          : 1 - smoothstep(travel * 2);
+        const anchorX = arriving ? destinationX : sourceX;
+        const twist = Math.sin(Math.PI * radius) * 0.35;
+        x = cx + (anchorX - cx) * radius;
+        y = cy + (particle.y - cy) * radius
+          + particle.seedY * height * 0.12 * twist;
+      } else {
+        const offset = strategyOffset(strategy, { ...particle, x: mirroredX }, width, height, travel);
+        x = mirroredX + scatterX + offset.x;
+        y = particle.y + scatterY + arc + offset.y;
+      }
 
       /* Brighter image regions generate
          more prominent ASCII characters. */
@@ -593,6 +714,28 @@ function AsciiMirror({
 
     }
 
+    /* Foreground particles disperse from the outgoing text and
+       converge into the incoming text during the second half. */
+    const text = textParticlesRef?.current;
+    if (text) {
+      const incoming = progress >= 0.5;
+      const local = incoming ? (1 - progress) * 2 : progress * 2;
+      // Finish letter formation before the DOM text fades back in.
+      const spread = smoothstep((local - 0.36) / 0.64);
+      const alpha = smoothstep(local / 0.3) * (1 - smoothstep((local - 0.7) / 0.3));
+      context.font = "6px monospace";
+      for (const particle of (incoming ? text.incoming : text.outgoing) || []) {
+        // Home text forms directly from the central field, without orbiting.
+        const offset = strategy === "collapse"
+          ? { x: (width / 2 - particle.x) * spread, y: (height / 2 - particle.y) * spread }
+          : strategyOffset(strategy, particle, width, height, spread * 0.5);
+        context.globalAlpha = alpha * particle.brightness;
+        context.fillStyle = particle.color;
+        context.fillText(particle.character,
+          particle.x + particle.seedX * 110 * spread + offset.x,
+          particle.y + particle.seedY * 75 * spread + offset.y);
+      }
+    }
     context.globalAlpha = 1;
 
   }
@@ -605,6 +748,9 @@ function AsciiMirror({
      a single browser animation frame.
   ======================================== */
 
+  const renderRef = useRef(renderParticles);
+  renderRef.current = renderParticles;
+
   function scheduleRender() {
 
     if (frameRef.current !== null) return;
@@ -614,7 +760,7 @@ function AsciiMirror({
 
         frameRef.current = null;
 
-        renderParticles();
+        renderRef.current();
 
       }
     );
