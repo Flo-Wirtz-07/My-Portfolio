@@ -302,6 +302,40 @@ function SocialIcon({ id }) {
           />
         </>
       )}
+
+            {/* ----------------------------------------------------
+          Email — Envelope outline
+
+          Uses the same 24 × 24 SVG coordinate system as
+          the existing social platform icons.
+
+          The transparent interior and white outline
+          preserve the appearance of the glass material.
+          ---------------------------------------------------- */}
+
+      {id === "email" && (
+        <g
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.8"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        >
+          {/* Rounded rectangular envelope body. */}
+
+          <rect
+            x="2"
+            y="4"
+            width="20"
+            height="16"
+            rx="3"
+          />
+
+          {/* Folded envelope flap. */}
+
+          <path d="M3 6L12 13L21 6" />
+        </g>
+      )}
     </svg>
   );
 }
@@ -937,7 +971,11 @@ export default function SocialOrbit() {
                 <a
                   className="social-ball"
                   href={social.href || undefined}
-                  target="_blank"
+                  target={
+                    social.id === "email"
+                      ? undefined
+                      : "_blank"
+                  }
                   rel="noopener noreferrer"
                   aria-label={accessibleLabel}
                   aria-disabled={!isConfigured || undefined}

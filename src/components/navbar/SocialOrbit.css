@@ -54,8 +54,8 @@
    */
 
   --avatar-size: 76px;
-  --orbit-radius: 136px;
-  --orb-size: 44px;
+  --orbit-radius: 165px;
+  --orb-size: 60px;
 
   /*
    * Establish a local positioning context for all orbit
@@ -881,69 +881,72 @@
    12. RESPONSIVE DESIGN
    ============================================================ */
 
-/*
- * RESPONSIVE DIMENSIONS
- * ------------------------------------------------------------
- * Desktop:
- *   Avatar       = 76px
- *   Orbit radius = 136px
- *   Social orb   = 44px
- *
- * Tablet:
- *   Avatar       = 64px
- *   Orbit radius = 136px
- *   Social orb   = 44px
- *
- * Mobile:
- *   Avatar       = 56px
- *   Orbit radius = 120px
- *   Social orb   = 40px
- *
- * Small mobile:
- *   Avatar       = 56px
- *   Orbit radius = 112px
- *   Social orb   = 38px
- *
- * Desktop values are defined in the root container.
- * Only dimensions that change are overridden below.
- */
-
 
 /* ------------------------------------------------------------
    12.1. Tablet — 851px to 1100px
+
+   Slightly reduce the avatar and social orbit dimensions
+   while retaining the spacious desktop arrangement.
    ------------------------------------------------------------ */
 
 @media (min-width: 851px) and (max-width: 1100px) {
   .social-orbit {
     --avatar-size: 64px;
+    --orbit-radius: 150px;
+    --orb-size: 52px;
   }
 }
 
 
 /* ------------------------------------------------------------
    12.2. Mobile — 850px and Below
+
+   Reduce the orbit footprint to accommodate the smaller
+   viewport and prevent excessive content obstruction.
    ------------------------------------------------------------ */
 
 @media (max-width: 850px) {
   .social-orbit {
     --avatar-size: 56px;
-    --orbit-radius: 120px;
-    --orb-size: 40px;
+    --orbit-radius: 136px;
+    --orb-size: 44px;
   }
 }
 
 
 /* ------------------------------------------------------------
    12.3. Small Mobile — 480px and Below
+
+   Create a more compact orbit for narrow mobile screens
+   while maintaining separation between all five buttons.
    ------------------------------------------------------------ */
 
 @media (max-width: 480px) {
   .social-orbit {
+    --avatar-size: 52px;
     --orbit-radius: 112px;
-    --orb-size: 38px;
+    --orb-size: 36px;
   }
 }
 
+
+/* ------------------------------------------------------------
+   12.4. Compact Mobile — 375px and Below
+
+   Specifically optimised for compact devices such as
+   the iPhone SE.
+
+   Reduce the radius and button dimensions together
+   to minimise interference with the Hero content.
+   ------------------------------------------------------------ */
+
+@media (max-width: 375px) {
+  .social-orbit {
+    --avatar-size: 48px;
+    --orbit-radius: 100px;
+    --orb-size: 32px;
+  }
+}
 
 /* ============================================================
    13. REDUCED MOTION ACCESSIBILITY
