@@ -848,3 +848,693 @@
     transform: none;
   }
 }
+
+
+/* ========================================
+   Animated Résumé — Configuration
+======================================== */
+
+.hero-resume-slot {
+  --resume-accent: var(--color-primary, #c4a7e7);
+
+  --resume-success: #86d5a0;
+  --resume-error: #f0a0a0;
+
+  --resume-height: 52px;
+  --resume-duration: 3000ms;
+
+  --resume-ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+  position: relative;
+
+  display: grid;
+
+  flex: 0 0 auto;
+
+  align-items: center;
+  justify-items: start;
+}
+
+/* ========================================
+   Stable Button Layout
+======================================== */
+
+/* The invisible sizing element reserves the
+   original button dimensions throughout the
+   contraction and expansion animation. */
+
+.hero-resume-slot > * {
+  grid-area: 1 / 1;
+}
+
+.hero-resume-sizer {
+  visibility: hidden;
+
+  pointer-events: none;
+
+  user-select: none;
+}
+
+/* Animate the actual Liquid Glass surface,
+   not just the foreground button. */
+
+.hero-resume-slot .hero-action-glass-secondary {
+  width: 100%;
+
+  min-width: 0;
+
+  transition:
+    width 600ms var(--resume-ease);
+}
+
+.hero-resume-slot .liquid-glass__content {
+  width: 100%;
+}
+
+.hero-resume-slot .hero-button-secondary {
+  width: 100%;
+
+  transition:
+    background-color 550ms var(--button-ease),
+    border-color 550ms var(--button-ease),
+    color 550ms var(--button-ease),
+    box-shadow 550ms var(--button-ease),
+    transform 450ms var(--resume-ease),
+    padding 600ms var(--resume-ease),
+    gap 600ms var(--resume-ease);
+}
+
+/* ========================================
+   Résumé — Label
+======================================== */
+
+.hero-resume-label {
+  display: inline-block;
+
+  max-width: 100px;
+
+  opacity: 1;
+
+  overflow: hidden;
+
+  white-space: nowrap;
+
+  transition:
+    opacity 250ms ease,
+    max-width 600ms var(--resume-ease),
+    transform 450ms var(--resume-ease);
+}
+
+/* ========================================
+   Résumé — Icon Layers
+======================================== */
+
+/* Position the additional animation layers
+   inside the existing circular arrow. */
+
+.hero-resume-slot .hero-button-icon {
+  position: relative;
+
+  isolation: isolate;
+
+  overflow: hidden;
+}
+
+/* Stack all icons in the same position.
+   This prevents changes in button geometry. */
+
+.hero-resume-slot .hero-button-icon > svg {
+  grid-area: 1 / 1;
+
+  position: relative;
+
+  z-index: 2;
+}
+
+.hero-resume-arrow {
+  opacity: 1;
+
+  transition:
+    opacity 250ms ease,
+    transform 650ms var(--button-ease);
+}
+
+/* Additional icons remain hidden until needed. */
+
+.hero-resume-check,
+.hero-resume-retry {
+  opacity: 0;
+
+  visibility: hidden;
+
+  pointer-events: none;
+}
+
+/* ========================================
+   Résumé — Filling Surface
+======================================== */
+
+/* Inspired by Uiverse.io by nazar-gavrylyk.
+
+   The filling surface rises inside the circle
+   while the PDF is being retrieved. */
+
+.hero-resume-fill {
+  position: absolute;
+
+  inset: 0;
+
+  z-index: 0;
+
+  border-radius: inherit;
+
+  background-color: var(--resume-accent);
+
+  transform: scaleY(0);
+
+  transform-origin: top center;
+
+  opacity: 0;
+
+  pointer-events: none;
+}
+
+/* ========================================
+   Résumé — Square Indicator
+======================================== */
+
+.hero-resume-square {
+  position: absolute;
+
+  top: 50%;
+  left: 50%;
+
+  z-index: 3;
+
+  width: 11px;
+  height: 11px;
+
+  border-radius: 2px;
+
+  background-color: #f5f5f7;
+
+  transform:
+    translate(-50%, -50%)
+    scale(0.5);
+
+  opacity: 0;
+
+  pointer-events: none;
+
+  transition:
+    opacity 250ms ease,
+    transform 400ms var(--resume-ease),
+    background-color 400ms ease;
+}
+
+/* ========================================
+   Résumé — Orbiting Indicator
+======================================== */
+
+.hero-resume-orbit {
+  position: absolute;
+
+  inset: 2px;
+
+  z-index: 4;
+
+  border-radius: 50%;
+
+  border: 1px solid transparent;
+
+  opacity: 0;
+
+  pointer-events: none;
+}
+
+/* The small dot rotates around the
+   perimeter of the contracted button. */
+
+.hero-resume-orbit::after {
+  content: "";
+
+  position: absolute;
+
+  top: -2px;
+  left: 50%;
+
+  width: 5px;
+  height: 5px;
+
+  border-radius: 50%;
+
+  background-color: var(--resume-accent);
+
+  box-shadow:
+    0 0 8px var(--resume-accent);
+
+  transform: translateX(-50%);
+}
+
+/* ========================================
+   Résumé — Downloading State
+======================================== */
+
+/* Contract the real glass surface while
+   the outer grid slot retains its width. */
+
+.hero-resume-slot[data-status="downloading"]
+  .hero-action-glass-secondary {
+  width: var(--resume-height);
+}
+
+/* Override the idle hover styles only
+   while the download is active. */
+
+.hero-resume-slot[data-status="downloading"]
+  .hero-button-secondary {
+  width: var(--resume-height);
+  height: var(--resume-height);
+
+  min-height: var(--resume-height);
+
+  justify-content: center;
+
+  gap: 0;
+
+  padding: 0;
+
+  border-color: var(--resume-accent);
+
+  background-color: rgba(0, 0, 0, 0.25);
+
+  color: #f5f5f7;
+
+  cursor: progress;
+
+  transform: none;
+}
+
+/* Hide the pill's original accent sweep
+   during the circular download animation. */
+
+.hero-resume-slot[data-status="downloading"]
+  .hero-button-secondary::before {
+  clip-path: inset(0 100% 0 0 round 100px);
+}
+
+/* Collapse the text without removing
+   it from the document. */
+
+.hero-resume-slot[data-status="downloading"]
+  .hero-resume-label {
+  max-width: 0;
+
+  opacity: 0;
+
+  transform: translateX(-8px);
+}
+
+/* Keep the central circle dark while
+   the environment accent fills it. */
+
+.hero-resume-slot[data-status="downloading"]
+  .hero-button-icon {
+  background-color: #171717;
+
+  color: #f5f5f7;
+
+  animation:
+    resumePulse 1000ms ease-out 1;
+}
+
+/* Hide the original arrow. */
+
+.hero-resume-slot[data-status="downloading"]
+  .hero-resume-arrow {
+  opacity: 0;
+
+  transform: translateY(6px);
+}
+
+/* Reveal the central square. */
+
+.hero-resume-slot[data-status="downloading"]
+  .hero-resume-square {
+  opacity: 1;
+
+  transform:
+    translate(-50%, -50%)
+    scale(1);
+
+  animation:
+    resumeSquareColor
+    var(--resume-duration)
+    linear
+    forwards;
+}
+
+/* Reveal the filling animation. */
+
+.hero-resume-slot[data-status="downloading"]
+  .hero-resume-fill {
+  opacity: 1;
+
+  animation:
+    resumeFill
+    var(--resume-duration)
+    ease-in-out
+    forwards;
+}
+
+/* Rotate continuously until the request
+   finishes, even on a slow connection. */
+
+.hero-resume-slot[data-status="downloading"]
+  .hero-resume-orbit {
+  border-color: rgba(255, 255, 255, 0.1);
+
+  animation:
+    resumeOrbit 1100ms linear 400ms infinite,
+    resumeOrbitReveal 250ms ease 400ms forwards;
+}
+
+/* ========================================
+   Connected Button Behaviour
+======================================== */
+
+/* Preserve the original accent transfer
+   throughout the download, even when
+   the pointer leaves the Résumé button. */
+
+.hero-actions:has(
+  .hero-resume-slot[data-status="downloading"]
+)
+  .hero-button-primary {
+  color: #f5f5f7;
+}
+
+.hero-actions:has(
+  .hero-resume-slot[data-status="downloading"]
+)
+  .hero-button-primary::before {
+  clip-path: inset(0 0 0 100% round 100px);
+}
+
+.hero-actions:has(
+  .hero-resume-slot[data-status="downloading"]
+)
+  .hero-button-primary
+  .hero-button-icon {
+  background-color: #171717;
+
+  color: #f5f5f7;
+}
+
+.hero-actions:has(
+  .hero-resume-slot[data-status="downloading"]
+)
+  .hero-button-primary svg {
+  transform: none;
+}
+
+/* ========================================
+   Résumé — Complete State
+======================================== */
+
+/* Expand into a success pill after
+   the PDF has been retrieved. */
+
+.hero-resume-slot[data-status="complete"]
+  .hero-action-glass-secondary {
+  width: 100%;
+}
+
+.hero-resume-slot[data-status="complete"]
+  .hero-button-secondary {
+  border-color: var(--resume-success);
+
+  background-color: rgba(0, 0, 0, 0.35);
+
+  color: var(--resume-success);
+}
+
+/* Retain the glass surface rather than
+   displaying the normal accent sweep. */
+
+.hero-resume-slot[data-status="complete"]
+  .hero-button-secondary::before {
+  clip-path: inset(0 100% 0 0 round 100px);
+}
+
+.hero-resume-slot[data-status="complete"]
+  .hero-resume-arrow {
+  opacity: 0;
+
+  visibility: hidden;
+}
+
+.hero-resume-slot[data-status="complete"]
+  .hero-button-icon {
+  background-color: var(--resume-success);
+
+  color: #171717;
+}
+
+.hero-resume-slot[data-status="complete"]
+  .hero-resume-check {
+  opacity: 1;
+
+  visibility: visible;
+
+  transform: none;
+
+  animation:
+    resumeSuccess 500ms var(--resume-ease) both;
+}
+
+/* Subtle success hover feedback. */
+
+.hero-resume-slot[data-status="complete"]
+  .hero-button-secondary:hover {
+  background-color: rgba(134, 213, 160, 0.12);
+
+  box-shadow:
+    0 0 20px rgba(134, 213, 160, 0.12);
+}
+
+/* ========================================
+   Résumé — Error State
+======================================== */
+
+.hero-resume-slot[data-status="error"]
+  .hero-button-secondary {
+  border-color: var(--resume-error);
+
+  color: var(--resume-error);
+
+  background-color: rgba(0, 0, 0, 0.35);
+}
+
+.hero-resume-slot[data-status="error"]
+  .hero-button-secondary::before {
+  clip-path: inset(0 100% 0 0 round 100px);
+}
+
+.hero-resume-slot[data-status="error"]
+  .hero-resume-arrow {
+  opacity: 0;
+
+  visibility: hidden;
+}
+
+.hero-resume-slot[data-status="error"]
+  .hero-button-icon {
+  background-color: var(--resume-error);
+
+  color: #171717;
+}
+
+.hero-resume-slot[data-status="error"]
+  .hero-resume-retry {
+  opacity: 1;
+
+  visibility: visible;
+
+  transform: none;
+}
+
+/* ========================================
+   Résumé — Accessibility
+======================================== */
+
+/* Visually hidden status text remains
+   available to screen readers. */
+
+.hero-resume-announcement {
+  position: absolute;
+
+  width: 1px;
+  height: 1px;
+
+  padding: 0;
+
+  margin: -1px;
+
+  overflow: hidden;
+
+  clip-path: inset(50%);
+
+  white-space: nowrap;
+
+  border: 0;
+}
+
+/* ========================================
+   Résumé — Keyframe Animations
+======================================== */
+
+/* Initial pulse after clicking download. */
+
+@keyframes resumePulse {
+  0% {
+    scale: 0.95;
+
+    box-shadow:
+      0 0 0 0 rgba(255, 255, 255, 0.5);
+  }
+
+  70% {
+    scale: 1;
+
+    box-shadow:
+      0 0 0 12px rgba(255, 255, 255, 0);
+  }
+
+  100% {
+    scale: 1;
+
+    box-shadow:
+      0 0 0 0 rgba(255, 255, 255, 0);
+  }
+}
+
+/* Environment-adaptive filling animation. */
+
+@keyframes resumeFill {
+  from {
+    transform: scaleY(0);
+  }
+
+  to {
+    transform: scaleY(1);
+  }
+}
+
+/* Change the square's colour as the
+   lighter filling surface passes it. */
+
+@keyframes resumeSquareColor {
+  0%,
+  40% {
+    background-color: #f5f5f7;
+  }
+
+  60%,
+  100% {
+    background-color: #171717;
+  }
+}
+
+/* Rotate the perimeter indicator. */
+
+@keyframes resumeOrbit {
+  from {
+    transform: rotate(0deg);
+  }
+
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Reveal the orbit after contraction. */
+
+@keyframes resumeOrbitReveal {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+/* Soft checkmark appearance. */
+
+@keyframes resumeSuccess {
+  from {
+    opacity: 0;
+
+    scale: 0.6;
+  }
+
+  to {
+    opacity: 1;
+
+    scale: 1;
+  }
+}
+
+/* ========================================
+   Résumé — Responsive Layout
+======================================== */
+
+@media (max-width: 850px) {
+  .hero-resume-slot {
+    --resume-height: 46px;
+  }
+
+  .hero-resume-square {
+    width: 10px;
+    height: 10px;
+  }
+}
+
+@media (min-width: 1600px) {
+  .hero-resume-slot {
+    --resume-height: 58px;
+  }
+}
+
+/* ========================================
+   Résumé — Reduced Motion
+======================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-resume-slot .hero-action-glass-secondary,
+  .hero-resume-slot .hero-button-secondary,
+  .hero-resume-label,
+  .hero-resume-arrow,
+  .hero-resume-square {
+    transition: none;
+  }
+
+  .hero-resume-slot[data-status="downloading"]
+    .hero-button-icon,
+  .hero-resume-slot[data-status="downloading"]
+    .hero-resume-fill,
+  .hero-resume-slot[data-status="downloading"]
+    .hero-resume-square,
+  .hero-resume-slot[data-status="downloading"]
+    .hero-resume-orbit,
+  .hero-resume-slot[data-status="complete"]
+    .hero-resume-check {
+    animation: none;
+  }
+
+  .hero-resume-slot[data-status="downloading"]
+    .hero-resume-orbit {
+    opacity: 1;
+  }
+}
