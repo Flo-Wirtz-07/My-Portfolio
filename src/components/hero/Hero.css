@@ -1538,3 +1538,372 @@
     opacity: 1;
   }
 }
+
+
+/* ========================================
+   Hero — Scroll Indicator
+======================================== */
+
+.hero-scroll-indicator {
+  --scroll-accent: var(--color-primary, #c4a7e7);
+
+  --scroll-ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+  position: absolute;
+
+  left: 50%;
+  bottom: 28px;
+
+  z-index: 3;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+
+  gap: 10px;
+
+  padding: 10px 16px;
+
+  border: none;
+  border-radius: 16px;
+
+  background: transparent;
+
+  color: rgba(255, 255, 255, 0.55);
+
+  font: inherit;
+
+  cursor: pointer;
+
+  transform: translateX(-50%);
+
+  -webkit-tap-highlight-color: transparent;
+
+  transition:
+    color 500ms var(--scroll-ease);
+
+  /* Reveal after the main Hero content. */
+
+  animation:
+    scrollIndicatorReveal
+    1000ms
+    var(--scroll-ease)
+    900ms
+    both;
+}
+
+/* ========================================
+   Scroll Indicator — Mouse Outline
+======================================== */
+
+.hero-scroll-mouse {
+  position: relative;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 28px;
+  height: 48px;
+
+  box-sizing: border-box;
+
+  border: 1.5px solid rgba(255, 255, 255, 0.4);
+
+  border-radius: 30px;
+
+  overflow: hidden;
+
+  transition:
+    border-color 500ms var(--scroll-ease),
+    box-shadow 500ms var(--scroll-ease);
+}
+
+/* ========================================
+   Scroll Indicator — Animated Circular Dot
+   Inspired by Uiverse.io by mrhyddenn
+======================================== */
+
+.hero-scroll-wheel {
+  display: block;
+
+  /* Equal dimensions maintain a perfect circle. */
+
+  width: 12px;
+  height: 12px;
+
+  flex-shrink: 0;
+
+  border-radius: 50%;
+
+  /* Automatically adapt to the active environment. */
+
+  background-color: var(--scroll-accent);
+
+  transition:
+    background-color 500ms ease;
+
+  /* Smooth downward scrolling motion. */
+
+  animation:
+    scrollWheel
+    1800ms
+    cubic-bezier(0.4, 0.2, 0.2, 1)
+    infinite;
+}
+
+/* ========================================
+   Scroll Indicator — Typography
+======================================== */
+
+.hero-scroll-label {
+  font-family: var(--font-mono, monospace);
+
+  font-size: 9px;
+  font-weight: 500;
+
+  letter-spacing: 0.18em;
+
+  text-transform: uppercase;
+
+  white-space: nowrap;
+
+  transition:
+    color 500ms var(--scroll-ease),
+    letter-spacing 500ms var(--scroll-ease);
+}
+
+/* ========================================
+   Scroll Indicator — Chevron
+======================================== */
+
+.hero-scroll-chevron {
+  width: 16px;
+  height: 16px;
+
+  color: var(--scroll-accent);
+
+  transition:
+    color 500ms ease;
+
+  animation:
+    scrollChevron
+    2000ms
+    ease-in-out
+    infinite;
+}
+
+/* ========================================
+   Scroll Indicator — Hover Interaction
+======================================== */
+
+/* Keep the interaction subtle so that it
+   does not compete with the primary buttons. */
+
+.hero-scroll-indicator:is(:hover, :focus-visible) {
+  color: var(--scroll-accent);
+}
+
+.hero-scroll-indicator:is(:hover, :focus-visible)
+  .hero-scroll-mouse {
+  border-color: var(--scroll-accent);
+
+  box-shadow:
+    0 0 18px
+    color-mix(
+      in srgb,
+      var(--scroll-accent) 20%,
+      transparent
+    );
+}
+
+.hero-scroll-indicator:is(:hover, :focus-visible)
+  .hero-scroll-label {
+  letter-spacing: 0.22em;
+}
+
+/* ========================================
+   Scroll Indicator — Keyboard Accessibility
+======================================== */
+
+.hero-scroll-indicator:focus-visible {
+  outline: 1px solid var(--scroll-accent);
+
+  outline-offset: 4px;
+}
+
+/* ========================================
+   Scroll Indicator — Entrance Animation
+======================================== */
+
+@keyframes scrollIndicatorReveal {
+  from {
+    opacity: 0;
+
+    transform: translate(-50%, 15px);
+  }
+
+  to {
+    opacity: 1;
+
+    transform: translate(-50%, 0);
+  }
+}
+
+/* ========================================
+   Scroll Indicator — Wheel Animation
+======================================== */
+
+/* The circle gradually becomes visible
+   as it travels from top to bottom. */
+
+@keyframes scrollWheel {
+  from {
+    opacity: 0;
+
+    transform: translateY(-13px);
+  }
+
+  to {
+    opacity: 1;
+
+    transform: translateY(13px);
+  }
+}
+
+/* ========================================
+   Scroll Indicator — Chevron Animation
+======================================== */
+
+@keyframes scrollChevron {
+  0%,
+  100% {
+    opacity: 0.4;
+
+    transform: translateY(0);
+  }
+
+  50% {
+    opacity: 1;
+
+    transform: translateY(4px);
+  }
+}
+
+/* ========================================
+   Scroll Indicator — Tablet & Mobile
+======================================== */
+
+@media (max-width: 850px) {
+  .hero-scroll-indicator {
+    /* Position opposite the environment information,
+       above the existing mobile navigation dock. */
+
+    left: 7%;
+
+    bottom: max(
+      110px,
+      calc(env(safe-area-inset-bottom) + 90px)
+    );
+
+    align-items: flex-start;
+
+    gap: 8px;
+
+    padding: 6px 0;
+
+    transform: none;
+
+    animation-name: scrollIndicatorMobileReveal;
+  }
+
+  /* Smaller mouse outline for mobile screens. */
+
+  .hero-scroll-mouse {
+    width: 24px;
+    height: 40px;
+  }
+
+  /* Preserve the circular shape on mobile. */
+
+  .hero-scroll-wheel {
+    width: 10px;
+    height: 10px;
+
+    animation-name: scrollWheelMobile;
+  }
+
+  .hero-scroll-label {
+    font-size: 8px;
+
+    letter-spacing: 0.12em;
+  }
+
+  /* Avoid unnecessary decoration on small screens. */
+
+  .hero-scroll-chevron {
+    display: none;
+  }
+}
+
+/* ========================================
+   Scroll Indicator — Mobile Wheel Animation
+======================================== */
+
+/* Shorter travel distance prevents the circle
+   from touching the smaller mouse outline. */
+
+@keyframes scrollWheelMobile {
+  from {
+    opacity: 0;
+
+    transform: translateY(-10px);
+  }
+
+  to {
+    opacity: 1;
+
+    transform: translateY(10px);
+  }
+}
+
+/* ========================================
+   Scroll Indicator — Mobile Entrance
+======================================== */
+
+/* Mobile entrance without horizontal translation. */
+
+@keyframes scrollIndicatorMobileReveal {
+  from {
+    opacity: 0;
+
+    transform: translateY(12px);
+  }
+
+  to {
+    opacity: 1;
+
+    transform: translateY(0);
+  }
+}
+
+/* ========================================
+   Scroll Indicator — Reduced Motion
+======================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-scroll-indicator,
+  .hero-scroll-wheel,
+  .hero-scroll-chevron {
+    animation: none;
+  }
+
+  .hero-scroll-indicator,
+  .hero-scroll-mouse,
+  .hero-scroll-wheel,
+  .hero-scroll-label,
+  .hero-scroll-chevron {
+    transition: none;
+  }
+}

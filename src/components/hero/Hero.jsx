@@ -568,6 +568,60 @@ function Hero() {
         </p>
       </div>
 
+
+      {/* ========================================
+          Scroll Indicator
+      ======================================== */}
+
+      <button
+        className="hero-scroll-indicator"
+        type="button"
+        aria-label="Scroll to About Me"
+        onClick={() => {
+          // Locate the next section of the portfolio.
+          const aboutSection = document.getElementById("about");
+
+          // The About section will be added in Phase 05.
+          if (!aboutSection) return;
+
+          // Respect reduced-motion accessibility preferences.
+          aboutSection.scrollIntoView({
+            behavior: prefersReducedMotion ? "instant" : "smooth",
+            block: "start",
+          });
+        }}
+      >
+        {/* Minimal mouse outline. */}
+
+        <span
+          className="hero-scroll-mouse"
+          aria-hidden="true"
+        >
+          <span className="hero-scroll-wheel" />
+        </span>
+
+        {/* Descriptive scroll label. */}
+
+        <span className="hero-scroll-label">
+          Scroll to explore
+        </span>
+
+        {/* Floating downward chevron. */}
+
+        <svg
+          className="hero-scroll-chevron"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.5"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          aria-hidden="true"
+        >
+          <path d="m6 9 6 6 6-6" />
+        </svg>
+      </button>
+
       {/* ========================================
           Portfolio Signature
       ======================================== */}
