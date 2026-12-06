@@ -1,51 +1,90 @@
+/* ============================================================
+   BR.10 — GLOBAL STYLES
+   ============================================================ */
 
-/* Import our global design system */
+/* ============================================================
+   01. DESIGN SYSTEM
+   ============================================================ */
+
 @import "./styles/variables.css";
 @import "./styles/themes.css";
 @import "./styles/typography.css";
 @import "./styles/layout.css";
 
-/* =========================================
-   Global CSS Reset
-   ========================================= */
+/* ============================================================
+   02. GLOBAL RESET
+   ============================================================ */
 
 *,
 *::before,
 *::after {
   box-sizing: border-box;
+
   margin: 0;
   padding: 0;
 }
 
+/* ============================================================
+   03. FULLSCREEN DOCUMENT
+   ============================================================ */
+
+/*
+ * The Chapter Engine handles scene navigation.
+ *
+ * Prevent conventional document scrolling while
+ * allowing individual components to define their
+ * own internal scrollable areas.
+ */
+
 html {
-  scroll-behavior: smooth;
+  width: 100%;
+  height: 100%;
+
+  overflow: hidden;
+
+  overscroll-behavior: none;
+
   color-scheme: dark;
 }
 
 body {
+  width: 100%;
   min-width: 320px;
-  min-height: 100vh;
+
+  height: 100%;
+
+  overflow: hidden;
 
   background-color: var(--color-background);
   color: var(--color-text);
 }
 
-/* React root container */
 #root {
   width: 100%;
-  min-height: 100vh;
+
+  height: 100vh;
+  height: 100svh;
+
+  overflow: hidden;
 }
 
-/* Responsive media elements */
+/* ============================================================
+   04. RESPONSIVE MEDIA
+   ============================================================ */
+
 img,
 video,
 canvas,
 svg {
   display: block;
+
   max-width: 100%;
 }
 
-/* Form elements inherit our typography */
+/* ============================================================
+   05. FORM ELEMENTS
+   ============================================================ */
+
 button,
 input,
 textarea,
@@ -58,15 +97,22 @@ button {
   cursor: pointer;
 }
 
-/* Accessible keyboard navigation */
+/* ============================================================
+   06. ACCESSIBILITY
+   ============================================================ */
+
 :focus-visible {
   outline: 2px solid var(--color-primary);
+
   outline-offset: 4px;
 }
 
-/* Respect reduced-motion preferences */
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
   }
 }
+
+/* ============================================================
+   END OF GLOBAL STYLES
+   ============================================================ */

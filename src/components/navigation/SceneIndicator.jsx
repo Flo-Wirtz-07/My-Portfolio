@@ -23,15 +23,28 @@ import "./SceneIndicator.css";
  * conventional page names.
  */
 
+/* ============================================================
+   01. CONTEXTUAL LABELS
+
+   Labels guide visitors through the story rather
+   than displaying conventional page names.
+   ============================================================ */
+
 const sceneLabels = {
+
   home: {
     previous: "",
-    next: "Scroll to explore",
+    next: "Discover my story",
   },
 
   about: {
-    previous: "Back to the origin",
-    next: "Discover the journey",
+    previous: "Back to the beginning",
+    next: "Where it all began",
+  },
+
+  origin: {
+    previous: "Revisit the introduction",
+    next: "Discover the craft",
   },
 
   experience: {
@@ -41,11 +54,16 @@ const sceneLabels = {
 
   beyond: {
     previous: "Back to the craft",
-    next: "Where ideas take shape",
+    next: "Meet the human",
+  },
+
+  profile: {
+    previous: "Beyond the code",
+    next: "Explore my creations",
   },
 
   projects: {
-    previous: "Beyond the ordinary",
+    previous: "Meet the creator",
     next: "Dive a little deeper",
   },
 

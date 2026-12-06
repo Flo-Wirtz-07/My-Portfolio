@@ -1,27 +1,15 @@
 /* ============================================================
-   COMPONENT: ASCII SHIFT NAVIGATION CONTROLLER
-   FILE: About.jsx
-   PROJECT: BR.10 — Beyond the Binary
+   BR.10 — CHAPTER ENGINE
    ============================================================
-
-   PURPOSE
-   ------------------------------------------------------------
-   Controls navigation between the independent portfolio
-   destinations while maintaining a shared animated scene.
 
    RESPONSIBILITIES
    ------------------------------------------------------------
-   1. Manage the active portfolio destination.
-   2. Coordinate ASCII particle transitions.
-   3. Preserve environment artwork and orientation.
-   4. Handle wheel-based navigation at page boundaries.
-   5. Render additional Home page content outside the canvas.
+   01. Manage the seven portfolio scenes.
+   02. Handle mouse, keyboard and touch navigation.
+   03. Coordinate cinematic and ASCII grain backgrounds.
+   04. Capture foreground text for particle transitions.
+   05. Preserve persistent navigation controls.
 
-   ============================================================ */
-
-
-/* ============================================================
-   01. EXTERNAL LIBRARY IMPORTS
    ============================================================ */
 
 import {
@@ -39,64 +27,116 @@ import {
   useTransform,
 } from "motion/react";
 
-
-/* ============================================================
-   02. INTERNAL COMPONENT IMPORTS
-   ============================================================ */
-
 import Hero from "../hero/Hero";
 
 import SceneIndicator from "../navigation/SceneIndicator";
-
 
 import AsciiMirror, {
   captureTextParticles,
 } from "../ascii/AsciiMirror";
 
-
-/* ============================================================
-   03. HOOKS & CONFIGURATION
-   ============================================================ */
-
 import { useEnvironment } from "../../hooks/useEnvironment";
 
 import { pageOrder } from "../../data/navigation";
 
-
-/* ============================================================
-   04. STYLESHEET IMPORTS
-   ============================================================ */
-
 import "./About.css";
 
-
 /* ============================================================
-   05. PAGE CONTENT CONFIGURATION
+   01. ENGINE CONFIGURATION
    ============================================================ */
 
-/*
- * Temporary content for destinations that have not yet
- * received their complete page implementations.
- */
+const CONFIG = {
+  transitionDuration: 1.5,
+
+  wheelThreshold: 65,
+
+  wheelResetDelay: 180,
+
+  navigationCooldown: 300,
+
+  swipeThreshold: 65,
+};
+
+/* ============================================================
+   02. TEMPORARY SCENE CONTENT
+
+   These scenes allow us to develop and test the
+   complete cinematic engine before implementing
+   the final storytelling and interactive layouts.
+   ============================================================ */
 
 const COPY = {
+
+  /* Chapter introduction. */
+
   about: [
-    "02 / ABOUT ME",
-    "Bishal Ray.",
-    "From Bhubaneswar to cloud engineering.",
+    "CHAPTER 01 / ABOUT ME",
+    "The human behind the code.",
+    "You know what I do. Now, let me show you who I am.",
   ],
 
+  /* Personal origins. */
+
+  origin: [
+    "01 / THE ORIGIN",
+    "Where it began.",
+    "From Bhubaneswar to a world of endless possibilities.",
+  ],
+
+  /* Professional journey. */
+
+  experience: [
+    "02 / THE CRAFT",
+    "The craft.",
+    "Building, operating and evolving in the cloud.",
+  ],
+
+  /* Life outside engineering. */
+
+  beyond: [
+    "03 / BEYOND THE CODE",
+    "More than code.",
+    "Football, curiosity and everything in between.",
+  ],
+
+  /* Final personal profile. */
+
+  profile: [
+    "BR.10 / PERSONAL PROFILE",
+    "Bishal Ray.",
+    "Different pitch. Same passion.",
+  ],
+
+  /* Temporary project scenes. */
+
   projects: [
-    "03 / PROJECTS",
+    "CHAPTER 02 / SELECTED WORK",
     "Selected work.",
     "Ideas, architecture and engineering.",
   ],
-};
 
+  exhibition: [
+    "01 / PROJECT EXHIBITION",
+    "Ideas in motion.",
+    "A closer look at the things I build.",
+  ],
+
+  github: [
+    "02 / GITHUB ACTIVITY",
+    "Behind the code.",
+    "Learning, experimenting and building in public.",
+  ],
+};
+/* ============================================================
+   03. PARTICLE CAPTURE SELECTORS
+   ============================================================ */
 
 /*
- * Selects the Hero foreground elements that participate
- * in the ASCII text particle transition.
+ * Only foreground content participates in text
+ * reconstruction.
+ *
+ * The persistent SceneIndicator is intentionally
+ * excluded from this selector.
  */
 
 const HERO_TEXT =
@@ -104,65 +144,115 @@ const HERO_TEXT =
   ".hero-environment, " +
   ".hero-signature";
 
+/* ============================================================
+   04. UTILITY FUNCTIONS
+   ============================================================ */
 
-/*
- * Smoothstep easing function.
- *
- * Produces gradual acceleration and deceleration
- * between normalised animation values of zero and one.
- */
+/* Smooth acceleration and deceleration. */
 
 const smooth = (t) => t * t * (3 - 2 * t);
 
+/*
+ * Resolve the elements that should become particles
+ * when entering or leaving a particular scene.
+ */
+
+function getSceneSelector(page) {
+  return page === "home"
+    ? HERO_TEXT
+    : `[data-shift-page="${page}"]`;
+}
+
+/*
+ * Preserve normal interaction with form controls
+ * and editable content.
+ */
+
+function isInteractiveTarget(target) {
+  if (!(target instanceof Element)) {
+    return false;
+  }
+
+  return Boolean(
+    target.closest(
+      "input, textarea, select, button, a, " +
+      "[contenteditable='true'], [role='dialog']"
+    )
+  );
+}
+
+/*
+ * Allow independently scrollable content to consume
+ * wheel gestures until it reaches its own boundary.
+ *
+ * This will be useful for project case studies and
+ * professional experience content later.
+ */
+
+function canScrollInternally(target, direction) {
+  let element =
+    target instanceof Element ? target : null;
+
+  while (
+    element &&
+    element !== document.body &&
+    element !== document.documentElement
+  ) {
+    const overflow =
+      getComputedStyle(element).overflowY;
+
+    const scrollable =
+      /auto|scroll/.test(overflow) &&
+      element.scrollHeight > element.clientHeight + 3;
+
+    if (scrollable) {
+      const canScrollDown =
+        element.scrollTop + element.clientHeight <
+        element.scrollHeight - 3;
+
+      const canScrollUp = element.scrollTop > 3;
+
+      if (
+        direction > 0
+          ? canScrollDown
+          : canScrollUp
+      ) {
+        return true;
+      }
+    }
+
+    element = element.parentElement;
+  }
+
+  return false;
+}
 
 /* ============================================================
-   06. MAIN NAVIGATION CONTROLLER
+   05. MAIN CHAPTER CONTROLLER
    ============================================================ */
 
 export default function About({
-  requestedPage = "home",
+  requestedPage,
   pageConfig,
   onNavigate,
 }) {
-
-  /* ==========================================================
-     06.1. ENVIRONMENT & ACCESSIBILITY
-     ========================================================== */
-
   const { environment } = useEnvironment();
 
   const reduced = useReducedMotion();
 
-
   /* ==========================================================
-     06.2. DOM & ANIMATION REFERENCES
-     ========================================================== */
-
-  /*
-   * References only the cinematic scene.
-   *
-   * Additional page content must remain outside this
-   * element to preserve accurate particle measurements.
-   */
-
-  const sceneRef = useRef(null);
-
-  const textParticlesRef = useRef(null);
-
-
-  /* ==========================================================
-     06.3. NAVIGATION STATE
+     05.1. SCENE STATE
      ========================================================== */
 
   /*
    * active:
-   *   The destination currently displayed.
+   * The scene currently displayed.
+   *
+   * requestedPage:
+   * The destination requested through the URL hash.
    *
    * flight:
-   *   Describes an active transition between destinations.
-   *
-   * ready:
-   *   Indicates whether the ASCII canvas is available.
+   * The source and destination of an active transition.
    */
 
   const [active, setActive] = useState(requestedPage);
@@ -171,19 +261,15 @@ export default function About({
 
   const [ready, setReady] = useState(false);
 
-
-  /*
-   * MotionValue stores the transition progress without
-   * triggering a React render on every animation frame.
-   */
+  /* Shared animation progress, between zero and one. */
 
   const progress = useMotionValue(0);
 
+  /* References avoid unnecessary React re-renders. */
 
-  /*
-   * Stores wheel-navigation information independently
-   * of the React rendering lifecycle.
-   */
+  const sceneRef = useRef(null);
+
+  const textParticlesRef = useRef(null);
 
   const wheelState = useRef({
     total: 0,
@@ -191,226 +277,10 @@ export default function About({
     blockedUntil: 0,
   });
 
+  const touchState = useRef(null);
 
   /* ==========================================================
-     06.4. WHEEL-BASED NAVIGATION
-     ========================================================== */
-
-  /*
-   * Ordinary scrolling takes priority over navigation.
-   *
-   * A destination change occurs only when the visitor
-   * attempts to scroll beyond the current page boundary.
-   *
-   * This allows the Home page to contain the Hero,
-   * Tech Stack Marquee and future additional sections.
-   */
-
-  useEffect(() => {
-    function handleWheel(event) {
-
-      /* Ignore browser zoom and horizontal scrolling. */
-
-      if (
-        event.ctrlKey ||
-        event.defaultPrevented ||
-        Math.abs(event.deltaX) > Math.abs(event.deltaY)
-      ) {
-        return;
-      }
-
-      const now = performance.now();
-
-      const state = wheelState.current;
-
-
-      /*
-       * Convert wheel movement into approximately
-       * pixel-based units regardless of delta mode.
-       */
-
-      const delta =
-        event.deltaY *
-        (
-          event.deltaMode === 1
-            ? 16
-            : event.deltaMode === 2
-              ? window.innerHeight
-              : 1
-        );
-
-      if (!delta) {
-        return;
-      }
-
-
-      /*
-       * Prevent additional navigation while a cinematic
-       * transition is running or temporarily locked.
-       */
-
-      if (
-        flight ||
-        requestedPage !== active ||
-        now < state.blockedUntil
-      ) {
-        if (event.cancelable) {
-          event.preventDefault();
-        }
-
-        state.total = 0;
-
-        return;
-      }
-
-      const down = delta > 0;
-
-
-      /*
-       * Preserve scrolling inside nested containers
-       * whenever those containers can still scroll.
-       */
-
-      for (
-        let el =
-          event.target instanceof Element
-            ? event.target
-            : null;
-
-        el && el !== document.body;
-
-        el = el.parentElement
-      ) {
-        const overflow = getComputedStyle(el).overflowY;
-
-        if (
-          /auto|scroll/.test(overflow) &&
-          el.scrollHeight > el.clientHeight + 2 &&
-          (
-            down
-              ? el.scrollTop + el.clientHeight <
-                el.scrollHeight - 2
-              : el.scrollTop > 2
-          )
-        ) {
-          return;
-        }
-      }
-
-
-      /*
-       * Determine whether the document has reached
-       * its upper or lower scrolling boundary.
-       */
-
-      const root =
-        document.scrollingElement ||
-        document.documentElement;
-
-      const atBoundary = down
-        ? root.scrollTop + root.clientHeight >=
-          root.scrollHeight - 3
-        : root.scrollTop <= 3;
-
-
-      /*
-       * Allow normal document scrolling until the
-       * visitor reaches the relevant boundary.
-       */
-
-      if (!atBoundary) {
-        state.total = 0;
-
-        return;
-      }
-
-
-      /*
-       * Find the next destination using the configured
-       * public navigation order.
-       */
-
-      const next =
-        pageOrder[
-          pageOrder.indexOf(active) + (down ? 1 : -1)
-        ];
-
-      if (!next) {
-        return;
-      }
-
-      if (event.cancelable) {
-        event.preventDefault();
-      }
-
-
-      /*
-       * Reset accumulated movement after a short pause
-       * or when the scrolling direction changes.
-       */
-
-      if (
-        now - state.last > 180 ||
-        Math.sign(state.total) !== Math.sign(delta)
-      ) {
-        state.total = 0;
-      }
-
-      state.last = now;
-
-      state.total += delta;
-
-
-      /*
-       * Require deliberate wheel movement before
-       * triggering navigation.
-       */
-
-      if (Math.abs(state.total) < 65) {
-        return;
-      }
-
-      state.total = 0;
-
-      state.blockedUntil =
-        now + (reduced ? 350 : 1800);
-
-      onNavigate(next);
-    }
-
-
-    /*
-     * passive:false allows preventDefault() to stop
-     * native scrolling during cinematic transitions.
-     */
-
-    window.addEventListener(
-      "wheel",
-      handleWheel,
-      { passive: false }
-    );
-
-
-    /* Remove the listener when dependencies change. */
-
-    return () => {
-      window.removeEventListener(
-        "wheel",
-        handleWheel
-      );
-    };
-
-  }, [
-    active,
-    requestedPage,
-    flight,
-    reduced,
-    onNavigate,
-  ]);
-
-
-  /* ==========================================================
-     06.5. TRANSITION DESTINATIONS
+     05.2. SOURCE AND DESTINATION CONFIGURATION
      ========================================================== */
 
   const from = flight?.from ?? active;
@@ -421,40 +291,365 @@ export default function About({
 
   const toMirrored = pageConfig[to].mirrored;
 
+  const fromBackground = pageConfig[from].background;
+
+  const toBackground = pageConfig[to].background;
+
+  const fromGrain = fromBackground === "grain";
+
+  const toGrain = toBackground === "grain";
+
+  const navigationLocked =
+    Boolean(flight) || requestedPage !== active;
 
   /* ==========================================================
-     06.6. MOTION TRANSFORMATIONS
+     05.3. MOUSE, KEYBOARD AND TOUCH NAVIGATION
+     ========================================================== */
+
+  useEffect(() => {
+    /*
+     * All input methods use the same navigation
+     * function to maintain consistent scene ordering.
+     */
+
+    function navigateRelative(direction) {
+      if (navigationLocked) return;
+
+      const now = performance.now();
+
+      if (now < wheelState.current.blockedUntil) {
+        return;
+      }
+
+      const currentIndex = pageOrder.indexOf(active);
+
+      const destination =
+        pageOrder[currentIndex + direction];
+
+      /* Stop at the beginning and end of the journey. */
+
+      if (!destination) return;
+
+      wheelState.current.total = 0;
+
+      wheelState.current.blockedUntil =
+        now +
+        (reduced
+          ? CONFIG.navigationCooldown
+          : CONFIG.transitionDuration * 1000 +
+            CONFIG.navigationCooldown);
+
+      onNavigate(destination);
+    }
+
+    /* --------------------------------------------------------
+       A. MOUSE WHEEL
+       -------------------------------------------------------- */
+
+    function handleWheel(event) {
+      /*
+       * Ignore browser zoom gestures and predominantly
+       * horizontal trackpad gestures.
+       */
+
+      if (
+        event.ctrlKey ||
+        event.defaultPrevented ||
+        Math.abs(event.deltaX) > Math.abs(event.deltaY)
+      ) {
+        return;
+      }
+
+      const delta =
+        event.deltaMode === 1
+          ? event.deltaY * 16
+          : event.deltaMode === 2
+            ? event.deltaY * window.innerHeight
+            : event.deltaY;
+
+      if (!delta) return;
+
+      const direction = Math.sign(delta);
+
+      if (
+        canScrollInternally(event.target, direction)
+      ) {
+        return;
+      }
+
+      event.preventDefault();
+
+      const now = performance.now();
+
+      const state = wheelState.current;
+
+      if (
+        navigationLocked ||
+        now < state.blockedUntil
+      ) {
+        state.total = 0;
+        return;
+      }
+
+      /*
+       * Reset accumulated movement after a pause
+       * or a change in scroll direction.
+       */
+
+      if (
+        now - state.last > CONFIG.wheelResetDelay ||
+        Math.sign(state.total) !== direction
+      ) {
+        state.total = 0;
+      }
+
+      state.last = now;
+
+      state.total += delta;
+
+      /*
+       * Accumulation prevents small trackpad movements
+       * from triggering unintended scene changes.
+       */
+
+      if (
+        Math.abs(state.total) >= CONFIG.wheelThreshold
+      ) {
+        state.total = 0;
+
+        navigateRelative(direction);
+      }
+    }
+
+    /* --------------------------------------------------------
+       B. KEYBOARD
+       -------------------------------------------------------- */
+
+    function handleKeyDown(event) {
+      if (
+        event.defaultPrevented ||
+        event.repeat ||
+        event.ctrlKey ||
+        event.metaKey ||
+        event.altKey ||
+        isInteractiveTarget(event.target)
+      ) {
+        return;
+      }
+
+      const directions = {
+        ArrowDown: 1,
+        PageDown: 1,
+        ArrowUp: -1,
+        PageUp: -1,
+      };
+
+      const direction = directions[event.key];
+
+      if (!direction) return;
+
+      if (
+        canScrollInternally(event.target, direction)
+      ) {
+        return;
+      }
+
+      event.preventDefault();
+
+      navigateRelative(direction);
+    }
+
+    /* --------------------------------------------------------
+       C. MOBILE TOUCH GESTURES
+       -------------------------------------------------------- */
+
+    function handleTouchStart(event) {
+      if (
+        navigationLocked ||
+        event.touches.length !== 1 ||
+        isInteractiveTarget(event.target)
+      ) {
+        touchState.current = null;
+        return;
+      }
+
+      const touch = event.touches[0];
+
+      touchState.current = {
+        x: touch.clientX,
+        y: touch.clientY,
+        target: event.target,
+      };
+    }
+
+    function handleTouchEnd(event) {
+      const start = touchState.current;
+
+      touchState.current = null;
+
+      if (
+        !start ||
+        !event.changedTouches.length
+      ) {
+        return;
+      }
+
+      const touch = event.changedTouches[0];
+
+      const deltaX = start.x - touch.clientX;
+
+      const deltaY = start.y - touch.clientY;
+
+      /*
+       * Ignore horizontal gestures and short taps.
+       */
+
+      if (
+        Math.abs(deltaY) < CONFIG.swipeThreshold ||
+        Math.abs(deltaY) <= Math.abs(deltaX)
+      ) {
+        return;
+      }
+
+      const direction = Math.sign(deltaY);
+
+      if (
+        canScrollInternally(start.target, direction)
+      ) {
+        return;
+      }
+
+      navigateRelative(direction);
+    }
+
+    function handleTouchCancel() {
+      touchState.current = null;
+    }
+
+    /* Register browser event listeners. */
+
+    window.addEventListener(
+      "wheel",
+      handleWheel,
+      { passive: false }
+    );
+
+    window.addEventListener(
+      "keydown",
+      handleKeyDown
+    );
+
+    window.addEventListener(
+      "touchstart",
+      handleTouchStart,
+      { passive: true }
+    );
+
+    window.addEventListener(
+      "touchend",
+      handleTouchEnd,
+      { passive: true }
+    );
+
+    window.addEventListener(
+      "touchcancel",
+      handleTouchCancel
+    );
+
+    /*
+     * Cleanup prevents duplicate listeners whenever
+     * the active scene changes.
+     */
+
+    return () => {
+      window.removeEventListener(
+        "wheel",
+        handleWheel
+      );
+
+      window.removeEventListener(
+        "keydown",
+        handleKeyDown
+      );
+
+      window.removeEventListener(
+        "touchstart",
+        handleTouchStart
+      );
+
+      window.removeEventListener(
+        "touchend",
+        handleTouchEnd
+      );
+
+      window.removeEventListener(
+        "touchcancel",
+        handleTouchCancel
+      );
+    };
+  }, [
+    active,
+    navigationLocked,
+    onNavigate,
+    reduced,
+  ]);
+
+  /* ==========================================================
+     05.4. BACKGROUND ANIMATION VALUES
      ========================================================== */
 
   /*
-   * Fade the environment artwork out before the
-   * particle transition and restore it afterwards.
+   * Cinematic to cinematic:
+   * Fade out, migrate particles, fade back in.
    */
 
-  const backgroundOpacity = useTransform(
+  const cinematicOpacity = useTransform(
     progress,
     [0, 0.23, 0.77, 1],
     [1, 0, 0, 1],
     { ease: smooth }
   );
 
+  /*
+   * Cinematic to grain:
+   * Fade out without restoring the artwork.
+   */
+
+  const dissolveOpacity = useTransform(
+    progress,
+    [0, 0.23, 1],
+    [1, 0, 0],
+    { ease: smooth }
+  );
 
   /*
-   * Change artwork orientation halfway through the
-   * transition while the original image is hidden.
+   * Grain to cinematic:
+   * Restore artwork during the final stage.
+   */
+
+  const reconstructOpacity = useTransform(
+    progress,
+    [0, 0.77, 1],
+    [0, 0, 1],
+    { ease: smooth }
+  );
+
+  /*
+   * Switch the orientation while the cinematic
+   * artwork is invisible.
    */
 
   const orientation = useTransform(
     progress,
-    (p) => (
-      p < 0.5
-        ? fromMirrored
-        : toMirrored
-    ) ? -1 : 1
+    (p) =>
+      (p < 0.5 ? fromMirrored : toMirrored)
+        ? -1
+        : 1
   );
 
-
-  /* Fade outgoing foreground content. */
+  /* ==========================================================
+     05.5. FOREGROUND ANIMATION VALUES
+     ========================================================== */
 
   const outgoingOpacity = useTransform(
     progress,
@@ -463,9 +658,6 @@ export default function About({
     { ease: smooth }
   );
 
-
-  /* Reveal incoming foreground content. */
-
   const incomingOpacity = useTransform(
     progress,
     [0, 0.82, 1],
@@ -473,38 +665,34 @@ export default function About({
     { ease: smooth }
   );
 
-
   /* ==========================================================
-     06.7. DESTINATION CHANGE HANDLER
+     05.6. PREPARE A SCENE TRANSITION
      ========================================================== */
 
-  /*
-   * Queue the latest requested destination while an
-   * existing transition is running.
-   *
-   * Reset the scroll position before capturing the
-   * cinematic scene.
-   */
-
   useLayoutEffect(() => {
-    if (flight || requestedPage === active) {
+    /*
+     * Wait for the current transition to finish
+     * before processing another requested destination.
+     */
+
+    if (
+      flight ||
+      requestedPage === active ||
+      !pageConfig[requestedPage]
+    ) {
       return;
     }
 
-    window.scrollTo({
-      top: 0,
-      behavior: "instant",
-    });
-
-
     /*
-     * Use direct navigation when reduced motion is
-     * requested or the ASCII canvas is unavailable.
+     * Reduced-motion users receive an immediate
+     * scene change instead of particle migration.
+     *
+     * Also provide a fallback if the image canvas
+     * has not finished initialising.
      */
 
     if (reduced || !ready) {
       setActive(requestedPage);
-
       return;
     }
 
@@ -514,7 +702,6 @@ export default function About({
       from: active,
       to: requestedPage,
     });
-
   }, [
     requestedPage,
     active,
@@ -522,45 +709,35 @@ export default function About({
     ready,
     reduced,
     progress,
+    pageConfig,
   ]);
 
-
   /* ==========================================================
-     06.8. ASCII PARTICLE TRANSITION
+     05.7. CAPTURE TEXT AND EXECUTE ASCII SHIFT
      ========================================================== */
 
-  /*
-   * Capture both outgoing and incoming text layouts.
-   *
-   * Incoming content remains mounted but transparent,
-   * allowing its geometry to be measured accurately.
-   */
-
   useLayoutEffect(() => {
-    if (!flight) {
-      return;
-    }
+    if (!flight) return;
 
     const scene = sceneRef.current;
 
-    const selector = (page) =>
-      page === "home"
-        ? HERO_TEXT
-        : `[data-shift-page="${page}"]`;
-
     try {
+      /*
+       * Sample both outgoing and incoming text
+       * from their actual DOM positions.
+       */
+
       textParticlesRef.current = {
         outgoing: captureTextParticles(
           scene,
-          selector(flight.from)
+          getSceneSelector(flight.from)
         ),
 
         incoming: captureTextParticles(
           scene,
-          selector(flight.to)
+          getSceneSelector(flight.to)
         ),
       };
-
     } catch (error) {
       console.error(
         "ASCII SHIFT: text capture failed",
@@ -570,79 +747,67 @@ export default function About({
       textParticlesRef.current = null;
     }
 
-
     /*
-     * Animate the shared transition progress from
-     * zero to one over the existing 1.5-second duration.
+     * A single MotionValue drives every animation
+     * in the scene.
      */
 
     const animation = animate(progress, 1, {
-      duration: reduced ? 0 : 1.5,
+      duration: reduced
+        ? 0
+        : CONFIG.transitionDuration,
 
       ease: "linear",
 
       onComplete: () => {
         wheelState.current.blockedUntil =
-          performance.now() + 300;
+          performance.now() +
+          CONFIG.navigationCooldown;
+
+        textParticlesRef.current = null;
 
         setActive(flight.to);
 
         setFlight(null);
-
-        textParticlesRef.current = null;
       },
     });
 
     return () => animation.stop();
-
   }, [
     flight,
     progress,
     reduced,
   ]);
 
-
   /* ==========================================================
-     06.9. TRANSITION RESET
+     05.8. RESET TRANSITION PROGRESS
      ========================================================== */
-
-  /*
-   * Reset progress only after the final static layout
-   * has been committed.
-   */
 
   useLayoutEffect(() => {
     if (!flight) {
       progress.set(0);
     }
-
-  }, [
-    flight,
-    progress,
-  ]);
-
+  }, [flight, progress]);
 
   /* ==========================================================
-     06.10. DERIVED RENDERING VALUES
+     05.9. RESOLVE SCENE VISIBILITY
      ========================================================== */
 
-  const opacityFor = (page) => {
-    if (flight) {
-      return page === from
-        ? outgoingOpacity
-        : page === to
-          ? incomingOpacity
-          : 0;
+  function opacityFor(page) {
+    if (!flight) {
+      return page === active ? 1 : 0;
     }
 
-    return page === active ? 1 : 0;
-  };
+    if (page === flight.from) {
+      return outgoingOpacity;
+    }
 
+    if (page === flight.to) {
+      return incomingOpacity;
+    }
 
-  /*
-   * Render only the destinations participating in
-   * the current transition.
-   */
+    return 0;
+  }
 
   const visiblePages = [
     ...new Set([from, to]),
@@ -651,61 +816,59 @@ export default function About({
   const heroVisible =
     from === "home" || to === "home";
 
+  /* ==========================================================
+     05.10. RESOLVE BACKGROUND MODE
+     ========================================================== */
 
   /*
-   * Preserve the shared environment artwork and its
-   * destination-specific mirrored orientation.
+   * Select the correct artwork animation according
+   * to the source and destination background types.
    */
+
+  let artworkOpacity =
+    pageConfig[active].background === "grain"
+      ? 0
+      : 1;
+
+  if (flight) {
+    if (fromGrain && toGrain) {
+      artworkOpacity = 0;
+    } else if (fromGrain) {
+      artworkOpacity = reconstructOpacity;
+    } else if (toGrain) {
+      artworkOpacity = dissolveOpacity;
+    } else {
+      artworkOpacity = cinematicOpacity;
+    }
+  }
 
   const artworkStyle = {
-    opacity:
-      flight && ready
-        ? backgroundOpacity
-        : 1,
+    opacity: artworkOpacity,
 
-    scaleX:
-      flight
-        ? orientation
-        : pageConfig[active].mirrored
-          ? -1
-          : 1,
+    scaleX: flight
+      ? orientation
+      : pageConfig[active].mirrored
+        ? -1
+        : 1,
   };
 
-
-  /*
-   * Additional Home page content is rendered only
-   * after navigation has settled on Home.
-   *
-   * Keeping it outside the animated scene prevents
-   * changes to the ASCII canvas dimensions.
-   */
-
-
-
-
   /* ==========================================================
-     07. COMPONENT RENDERING
+     06. COMPONENT RENDERING
      ========================================================== */
 
   return (
     <section
       className="shift-page"
-      aria-label="Portfolio page"
+      aria-label="Portfolio scene"
+      data-active-page={active}
     >
-
-      {/* ====================================================
-          CINEMATIC ASCII SHIFT SCENE
-
-          Contains only the elements participating in
-          the full-screen particle transition.
-          ==================================================== */}
-
       <div
         ref={sceneRef}
         className="shift-scene"
       >
-
-        {/* Approved Hero and shared environment artwork. */}
+        {/* ==================================================
+            SHARED CINEMATIC ARTWORK AND HOME CONTENT
+            ================================================== */}
 
         <Hero
           backgroundStyle={artworkStyle}
@@ -713,38 +876,38 @@ export default function About({
           foregroundStyle={{
             opacity: opacityFor("home"),
 
-            visibility:
-              heroVisible ? "visible" : "hidden",
+            visibility: heroVisible
+              ? "visible"
+              : "hidden",
 
             pointerEvents:
-              !flight && active === "home"
+              !navigationLocked && active === "home"
                 ? "auto"
                 : "none",
           }}
         />
 
-
         {/* ==================================================
-            TEMPORARY DESTINATION CONTENT
+            DESTINATION FOREGROUND CONTENT
             ================================================== */}
 
         {visiblePages.map((page) => (
           <motion.div
             key={page}
             data-shift-page={page}
-            className={
-              `shift-copy${
-                pageConfig[page].mirrored
-                  ? " is-mirrored"
-                  : ""
-              }`
-            }
-            inert={flight ? true : undefined}
+            className={[
+              "shift-copy",
+              pageConfig[page].mirrored
+                ? "is-mirrored"
+                : "",
+            ].filter(Boolean).join(" ")}
+            inert={navigationLocked}
             style={{
               opacity: opacityFor(page),
 
-              pointerEvents:
-                flight ? "none" : "auto",
+              pointerEvents: navigationLocked
+                ? "none"
+                : "auto",
             }}
           >
             <span className="genesis-eyebrow">
@@ -761,19 +924,16 @@ export default function About({
           </motion.div>
         ))}
 
-
         {/* ==================================================
-            ASCII PARTICLE CANVAS
+            SHARED ASCII PARTICLE ENGINE
             ================================================== */}
 
         <div
+          className={[
+            "shift-particle-layer",
+            flight ? "is-transitioning" : "",
+          ].filter(Boolean).join(" ")}
           aria-hidden="true"
-          style={{
-            position: "absolute",
-            inset: 0,
-            zIndex: 5,
-            pointerEvents: "none",
-          }}
         >
           <AsciiMirror
             environment={environment}
@@ -782,42 +942,28 @@ export default function About({
             strategy={pageConfig[to].strategy}
             fromMirrored={fromMirrored}
             toMirrored={toMirrored}
+            fromBackground={fromBackground}
+            toBackground={toBackground}
+            isTransitioning={Boolean(flight)}
             textParticlesRef={textParticlesRef}
           />
         </div>
 
         {/* ==================================================
-            PERSISTENT SCENE INDICATOR
-
-            Independent of the Hero foreground and ASCII
-            particle reconstruction.
+            PERSISTENT SCENE NAVIGATION
             ================================================== */}
 
         <SceneIndicator
           key={active}
           activePage={active}
           onNavigate={onNavigate}
-          disabled={Boolean(flight)}
+          disabled={navigationLocked}
         />
-
       </div>
-
-
-      {/* ====================================================
-          ADDITIONAL HOME PAGE CONTENT
-
-          Rendered outside the cinematic scene so that
-          ordinary document scrolling remains available.
-
-          Hidden during transitions and when viewing
-          other portfolio destinations.
-          ==================================================== */}
-
     </section>
   );
 }
 
-
 /* ============================================================
-   END OF ASCII SHIFT NAVIGATION CONTROLLER
+   END OF CHAPTER ENGINE
    ============================================================ */

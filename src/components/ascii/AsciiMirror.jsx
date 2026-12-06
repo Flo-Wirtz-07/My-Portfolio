@@ -29,6 +29,25 @@ const CONFIG = {
 
   mobileSpacing: 7,
 
+  /* Persistent background particle intensity. */
+
+  grainOpacity: 0.2,
+
+
+  /* ==========================================================
+     ASCII FUSION CONFIGURATION
+
+     These values control the shared particle field
+     used between two grain-based cinematic scenes.
+     ========================================================== */
+
+  // Maximum background intensity during fusion.
+  fusionOpacity: 0.65,
+
+  // Shared character size during the transition.
+  fusionFontSize: 8,
+
+
   brightnessThreshold: 0.035,
 
   dissolveDuration: 0.23,
@@ -88,6 +107,33 @@ function lerp(start, end, progress) {
 
 }
 
+
+/* Shared chapter movement: mirror or assembly, with the original
+   environment-specific scatter. Fusion changes appearance, not strategy. */
+function getFusionPosition(particle, startX, endX, width, height, progress, strategy, environment) {
+  const travel = smoothstep((progress - CONFIG.travelStart) / (CONFIG.travelEnd - CONFIG.travelStart));
+  const x = lerp(startX, endX, travel);
+  const envelope = Math.sin(Math.PI * travel);
+  const strength = envelope * (0.4 + particle.brightness);
+  let scatterX = particle.seedX * CONFIG.horizontalScatter * strength;
+  let scatterY = particle.seedY * CONFIG.verticalScatter * strength;
+  if (environment.id === "genesis") scatterY -= 120 * strength;
+  if (environment.id === "aeternum") scatterX += Math.sin(particle.y * 0.045) * 65 * strength;
+  const arc = envelope * Math.sin(particle.y * 0.018 + particle.x * 0.007) * height * CONFIG.arcStrength;
+  const offset = strategyOffset(strategy, { ...particle, x }, width, height, travel);
+  return { x: x + scatterX + offset.x, y: particle.y + scatterY + arc + offset.y };
+}
+
+/* ============================================================
+   ASCII FUSION — PARTICLE COLOUR
+
+   During fusion, both particle groups temporarily
+   adopt the same environment accent colour.
+   ============================================================ */
+
+function getFusionColor(environment) {
+  return environment.accent || "#c4a7e7";
+}
 
 /* ========================================
    Image Sampling
@@ -442,17 +488,16 @@ export function captureTextParticles(scene, selectors) {
 ======================================== */
 
 function AsciiMirror({
-
   environment,
-
   scrollProgress,
-
   onReady,
   strategy = "mirror",
   fromMirrored = false,
   toMirrored = true,
+  fromBackground = "cinematic",
+  toBackground = "cinematic",
+  isTransitioning = false,
   textParticlesRef,
-
 }) {
 
   const canvasRef = useRef(null);
@@ -517,42 +562,164 @@ function AsciiMirror({
        0 at the end
     ======================================== */
 
-    const dissolve =
+    /* ========================================================
+       BACKGROUND TRANSITION MODES
+       ======================================================== */
 
-      smoothstep(
-        progress /
-        CONFIG.dissolveDuration
-      ) *
+    const fromGrain = fromBackground === "grain";
 
-      smoothstep(
-        (1 - progress) /
-        CONFIG.dissolveDuration
-      );
+    const toGrain = toBackground === "grain";
 
+    const grainToGrain = fromGrain && toGrain;
 
-    /* Skip drawing when the original
-       or mirrored image is fully visible. */
+        /*
+     * Fusion activates only between grain scenes
+     * with different horizontal orientations.
+     *
+     * This works in both navigation directions
+     * without changing existing cinematic transitions.
+     */
 
-    if (dissolve < 0.001) return;
+    const isFusion =
+      isTransitioning &&
+      grainToGrain &&
+      (fromMirrored !== toMirrored || strategy === "assembly");
 
+    /*
+     * Fusion strength starts at zero, reaches
+     * its maximum at the midpoint and returns
+     * to zero at the destination.
+     */
 
-    /* ========================================
-       Horizontal Mirror Progress
-    ======================================== */
+    const fusionStrength = isFusion
+      ? smoothstep(
+          Math.sin(Math.PI * progress)
+        )
+      : 0;
 
-    const travel = smoothstep(
-
-      (progress - CONFIG.travelStart) /
-
-      (
-        CONFIG.travelEnd -
-        CONFIG.travelStart
-      )
-
+    const fusionColor = getFusionColor(
+      environment
     );
 
+    const grainOpacity = CONFIG.grainOpacity;
 
-    context.font = "9px monospace";
+    /* ========================================================
+       PARTICLE VISIBILITY ENVELOPE
+       ======================================================== */
+
+    /*
+     * Cinematic scenes begin and end with zero
+     * persistent particle visibility.
+     *
+     * Grain scenes begin and end with the configured
+     * persistent grain intensity.
+     */
+
+    const startEnvelope = smoothstep(
+      progress / CONFIG.dissolveDuration
+    );
+
+    const endEnvelope = smoothstep(
+      (1 - progress) / CONFIG.dissolveDuration
+    );
+
+    const sourceOpacity = fromGrain
+      ? grainOpacity +
+        (1 - grainOpacity) * startEnvelope
+      : startEnvelope;
+
+    const destinationOpacity = toGrain
+      ? grainOpacity +
+        (1 - grainOpacity) * endEnvelope
+      : endEnvelope;
+
+    /*
+     * Grain-to-grain transitions preserve the
+     * background intensity.
+     *
+     * Only foreground text needs reconstruction.
+     */
+
+    /* ========================================================
+       RESOLVE PARTICLE VISIBILITY
+
+       Idle grain retains its original subtle intensity.
+
+       During fusion, the background becomes brighter
+       so it can visually merge with foreground particles.
+
+       Existing cinematic transitions remain unchanged.
+       ======================================================== */
+
+    const dissolve = !isTransitioning
+      ? toGrain
+        ? grainOpacity
+        : 0
+      : isFusion
+        ? lerp(
+            grainOpacity,
+            CONFIG.fusionOpacity,
+            fusionStrength
+          )
+        : grainToGrain
+          ? grainOpacity
+          : sourceOpacity * destinationOpacity;
+
+    /* ========================================================
+       PARTICLE TRAVEL
+       ======================================================== */
+
+    /*
+     * Preserve stationary particles when navigating
+     * between grain scenes with matching orientations.
+     */
+
+    const stationaryBackground =
+      grainToGrain &&
+      fromMirrored === toMirrored;
+
+    const travel =
+      !isTransitioning || stationaryBackground
+        ? 0
+        : smoothstep(
+            (progress - CONFIG.travelStart) /
+            (
+              CONFIG.travelEnd -
+              CONFIG.travelStart
+            )
+          );
+
+    /*
+     * Avoid unnecessary rendering when neither
+     * background nor foreground particles are visible.
+     */
+
+    if (
+      dissolve < 0.001 &&
+      !textParticlesRef?.current
+    ) {
+      return;
+    }
+
+
+    /*
+     * Background particles retain their original
+     * character size outside fusion.
+     *
+     * During fusion, both particle groups gradually
+     * adopt the same character size.
+     */
+
+    const backgroundFontSize = isFusion
+      ? lerp(
+          9,
+          CONFIG.fusionFontSize,
+          fusionStrength
+        )
+      : 9;
+
+    context.font =
+      `${backgroundFontSize}px monospace`;
 
     context.textAlign = "center";
 
@@ -666,24 +833,118 @@ function AsciiMirror({
          Final Particle Coordinates
       ======================================== */
 
-      // Collapse uses two explicit legs, not a rotation layered over
-      // horizontal mirroring. Each leg stays on its own side of center.
+      /* ======================================================
+         FINAL PARTICLE COORDINATES
+         ====================================================== */
+
       let x, y;
-      if (strategy === "collapse") {
+
+      /* ------------------------------------------------------
+         A. SHARED ASCII FUSION
+
+         Move background particles into the same
+         spatial field used by foreground text.
+         ------------------------------------------------------ */
+
+      if (isFusion) {
+        const position = getFusionPosition(
+          particle,
+          sourceX,
+          destinationX,
+          width,
+          height,
+          progress,
+          strategy,
+          environment
+        );
+
+        x = position.x;
+        y = position.y;
+
+      /* ------------------------------------------------------
+         B. STATIONARY BACKGROUND
+
+         Preserve persistent grain when the scene
+         is idle or its orientation remains unchanged.
+         ------------------------------------------------------ */
+
+      } else if (
+        !isTransitioning ||
+        stationaryBackground
+      ) {
+        x = fromMirrored
+          ? width - particle.x
+          : particle.x;
+
+        y = particle.y;
+
+      /* ------------------------------------------------------
+         C. STANDARD GRAIN TRANSITION
+         ------------------------------------------------------ */
+
+      } else if (grainToGrain) {
+        x = mirroredX;
+        y = particle.y;
+
+      /* ------------------------------------------------------
+         D. EXISTING COLLAPSE TRANSITION
+
+         Preserve the original Home reconstruction.
+         ------------------------------------------------------ */
+
+      } else if (strategy === "collapse") {
         const cx = width / 2;
         const cy = height / 2;
+
         const arriving = travel >= 0.5;
-        const radius = arriving ? smoothstep((travel - 0.5) * 2)
+
+        const radius = arriving
+          ? smoothstep((travel - 0.5) * 2)
           : 1 - smoothstep(travel * 2);
-        const anchorX = arriving ? destinationX : sourceX;
-        const twist = Math.sin(Math.PI * radius) * 0.35;
+
+        const anchorX = arriving
+          ? destinationX
+          : sourceX;
+
+        const twist =
+          Math.sin(Math.PI * radius) * 0.35;
+
         x = cx + (anchorX - cx) * radius;
-        y = cy + (particle.y - cy) * radius
-          + particle.seedY * height * 0.12 * twist;
+
+        y =
+          cy +
+          (particle.y - cy) * radius +
+          particle.seedY *
+            height *
+            0.12 *
+            twist;
+
+      /* ------------------------------------------------------
+         E. EXISTING CINEMATIC STRATEGIES
+         ------------------------------------------------------ */
+
       } else {
-        const offset = strategyOffset(strategy, { ...particle, x: mirroredX }, width, height, travel);
-        x = mirroredX + scatterX + offset.x;
-        y = particle.y + scatterY + arc + offset.y;
+        const offset = strategyOffset(
+          strategy,
+          {
+            ...particle,
+            x: mirroredX,
+          },
+          width,
+          height,
+          travel
+        );
+
+        x =
+          mirroredX +
+          scatterX +
+          offset.x;
+
+        y =
+          particle.y +
+          scatterY +
+          arc +
+          offset.y;
       }
 
       /* Brighter image regions generate
@@ -700,7 +961,18 @@ function AsciiMirror({
 
       );
 
-      context.fillStyle = particle.color;
+      /*
+       * Adopt the shared environment accent near
+       * the midpoint of the fusion transition.
+       *
+       * Restore the original sampled image colours
+       * before the background settles.
+       */
+
+      context.fillStyle =
+        isFusion && fusionStrength > 0.5
+          ? fusionColor
+          : particle.color;
 
       context.fillText(
 
@@ -714,28 +986,223 @@ function AsciiMirror({
 
     }
 
-    /* Foreground particles disperse from the outgoing text and
-       converge into the incoming text during the second half. */
+    /* ========================================================
+       FOREGROUND TEXT PARTICLES
+       ======================================================== */
+
     const text = textParticlesRef?.current;
+
     if (text) {
-      const incoming = progress >= 0.5;
-      const local = incoming ? (1 - progress) * 2 : progress * 2;
-      // Finish letter formation before the DOM text fades back in.
-      const spread = smoothstep((local - 0.36) / 0.64);
-      const alpha = smoothstep(local / 0.3) * (1 - smoothstep((local - 0.7) / 0.3));
-      context.font = "6px monospace";
-      for (const particle of (incoming ? text.incoming : text.outgoing) || []) {
-        // Home text forms directly from the central field, without orbiting.
-        const offset = strategy === "collapse"
-          ? { x: (width / 2 - particle.x) * spread, y: (height / 2 - particle.y) * spread }
-          : strategyOffset(strategy, particle, width, height, spread * 0.5);
-        context.globalAlpha = alpha * particle.brightness;
-        context.fillStyle = particle.color;
-        context.fillText(particle.character,
-          particle.x + particle.seedX * 110 * spread + offset.x,
-          particle.y + particle.seedY * 75 * spread + offset.y);
+
+      /* ======================================================
+         A. UNIFIED ASCII FUSION
+
+         Render outgoing and incoming text particles
+         together around the transition midpoint.
+
+         Both groups use the same spatial field as
+         the background image particles.
+         ====================================================== */
+
+      if (isFusion) {
+
+        /*
+         * Outgoing text remains visible as particles
+         * until the shared field has formed.
+         */
+
+        const outgoingAlpha =
+          smoothstep(progress / 0.18) *
+          (
+            1 -
+            smoothstep(
+              (progress - 0.40) / 0.20
+            )
+          );
+
+        /*
+         * Incoming text particles gradually replace
+         * outgoing particles within the shared field.
+         */
+
+        const incomingAlpha =
+          smoothstep(
+            (progress - 0.40) / 0.20
+          ) *
+          (
+            1 -
+            smoothstep(
+              (progress - 0.82) / 0.18
+            )
+          );
+
+        /*
+         * Match the background character size
+         * near the midpoint of the transition.
+         */
+
+        const textFontSize = lerp(
+          6,
+          CONFIG.fusionFontSize,
+          fusionStrength
+        );
+
+        context.font =
+          `${textFontSize}px monospace`;
+
+        /*
+         * Both groups use identical colour,
+         * movement and opacity calculations.
+         */
+
+        const groups = [
+          {
+            particles: text.outgoing || [],
+            alpha: outgoingAlpha,
+            incoming: false,
+          },
+          {
+            particles: text.incoming || [],
+            alpha: incomingAlpha,
+            incoming: true,
+          },
+        ];
+
+        for (const group of groups) {
+          if (group.alpha < 0.001) {
+            continue;
+          }
+
+          for (const particle of group.particles) {
+
+            // Travel from the source side to the destination side.
+            const flip = fromMirrored !== toMirrored;
+            const oppositeX = flip ? width - particle.x : particle.x;
+            const position = getFusionPosition(
+              particle,
+              group.incoming ? oppositeX : particle.x,
+              group.incoming ? particle.x : oppositeX,
+              width,
+              height,
+              progress,
+              strategy,
+              environment
+            );
+
+            /*
+             * Reduce the foreground intensity near
+             * the midpoint so text particles blend
+             * naturally with the background field.
+             */
+
+            const intensity = lerp(
+              1,
+              0.65,
+              fusionStrength
+            );
+
+            context.globalAlpha = clamp(
+              group.alpha *
+              particle.brightness *
+              intensity
+            );
+
+            context.fillStyle =
+              fusionStrength > 0.5
+                ? fusionColor
+                : particle.color;
+
+            context.fillText(
+              particle.character,
+              position.x,
+              position.y
+            );
+          }
+        }
+
+      /* ======================================================
+         B. EXISTING FOREGROUND TRANSITIONS
+
+         Preserve the original behaviour when moving
+         between cinematic artwork and grain scenes.
+         ====================================================== */
+
+      } else {
+        const incoming = progress >= 0.5;
+
+        const local = incoming
+          ? (1 - progress) * 2
+          : progress * 2;
+
+        const spread = smoothstep(
+          (local - 0.36) / 0.64
+        );
+
+        const alpha =
+          smoothstep(local / 0.3) *
+          (
+            1 -
+            smoothstep(
+              (local - 0.7) / 0.3
+            )
+          );
+
+        context.font = "6px monospace";
+
+        const particles = incoming
+          ? text.incoming || []
+          : text.outgoing || [];
+
+        for (const particle of particles) {
+
+          const offset = strategy === "collapse"
+            ? {
+                x:
+                  (width / 2 - particle.x) *
+                  spread,
+
+                y:
+                  (height / 2 - particle.y) *
+                  spread,
+              }
+            : strategyOffset(
+                strategy,
+                particle,
+                width,
+                height,
+                spread * 0.5
+              );
+
+          context.globalAlpha =
+            alpha * particle.brightness;
+
+          context.fillStyle =
+            particle.color;
+
+          context.fillText(
+            particle.character,
+
+            particle.x +
+              particle.seedX *
+                110 *
+                spread +
+              offset.x,
+
+            particle.y +
+              particle.seedY *
+                75 *
+                spread +
+              offset.y
+          );
+        }
       }
     }
+
+    /*
+     * Reset the Canvas opacity after rendering
+     * so the next frame starts with a clean state.
+     */
+
     context.globalAlpha = 1;
 
   }
@@ -782,6 +1249,27 @@ function AsciiMirror({
 
   );
 
+  /* ==========================================================
+     REDRAW WHEN SCENE CONFIGURATION CHANGES
+     ========================================================== */
+
+  /*
+   * MotionValue events only fire when progress changes.
+   *
+   * Persistent grain must also redraw when the active
+   * scene changes, even if progress is already zero.
+   */
+
+  useEffect(() => {
+    scheduleRender();
+  }, [
+    fromBackground,
+    toBackground,
+    fromMirrored,
+    toMirrored,
+    isTransitioning,
+    strategy,
+  ]);
 
   /* ========================================
      Image Loading and Canvas Initialisation

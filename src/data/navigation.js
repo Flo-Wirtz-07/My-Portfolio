@@ -1,20 +1,19 @@
 /* ============================================================
    BR.10 — Chapter Navigation Configuration
-   ============================================================
 
-   Chapters represent the three public navbar destinations.
-
-   Pages represent individual fullscreen screens within
-   those chapters.
-
-   Separating these concepts allows us to introduce additional
-   screens without overcrowding the navigation bar.
+   Each chapter owns a consistent animation strategy.
+   Individual scenes control background visibility
+   and horizontal orientation.
 ============================================================ */
 
-import { House, UserRound, Layers3 } from "lucide-react";
+import {
+  House,
+  UserRound,
+  Layers3,
+} from "lucide-react";
 
 /* ============================================================
-   01. Public Navbar Links
+   01. PUBLIC NAVBAR LINKS
 ============================================================ */
 
 export const navigationLinks = [
@@ -39,69 +38,103 @@ export const navigationLinks = [
 ];
 
 /* ============================================================
-   02. Individual Page Configuration
+   02. CHAPTER ANIMATION STRATEGIES
 
-   chapter:
-     Determines which navbar button remains highlighted.
+   Centralising these strategies ensures that every
+   scene within a chapter shares its visual identity.
+============================================================ */
 
-   background:
-     "cinematic" displays the original environment image.
-     "grain" displays persistent ASCII particles.
+export const chapterStrategies = {
+  home: "collapse",
+  about: "mirror",
+  projects: "assembly",
+};
+
+/* ============================================================
+   03. SCENE CONFIGURATION
 
    mirrored:
-     Controls the horizontal orientation of the artwork.
+   false — Text left, artwork right.
+   true  — Text right, artwork left.
 
-   strategy:
-     Determines the particle movement during navigation.
+   background:
+   cinematic — Original environment artwork.
+   grain     — Persistent ASCII particles.
 ============================================================ */
 
 export const pageConfig = {
+  /* HOME */
+
   home: {
     chapter: "home",
     label: "Introduction",
     background: "cinematic",
     mirrored: false,
-    strategy: "collapse",
+    strategy: chapterStrategies.home,
   },
+
+  /* CHAPTER 01 — ABOUT */
 
   about: {
     chapter: "about",
-    label: "Personal Profile",
-    background: "cinematic",
+    label: "Chapter Introduction",
+    background: "grain",
     mirrored: true,
-    strategy: "mirror",
+    strategy: chapterStrategies.about,
+  },
+
+  origin: {
+    chapter: "about",
+    label: "The Origin",
+    background: "grain",
+    mirrored: false,
+    strategy: chapterStrategies.about,
   },
 
   experience: {
     chapter: "about",
-    label: "Professional Experience",
+    label: "The Craft",
     background: "grain",
     mirrored: true,
-    strategy: "mirror",
+    strategy: chapterStrategies.about,
   },
 
   beyond: {
     chapter: "about",
-    label: "Beyond Work",
+    label: "Beyond the Code",
     background: "grain",
-    mirrored: true,
-    strategy: "mirror",
+    mirrored: false,
+    strategy: chapterStrategies.about,
   },
+
+  profile: {
+    chapter: "about",
+    label: "Personal Profile",
+    background: "cinematic",
+    mirrored: true,
+    strategy: chapterStrategies.about,
+  },
+
+  /* CHAPTER 02 — PROJECTS
+
+     Temporary scenes until we design the
+     final film-reel project exhibition.
+  */
 
   projects: {
     chapter: "projects",
     label: "Selected Work",
     background: "cinematic",
     mirrored: false,
-    strategy: "assembly",
+    strategy: chapterStrategies.projects,
   },
 
   exhibition: {
     chapter: "projects",
     label: "Project Exhibition",
     background: "grain",
-    mirrored: false,
-    strategy: "assembly",
+    mirrored: true,
+    strategy: chapterStrategies.projects,
   },
 
   github: {
@@ -109,27 +142,18 @@ export const pageConfig = {
     label: "GitHub Activity",
     background: "grain",
     mirrored: false,
-    strategy: "mirror",
+    strategy: chapterStrategies.projects,
   },
 };
 
 /* ============================================================
-   03. Fullscreen Navigation Sequence
-
-   Object.keys returns the page identifiers in their
-   configured insertion order.
-
-   Adding a page to the configuration automatically makes
-   it available to the navigation controller.
+   04. FULLSCREEN NAVIGATION SEQUENCE
 ============================================================ */
 
 export const pageOrder = Object.keys(pageConfig);
 
 /* ============================================================
-   04. Resolve Current Page
-
-   Read the URL hash so direct links and browser history
-   work with every individual screen.
+   05. RESOLVE CURRENT PAGE
 ============================================================ */
 
 export function getCurrentPage() {
@@ -143,11 +167,7 @@ export function getCurrentPage() {
 }
 
 /* ============================================================
-   05. Resolve Parent Chapter
-
-   Example:
-   experience → about
-   exhibition → projects
+   06. RESOLVE PARENT CHAPTER
 ============================================================ */
 
 export function getCurrentChapter(page) {
