@@ -37,7 +37,7 @@ import AsciiMirror, {
 
 import { useEnvironment } from "../../hooks/useEnvironment";
 
-import { pageOrder } from "../../data/navigation";
+import { pageOrder, getChapterAnimation } from "../../data/navigation";
 
 import "./About.css";
 
@@ -59,74 +59,58 @@ const CONFIG = {
 
 /* ============================================================
    02. TEMPORARY SCENE CONTENT
-
-   These scenes allow us to develop and test the
-   complete cinematic engine before implementing
-   the final storytelling and interactive layouts.
    ============================================================ */
 
+/*
+ * These are temporary introductions.
+ *
+ * Each scene will receive its own detailed design
+ * during the upcoming development phases.
+ */
+
 const COPY = {
-
-  /* Chapter introduction. */
-
   about: [
     "CHAPTER 01 / ABOUT ME",
     "The human behind the code.",
     "You know what I do. Now, let me show you who I am.",
   ],
-
-  /* Personal origins. */
-
   origin: [
     "01 / THE ORIGIN",
     "Where it began.",
     "From Bhubaneswar to a world of endless possibilities.",
   ],
-
-  /* Professional journey. */
-
   experience: [
     "02 / THE CRAFT",
     "The craft.",
     "Building, operating and evolving in the cloud.",
   ],
-
-  /* Life outside engineering. */
-
   beyond: [
     "03 / BEYOND THE CODE",
     "More than code.",
     "Football, curiosity and everything in between.",
   ],
-
-  /* Final personal profile. */
-
   profile: [
     "BR.10 / PERSONAL PROFILE",
     "Bishal Ray.",
     "Different pitch. Same passion.",
   ],
-
-  /* Temporary project scenes. */
-
   projects: [
     "CHAPTER 02 / SELECTED WORK",
     "Selected work.",
     "Ideas, architecture and engineering.",
   ],
-
   exhibition: [
     "01 / PROJECT EXHIBITION",
     "Ideas in motion.",
     "A closer look at the things I build.",
   ],
-
   github: [
     "02 / GITHUB ACTIVITY",
     "Behind the code.",
     "Learning, experimenting and building in public.",
   ],
 };
+
 /* ============================================================
    03. PARTICLE CAPTURE SELECTORS
    ============================================================ */
@@ -939,7 +923,7 @@ export default function About({
             environment={environment}
             scrollProgress={progress}
             onReady={setReady}
-            strategy={pageConfig[to].strategy}
+            strategy={getChapterAnimation(to)}
             fromMirrored={fromMirrored}
             toMirrored={toMirrored}
             fromBackground={fromBackground}

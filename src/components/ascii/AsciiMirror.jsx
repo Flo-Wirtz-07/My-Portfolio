@@ -108,9 +108,40 @@ function lerp(start, end, progress) {
 }
 
 
+/* Assembly has its own three-stage path: snap to tiles, transfer
+   the tiles horizontally, then unpack into the destination artwork.
+   No mirror arc or environment scatter is applied to this strategy. */
+function getAssemblyPosition(particle, startX, endX, width, height, progress) {
+  const t = smoothstep((progress - CONFIG.travelStart) /
+    (CONFIG.travelEnd - CONFIG.travelStart));
+  const size = 64;
+  const sourceTile = Math.round(startX / size) * size;
+  const targetTile = Math.round(endX / size) * size;
+  const tileY = Math.round(particle.y / size) * size;
+  const localX = particle.seedX * 18;
+  const localY = particle.seedY * 18;
+  const packedX = sourceTile + localX;
+  const unpackX = targetTile + localX;
+  const packedY = tileY + localY;
+
+  if (t < 0.3) {
+    const p = smoothstep(t / 0.3);
+    return { x: lerp(startX, packedX, p), y: lerp(particle.y, packedY, p) };
+  }
+  if (t < 0.7) {
+    const p = smoothstep((t - 0.3) / 0.4);
+    return { x: lerp(packedX, unpackX, p), y: packedY };
+  }
+  const p = smoothstep((t - 0.7) / 0.3);
+  return { x: lerp(unpackX, endX, p), y: lerp(packedY, particle.y, p) };
+}
+
 /* Shared chapter movement: mirror or assembly, with the original
    environment-specific scatter. Fusion changes appearance, not strategy. */
 function getFusionPosition(particle, startX, endX, width, height, progress, strategy, environment) {
+  if (strategy === "assembly") {
+    return getAssemblyPosition(particle, startX, endX, width, height, progress);
+  }
   const travel = smoothstep((progress - CONFIG.travelStart) / (CONFIG.travelEnd - CONFIG.travelStart));
   const x = lerp(startX, endX, travel);
   const envelope = Math.sin(Math.PI * travel);
@@ -846,7 +877,7 @@ function AsciiMirror({
          spatial field used by foreground text.
          ------------------------------------------------------ */
 
-      if (isFusion) {
+      if (isTransitioning && (isFusion || strategy === "assembly")) {
         const position = getFusionPosition(
           particle,
           sourceX,
@@ -1004,7 +1035,7 @@ function AsciiMirror({
          the background image particles.
          ====================================================== */
 
-      if (isFusion) {
+      if (isTransitioning && (isFusion || strategy === "assembly")) {
 
         /*
          * Outgoing text remains visible as particles
