@@ -1,0 +1,294 @@
+/* ============================================================
+   BR.10 — SCENE INDICATOR
+   ============================================================ */
+
+/* ============================================================
+   01. SHARED CONFIGURATION
+   ============================================================ */
+
+.hero-scroll-indicator.scene-indicator {
+  /*
+   * Shared animation duration.
+   *
+   * The ball and both labels use the same timeline
+   * to ensure perfectly synchronised direction changes.
+   */
+
+  --scene-cycle: 4000ms;
+
+  /*
+   * Distance travelled above and below the centre
+   * of the original mouse outline.
+   */
+
+  --scene-travel: 12px;
+
+  /*
+   * Keep the indicator above the ASCII particle canvas.
+   */
+
+  z-index: 6;
+}
+
+/* ============================================================
+   02. BIDIRECTIONAL CONTAINER
+   ============================================================ */
+
+.scene-indicator.is-bidirectional {
+  cursor: default;
+
+  /*
+   * Avoid replaying the original Hero entrance
+   * animation whenever a new scene becomes active.
+   */
+
+  animation: none;
+
+  opacity: 1;
+}
+
+/* ============================================================
+   03. INTERACTIVE NAVIGATION ZONES
+   ============================================================ */
+
+/*
+ * Two transparent buttons occupy the upper and lower
+ * halves of the original mouse outline.
+ *
+ * Navigation does not depend on the current position
+ * of the animated ball.
+ */
+
+.scene-indicator .scene-hit-area {
+  position: absolute;
+
+  left: 0;
+
+  width: 100%;
+  height: 50%;
+
+  padding: 0;
+
+  border: none;
+
+  background: transparent;
+
+  cursor: pointer;
+
+  z-index: 2;
+
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Previous scene — upper half. */
+
+.scene-indicator .scene-hit-previous {
+  top: 0;
+}
+
+/* Next scene — lower half. */
+
+.scene-indicator .scene-hit-next {
+  bottom: 0;
+}
+
+/* Keyboard accessibility. */
+
+.scene-indicator .scene-hit-area:focus-visible {
+  outline: 1px solid var(--scroll-accent);
+
+  outline-offset: -3px;
+
+  border-radius: 12px;
+}
+
+/* Prevent navigation during an active transition. */
+
+.scene-indicator button:disabled,
+.scene-indicator:disabled {
+  cursor: default;
+}
+
+/* ============================================================
+   04. CONTEXTUAL TEXT
+   ============================================================ */
+
+/*
+ * Both labels occupy the same CSS Grid cell.
+ *
+ * This prevents the indicator from changing width
+ * or height whenever the direction reverses.
+ */
+
+.scene-indicator .scene-labels {
+  display: grid;
+
+  text-align: center;
+
+  pointer-events: none;
+}
+
+.scene-indicator .scene-labels > span {
+  grid-area: 1 / 1;
+}
+
+/* Initial visibility. */
+
+.scene-indicator .scene-label-next {
+  opacity: 1;
+}
+
+.scene-indicator .scene-label-previous {
+  opacity: 0;
+}
+
+/* ============================================================
+   05. CONTINUOUS BALL MOVEMENT
+   ============================================================ */
+
+/*
+ * The original ball is centred inside the mouse
+ * outline using Flexbox.
+ *
+ * Negative translation moves it upwards.
+ * Positive translation moves it downwards.
+ *
+ * There are no pauses or artificial reset frames.
+ */
+
+.scene-indicator.is-bidirectional .hero-scroll-wheel {
+  animation:
+    sceneWheelTravel
+    var(--scene-cycle)
+    ease-in-out
+    infinite;
+}
+
+/* ============================================================
+   06. SYNCHRONISED LABEL ANIMATIONS
+   ============================================================ */
+
+/*
+ * steps(1, end) switches the visible label exactly
+ * when the ball reaches an endpoint.
+ *
+ * This avoids the misleading early crossfade
+ * from our previous animation experiments.
+ */
+
+.scene-indicator.is-bidirectional .scene-label-next {
+  animation:
+    sceneLabelNext
+    var(--scene-cycle)
+    steps(1, end)
+    infinite;
+}
+
+.scene-indicator.is-bidirectional .scene-label-previous {
+  animation:
+    sceneLabelPrevious
+    var(--scene-cycle)
+    steps(1, end)
+    infinite;
+}
+
+/* ============================================================
+   07. ANIMATION KEYFRAMES
+   ============================================================ */
+
+/*
+ * 0%   — Ball begins moving downwards.
+ * 50%  — Ball reverses and moves upwards.
+ * 100% — Ball reverses and moves downwards again.
+ */
+
+@keyframes sceneWheelTravel {
+  0%,
+  100% {
+    transform: translateY(
+      calc(-1 * var(--scene-travel))
+    );
+  }
+
+  50% {
+    transform: translateY(var(--scene-travel));
+  }
+}
+
+/* Forward label — first half of the animation. */
+
+@keyframes sceneLabelNext {
+  0% {
+    opacity: 1;
+  }
+
+  50% {
+    opacity: 0;
+  }
+
+  100% {
+    opacity: 1;
+  }
+}
+
+/* Backward label — second half of the animation. */
+
+@keyframes sceneLabelPrevious {
+  0% {
+    opacity: 0;
+  }
+
+  50% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 0;
+  }
+}
+
+/* ============================================================
+   08. RESPONSIVE DESIGN
+   ============================================================ */
+
+@media (max-width: 850px) {
+  .hero-scroll-indicator.scene-indicator {
+    /*
+     * The original mobile mouse outline is smaller.
+     */
+
+    --scene-travel: 8px;
+  }
+
+  .scene-indicator .scene-labels {
+    text-align: left;
+  }
+}
+
+/* ============================================================
+   09. REDUCED MOTION ACCESSIBILITY
+   ============================================================ */
+
+@media (prefers-reduced-motion: reduce) {
+  .scene-indicator.is-bidirectional .hero-scroll-wheel,
+  .scene-indicator.is-bidirectional .scene-label-next,
+  .scene-indicator.is-bidirectional .scene-label-previous {
+    animation: none;
+  }
+
+  .scene-indicator.is-bidirectional .hero-scroll-wheel {
+    transform: none;
+  }
+
+  .scene-indicator .scene-label-next {
+    opacity: 1;
+  }
+
+  .scene-indicator .scene-label-previous {
+    opacity: 0;
+  }
+}
+
+/* ============================================================
+   END OF SCENE INDICATOR STYLES
+   ============================================================ */

@@ -1,45 +1,103 @@
 /* ============================================================
-   BR.10 — Application entry
-   Keeps navigation outside the animated scene and synchronizes
-   URL hashes with the requested ASCII SHIFT destination.
-   ============================================================ */
-import { useCallback, useEffect, useState } from "react";
+   BR.10 — Application Entry Component
+
+   Responsibilities:
+   1. Synchronise navigation with the browser URL.
+   2. Resolve the active chapter.
+   3. Pass page configuration to the transition controller.
+   4. Keep the navbar outside the animated scene.
+============================================================ */
+
+import {
+  useCallback,
+  useEffect,
+  useState,
+} from "react";
+
 import Navbar from "./components/navbar/Navbar";
 import About from "./components/about/About";
-import { getCurrentPage, pageOrder } from "./data/navigation";
+
+import {
+  getCurrentPage,
+  getCurrentChapter,
+  pageConfig,
+  pageOrder,
+} from "./data/navigation";
+
 import "./App.css";
 
-// Public destinations only. Other strategies remain in AsciiMirror.
-const PAGES = {
-  home: { strategy: "collapse", mirrored: false },
-  about: { strategy: "mirror", mirrored: true },
-  projects: { strategy: "assembly", mirrored: false },
-};
+/* ============================================================
+   01. Application Component
+============================================================ */
 
 export default function App() {
-  const [requestedPage, setRequestedPage] = useState(getCurrentPage);
+  /* Store the requested individual screen. */
 
-  // Browser Back/Forward and direct hash links share the same handler.
+  const [requestedPage, setRequestedPage] =
+    useState(getCurrentPage);
+
+  /* Resolve the parent chapter for navbar highlighting. */
+
+  const activeChapter =
+    getCurrentChapter(requestedPage);
+
+  /* ==========================================================
+     02. Browser History Synchronisation
+
+     Every hash change updates the requested destination.
+
+     This supports:
+     - Navbar links
+     - Wheel navigation
+     - Direct URLs
+     - Browser Back and Forward buttons
+  ========================================================== */
+
   useEffect(() => {
     function syncPage() {
       setRequestedPage(getCurrentPage());
     }
+
     window.addEventListener("hashchange", syncPage);
-    return () => window.removeEventListener("hashchange", syncPage);
+
+    return () => {
+      window.removeEventListener(
+        "hashchange",
+        syncPage
+      );
+    };
   }, []);
 
-  // A stable callback avoids reinstalling the wheel listener unnecessarily.
+  /* ==========================================================
+     03. Navigation Handler
+
+     useCallback keeps the function reference stable between
+     renders, avoiding unnecessary event listener registration.
+  ========================================================== */
+
   const navigate = useCallback((page) => {
-    if (pageOrder.includes(page)) window.location.hash = page;
+    if (!pageOrder.includes(page)) return;
+
+    window.location.hash = page;
   }, []);
+
+  /* ==========================================================
+     04. Application Layout
+
+     Navbar receives the parent chapter.
+
+     About currently acts as our shared cinematic scene
+     controller and receives the individual screen.
+  ========================================================== */
 
   return (
     <>
-      <Navbar activeSection={requestedPage} />
+      <Navbar activeSection={activeChapter} />
+
       <main className="app">
         <About
           requestedPage={requestedPage}
-          pageConfig={PAGES}
+          pageConfig={pageConfig}
           onNavigate={navigate}
         />
       </main>

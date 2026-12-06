@@ -11,6 +11,8 @@ import { environments } from "../../data/environments";
 
 import LiquidGlass from "../common/liquid-glass/LiquidGlass";
 
+import TechStack from "../techstack/TechStack";
+
 import "./Hero.css";
 
 
@@ -56,7 +58,6 @@ function Hero({
   foregroundStyle,
   backgroundStyle,
   overlayStyle,
-  onJourneyStart,
 } = {}) {
 
   const { environment, environmentId } = useEnvironment();
@@ -673,6 +674,18 @@ function Hero({
 
         </div>
 
+        {/* ========================================
+            My Expertise — Technology Marquee
+
+            Positioned below the primary actions.
+
+            Keeping this inside hero-content allows
+            the marquee to participate in the
+            ASCII SHIFT foreground transition.
+        ======================================== */}
+
+        <TechStack />
+
       </motion.div>
 
 
@@ -720,89 +733,6 @@ function Hero({
 
       </motion.div>
 
-
-      {/* ========================================
-          Scroll Indicator
-      ======================================== */}
-
-      <motion.button
-        className="hero-scroll-indicator"
-        type="button"
-        aria-label="Scroll to my personal journey"
-        style={foregroundStyle}
-        onClick={() => {
-
-          /* Use the continuous journey controller
-             when the Hero is inside ASCII Genesis. */
-
-          if (onJourneyStart) {
-
-            onJourneyStart();
-
-            return;
-
-          }
-
-
-          /* Conventional navigation fallback. */
-
-          const aboutSection =
-            document.getElementById("about");
-
-          if (!aboutSection) return;
-
-          aboutSection.scrollIntoView({
-
-            behavior: prefersReducedMotion
-              ? "instant"
-              : "smooth",
-
-            block: "start",
-
-          });
-
-        }}
-      >
-
-        {/* Minimal mouse outline. */}
-
-        <span
-          className="hero-scroll-mouse"
-          aria-hidden="true"
-        >
-
-          <span className="hero-scroll-wheel" />
-
-        </span>
-
-
-        {/* Descriptive scroll label. */}
-
-        <span className="hero-scroll-label">
-
-          Scroll to explore
-
-        </span>
-
-
-        {/* Floating downward chevron. */}
-
-        <svg
-          className="hero-scroll-chevron"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="1.5"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          aria-hidden="true"
-        >
-
-          <path d="m6 9 6 6 6-6" />
-
-        </svg>
-
-      </motion.button>
 
 
       {/* ========================================

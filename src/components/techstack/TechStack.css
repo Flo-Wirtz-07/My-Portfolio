@@ -1,0 +1,291 @@
+/* ============================================================
+   BR.10 — Compact Expertise Marquee
+============================================================ */
+
+/* ============================================================
+   01. Component Configuration
+
+   All dimensions are local to the marquee, preventing
+   accidental changes to other Hero elements.
+============================================================ */
+
+.tech-stack {
+  --stack-width: 550px;
+  --stack-icon-size: 30px;
+  --stack-item-width: 78px;
+  --stack-gap: 18px;
+  --stack-duration: 40s;
+
+  width: 100%;
+  max-width: var(--stack-width);
+  min-width: 0;
+
+  margin-top: 36px;
+}
+
+/* ============================================================
+   02. Heading
+
+   Matches the typography and accent colour of the
+   existing Hero eyebrow.
+============================================================ */
+
+.tech-stack-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  margin-bottom: 20px;
+}
+
+.tech-stack-title {
+  display: flex;
+  align-items: center;
+
+  gap: 12px;
+
+  color: var(--color-primary, #c4a7e7);
+
+  font-family: var(--font-mono, monospace);
+  font-size: 11px;
+  font-weight: 500;
+
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+.tech-stack-line {
+  width: 28px;
+  height: 1px;
+
+  background: currentColor;
+}
+
+/* ============================================================
+   03. Playback Control
+============================================================ */
+
+.tech-stack-control {
+  display: grid;
+  place-items: center;
+
+  width: 28px;
+  height: 28px;
+
+  border: 0;
+  border-radius: 50%;
+
+  background: transparent;
+
+  color: #ffffff65;
+
+  transition:
+    color 250ms ease,
+    background 250ms ease;
+}
+
+.tech-stack-control:hover {
+  color: var(--color-primary, #c4a7e7);
+
+  background: #ffffff0a;
+}
+
+/* ============================================================
+   04. Marquee Viewport
+
+   The mask gradually fades logos near both edges,
+   rather than abruptly cutting them off.
+============================================================ */
+
+.tech-stack-viewport {
+  width: 100%;
+
+  overflow: hidden;
+
+  mask-image: linear-gradient(
+    to right,
+    transparent,
+    black 9%,
+    black 91%,
+    transparent
+  );
+}
+
+/* ============================================================
+   05. Animated Track
+
+   Two equal-width groups allow the track to travel
+   exactly half its total width before restarting.
+============================================================ */
+
+.tech-stack-track {
+  display: flex;
+
+  width: max-content;
+
+  animation: expertise-marquee
+    var(--stack-duration)
+    linear
+    infinite;
+}
+
+.tech-stack-group {
+  display: flex;
+  align-items: center;
+
+  flex-shrink: 0;
+
+  gap: var(--stack-gap);
+
+  padding-right: var(--stack-gap);
+
+  list-style: none;
+}
+
+@keyframes expertise-marquee {
+  from {
+    transform: translateX(0);
+  }
+
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+/* ============================================================
+   06. Technology Items
+============================================================ */
+
+.tech-stack-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+
+  flex-shrink: 0;
+
+  width: var(--stack-item-width);
+
+  gap: 10px;
+
+  padding: 8px 0;
+
+  color: #ffffff75;
+
+  transition:
+    color 300ms ease,
+    transform 350ms ease;
+}
+
+.tech-stack-icon {
+  width: var(--stack-icon-size);
+  height: var(--stack-icon-size);
+
+  flex-shrink: 0;
+
+  transition: filter 350ms ease;
+}
+
+.tech-stack-name {
+  font-size: 10px;
+  font-weight: 500;
+
+  white-space: nowrap;
+}
+
+/* ============================================================
+   07. Hover Interactions
+
+   Technologies remain monochrome by default.
+
+   Hovering reveals the original brand colour and
+   temporarily pauses the moving track.
+============================================================ */
+
+.tech-stack-item:hover {
+  color: var(--technology-color);
+
+  transform: translateY(-3px);
+}
+
+.tech-stack-item:hover .tech-stack-icon {
+  filter: drop-shadow(
+    0 0 8px
+    color-mix(
+      in srgb,
+      var(--technology-color) 35%,
+      transparent
+    )
+  );
+}
+
+.tech-stack-viewport:hover .tech-stack-track,
+.tech-stack.is-paused .tech-stack-track {
+  animation-play-state: paused;
+}
+
+/* ============================================================
+   08. Responsive Layout
+============================================================ */
+
+@media (max-width: 850px) {
+  .tech-stack {
+    --stack-icon-size: 25px;
+    --stack-item-width: 64px;
+    --stack-gap: 12px;
+
+    margin-top: 24px;
+  }
+
+  .tech-stack-header {
+    margin-bottom: 10px;
+  }
+
+  .tech-stack-title {
+    font-size: 9px;
+  }
+
+  .tech-stack-item {
+    gap: 7px;
+  }
+}
+
+@media (max-height: 750px) {
+  .tech-stack {
+    margin-top: 18px;
+
+    --stack-icon-size: 24px;
+  }
+
+  .tech-stack-header {
+    margin-bottom: 6px;
+  }
+}
+
+/* ============================================================
+   09. Reduced Motion Accessibility
+
+   Disable automatic movement and allow horizontal
+   exploration of the technology list instead.
+============================================================ */
+
+@media (prefers-reduced-motion: reduce) {
+  .tech-stack-track {
+    animation: none;
+  }
+
+  .tech-stack-viewport {
+    overflow-x: auto;
+
+    mask-image: none;
+  }
+
+  .tech-stack-group.is-duplicate,
+  .tech-stack-control {
+    display: none;
+  }
+
+  .tech-stack-item {
+    transition: none;
+  }
+}
