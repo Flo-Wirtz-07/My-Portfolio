@@ -1,9 +1,12 @@
 /* ============================================================
-   BR.10 — Chapter Navigation Configuration
+   BR.10 — Unified Portfolio Navigation
 
-   Chapters own their animation strategies.
-   Scenes inherit the animation from their parent chapter
-   and independently control their visual layout.
+   Responsibilities:
+   1. Define the Navbar links.
+   2. Assign animation strategies to chapters.
+   3. Configure section backgrounds and orientations.
+   4. Maintain the cinematic navigation sequence.
+   5. Synchronise navigation with the browser URL.
 ============================================================ */
 
 import {
@@ -15,7 +18,10 @@ import {
 /* ============================================================
    01. NAVBAR LINKS
 
-   Each link opens the first scene of its chapter.
+   Preserve the existing three-link Liquid Glass Navbar.
+
+   Bookshelf and GitHub remain accessible through
+   cinematic navigation without overcrowding the Navbar.
 ============================================================ */
 
 export const navigationLinks = [
@@ -42,10 +48,13 @@ export const navigationLinks = [
 /* ============================================================
    02. CHAPTER CONFIGURATION
 
-   Single source of truth for chapter animations.
+   Each chapter owns its animation strategy.
 
-   Every scene automatically inherits the animation
-   assigned to its parent chapter.
+   The cinematic controller automatically resolves
+   the animation belonging to the destination chapter.
+
+   Bookshelf and GitHub temporarily reuse existing
+   strategies until their custom animations are ready.
 ============================================================ */
 
 export const chapterConfig = {
@@ -60,110 +69,111 @@ export const chapterConfig = {
   projects: {
     animation: "assembly",
   },
+
+  bookshelf: {
+    animation: "mirror",
+  },
+
+  github: {
+    animation: "assembly",
+  },
 };
 
 /* ============================================================
-   03. SCENE CONFIGURATION
+   03. SECTION CONFIGURATION
 
    chapter:
-   Determines which chapter the scene belongs to.
+   Determines the parent chapter and animation strategy.
 
    background:
    "cinematic" — Full environment artwork.
    "grain"     — Persistent ASCII background.
 
    mirrored:
-   false — Text on the left.
-   true  — Text on the right.
+   false — Text on the left, artwork on the right.
+   true  — Text on the right, artwork on the left.
 
-   Animation strategies are intentionally NOT defined
-   here because they belong to chapters, not scenes.
+   Alternating orientations create visual continuity
+   between consecutive cinematic sections.
 ============================================================ */
 
 export const pageConfig = {
   /* ----------------------------------------------------------
-     HOME
+     SECTION 01 — HOME
   ---------------------------------------------------------- */
 
   home: {
     chapter: "home",
-    label: "Introduction",
+    label: "Home",
     background: "cinematic",
     mirrored: false,
   },
 
   /* ----------------------------------------------------------
-     CHAPTER 01 — ABOUT ME
+     SECTION 02 — ABOUT ME
   ---------------------------------------------------------- */
 
   about: {
     chapter: "about",
-    label: "Chapter Introduction",
-    background: "grain",
-    mirrored: true,
-  },
-
-  origin: {
-    chapter: "about",
-    label: "The Origin",
-    background: "grain",
-    mirrored: false,
-  },
-
-  experience: {
-    chapter: "about",
-    label: "The Craft",
-    background: "grain",
-    mirrored: true,
-  },
-
-  beyond: {
-    chapter: "about",
-    label: "Beyond the Code",
-    background: "grain",
-    mirrored: false,
-  },
-
-  profile: {
-    chapter: "about",
-    label: "Personal Profile",
+    label: "About",
     background: "cinematic",
     mirrored: true,
   },
 
   /* ----------------------------------------------------------
-     CHAPTER 02 — PROJECTS
+     SECTION 03 — PROJECT SHOWCASE
   ---------------------------------------------------------- */
 
   projects: {
     chapter: "projects",
-    label: "Selected Work",
+    label: "Projects",
     background: "cinematic",
     mirrored: false,
   },
 
-  exhibition: {
-    chapter: "projects",
-    label: "Project Exhibition",
-    background: "grain",
+  /* ----------------------------------------------------------
+     SECTION 04 — BOOKSHELF
+  ---------------------------------------------------------- */
+
+  bookshelf: {
+    chapter: "bookshelf",
+    label: "Bookshelf",
+    background: "cinematic",
     mirrored: true,
   },
 
+  /* ----------------------------------------------------------
+     SECTION 05 — GITHUB CONTRIBUTIONS
+  ---------------------------------------------------------- */
+
   github: {
-    chapter: "projects",
-    label: "GitHub Activity",
-    background: "grain",
+    chapter: "github",
+    label: "GitHub",
+    background: "cinematic",
     mirrored: false,
   },
 };
 
 /* ============================================================
-   04. SCENE NAVIGATION ORDER
+   04. SECTION NAVIGATION ORDER
 
-   Object.keys preserves the declaration order above.
+   Object.keys() extracts the section IDs in their
+   declaration order.
 
-   The navigation controller uses this sequence for
-   forward and backward navigation.
+   This avoids maintaining a separate navigation array
+   whenever sections are added or removed.
+
+   Current sequence:
+
+   Home
+     ↓
+   About
+     ↓
+   Projects
+     ↓
+   Bookshelf
+     ↓
+   GitHub
 ============================================================ */
 
 export const pageOrder = Object.keys(pageConfig);
@@ -172,7 +182,10 @@ export const pageOrder = Object.keys(pageConfig);
    05. RESOLVE CURRENT PAGE
 
    Read the URL hash and validate it against the
-   registered scenes.
+   registered portfolio sections.
+
+   Legacy aliases preserve compatibility with URLs
+   belonging to our previous nine-scene architecture.
 
    Invalid or missing hashes fall back to Home.
 ============================================================ */
@@ -182,22 +195,32 @@ export function getCurrentPage() {
     .replace(/^#\/?/, "")
     .toLowerCase();
 
-  return pageOrder.includes(hash)
-    ? hash
+  /* Redirect retired scenes to their relevant sections. */
+
+  const aliases = {
+    origin: "about",
+    experience: "about",
+    beyond: "about",
+    profile: "about",
+    exhibition: "projects",
+  };
+
+  const page = aliases[hash] ?? hash;
+
+  return pageOrder.includes(page)
+    ? page
     : "home";
 }
 
 /* ============================================================
    06. RESOLVE PARENT CHAPTER
 
-   Multiple cinematic scenes can belong to one chapter.
+   Return the chapter associated with a section.
 
-   Example:
-   "origin"     → "about"
-   "experience" → "about"
-   "exhibition" → "projects"
+   Keeping this function allows us to preserve our
+   existing Navbar and cinematic controller interfaces.
 
-   This also keeps the correct Navbar link active.
+   Unknown sections fall back to the Home chapter.
 ============================================================ */
 
 export function getCurrentChapter(page) {
@@ -207,17 +230,19 @@ export function getCurrentChapter(page) {
 /* ============================================================
    07. RESOLVE CHAPTER ANIMATION
 
-   Determine the animation from the destination
-   scene's parent chapter.
+   Resolve the animation strategy from the destination
+   section's parent chapter.
 
-   This ensures consistent animation behaviour across
-   scrolling, Navbar navigation and reverse navigation.
+   Examples:
 
-   Example:
-   getChapterAnimation("origin")     → "mirror"
-   getChapterAnimation("profile")    → "mirror"
-   getChapterAnimation("exhibition") → "assembly"
-   getChapterAnimation("home")       → "collapse"
+   Home      → Collapse
+   About     → Mirror
+   Projects  → Assembly
+   Bookshelf → Mirror
+   GitHub    → Assembly
+
+   The animation engine remains independent of the
+   actual portfolio content.
 ============================================================ */
 
 export function getChapterAnimation(page) {
@@ -226,3 +251,7 @@ export function getChapterAnimation(page) {
   return chapterConfig[chapter]?.animation
     ?? chapterConfig.home.animation;
 }
+
+/* ============================================================
+   END OF NAVIGATION CONFIGURATION
+============================================================ */
