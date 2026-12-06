@@ -32,8 +32,9 @@ import "./SceneIndicator.css";
 
 const sceneLabels = {
   home: { previous: "", next: "Meet the engineer" },
-  about: { previous: "Back to home", next: "Explore my work" },
-  projects: { previous: "Meet the engineer", next: "Explore my bookshelf" },
+  about: { previous: "Back to home", next: "Explore my experience" },
+  experience: { previous: "Meet the engineer", next: "Explore my work" },
+  projects: { previous: "Revisit my experience", next: "Explore my bookshelf" },
   bookshelf: { previous: "Revisit my work", next: "Building in public" },
   github: { previous: "Back to the bookshelf", next: "End of the journey" },
 };

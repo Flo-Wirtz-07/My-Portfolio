@@ -27,6 +27,7 @@ import {
   useTransform,
 } from "motion/react";
 
+import Experience from "../components/experience/Experience";
 import About from "../components/about/About";
 
 import Hero from "../components/hero/Hero";
@@ -862,6 +863,8 @@ export default function CinematicLayout({
           >
             {page === "about" ? (
               <About />
+            ) : page === "experience" ? (
+              <Experience />
             ) : (
               <>
                 <span className="genesis-eyebrow">{COPY[page][0]}</span>
