@@ -972,5 +972,306 @@
 
 
 /* ============================================================
+   14. SOCIAL DISCOVERY HINT
+   ============================================================ */
+
+/*
+ * Provides a subtle visual indication that the personal
+ * avatar contains an interactive social navigation menu.
+ *
+ * The annotation consists of:
+ *
+ * 1. A curved, hand-drawn SVG arrow.
+ * 2. A handwritten descriptive label.
+ *
+ * It remains independent of the existing orbit geometry
+ * and does not occupy space in the navbar layout.
+ */
+
+
+/* ------------------------------------------------------------
+   14.1. Hint Container
+   ------------------------------------------------------------ */
+
+.orbit-hint {
+  /*
+   * Local design tokens allow the annotation dimensions
+   * to be adjusted independently on smaller screens.
+   */
+
+  --hint-arrow-width: 64px;
+  --hint-font-size: 19px;
+  --hint-offset: 8px;
+
+  /*
+   * Absolute positioning prevents the annotation from
+   * changing the dimensions of the navbar or avatar.
+   */
+
+  position: absolute;
+
+  top: calc(100% + var(--hint-offset));
+  left: 50%;
+
+  /*
+   * Align the handwritten label with the lower end
+   * of the curved arrow.
+   */
+
+  display: flex;
+  align-items: flex-end;
+
+  gap: 3px;
+
+  /*
+   * Inherit the currently selected environment colour.
+   *
+   * Elysium  — Lavender
+   * Genesis  — Rose
+   * Aeternum — Blue
+   */
+
+  color: var(--color-primary, #c4a7e7);
+
+  /*
+   * Prevent the label from wrapping onto multiple lines.
+   */
+
+  white-space: nowrap;
+
+  /*
+   * The annotation is decorative and must never block
+   * interaction with the portfolio or social buttons.
+   */
+
+  pointer-events: none;
+
+  z-index: 2;
+
+  /*
+   * Slight transparency keeps the annotation subtle
+   * rather than competing with the main Hero content.
+   */
+
+  opacity: 0.8;
+
+  visibility: visible;
+
+  transform: translateY(0);
+
+  /*
+   * Smoothly transition visibility and position when
+   * the social orbit opens or closes.
+   */
+
+  transition:
+    opacity 250ms ease,
+    transform 350ms ease,
+    visibility 250ms;
+}
+
+
+/* ------------------------------------------------------------
+   14.2. Hand-Drawn Arrow
+   ------------------------------------------------------------ */
+
+.orbit-hint-arrow {
+  display: block;
+
+  width: var(--hint-arrow-width);
+  height: auto;
+
+  flex-shrink: 0;
+
+  overflow: visible;
+
+  /*
+   * A restrained glow improves visibility against
+   * the darker environment backgrounds.
+   */
+
+  filter: drop-shadow(0 0 5px currentColor);
+
+  /*
+   * Apply a slow floating movement to draw attention
+   * towards the avatar without excessive animation.
+   */
+
+  animation: orbit-hint-float 3s ease-in-out infinite;
+}
+
+
+/* ------------------------------------------------------------
+   14.3. Handwritten Label
+   ------------------------------------------------------------ */
+
+.orbit-hint-label {
+  /*
+   * Use locally available handwriting-style fonts.
+   *
+   * The cursive fallback allows the annotation to work
+   * without downloading an additional font resource.
+   */
+
+  font-family:
+    "Segoe Print",
+    "Bradley Hand",
+    "Comic Sans MS",
+    cursive;
+
+  font-size: var(--hint-font-size);
+  font-weight: 400;
+
+  font-style: italic;
+
+  line-height: 1;
+
+  letter-spacing: 0.3px;
+
+  /*
+   * A slight rotation creates a more natural,
+   * handwritten annotation appearance.
+   */
+
+  transform: rotate(-7deg);
+
+  padding-bottom: 3px;
+}
+
+
+/* ------------------------------------------------------------
+   14.4. Expanded Orbit State
+   ------------------------------------------------------------ */
+
+/*
+ * SocialOrbit.jsx already applies the is-open class
+ * whenever the social menu is expanded.
+ *
+ * Reusing this class avoids introducing unnecessary
+ * React state or additional JavaScript event handlers.
+ */
+
+.social-orbit.is-open .orbit-hint {
+  opacity: 0;
+
+  visibility: hidden;
+
+  transform: translateY(-6px);
+}
+
+/*
+ * Pause the floating animation while the annotation
+ * is hidden to avoid unnecessary rendering work.
+ */
+
+.social-orbit.is-open .orbit-hint-arrow {
+  animation-play-state: paused;
+}
+
+
+/* ------------------------------------------------------------
+   14.5. Floating Animation
+   ------------------------------------------------------------ */
+
+/*
+ * Move the arrow by only three pixels.
+ *
+ * The small movement provides a gentle visual cue
+ * without making the annotation feel distracting.
+ */
+
+@keyframes orbit-hint-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+
+  50% {
+    transform: translateY(-3px);
+  }
+}
+
+
+/* ------------------------------------------------------------
+   14.6. Tablet Responsiveness
+   ------------------------------------------------------------ */
+
+@media (max-width: 1100px) {
+  .orbit-hint {
+    --hint-arrow-width: 52px;
+    --hint-font-size: 17px;
+    --hint-offset: 6px;
+  }
+}
+
+
+/* ------------------------------------------------------------
+   14.7. Mobile Responsiveness
+   ------------------------------------------------------------ */
+
+@media (max-width: 850px) {
+  .orbit-hint {
+    --hint-arrow-width: 42px;
+    --hint-font-size: 14px;
+    --hint-offset: 5px;
+
+    gap: 2px;
+  }
+}
+
+
+/* ------------------------------------------------------------
+   14.8. Small Mobile Responsiveness
+
+   Reduce the annotation footprint to prevent interference
+   with the Hero introduction on narrow screens.
+   ------------------------------------------------------------ */
+
+@media (max-width: 480px) {
+  .orbit-hint {
+    --hint-arrow-width: 30px;
+    --hint-font-size: 12px;
+    --hint-offset: 3px;
+  }
+}
+
+
+/* ------------------------------------------------------------
+   14.9. Compact Mobile — iPhone SE
+   ------------------------------------------------------------ */
+
+@media (max-width: 375px) {
+  .orbit-hint {
+    --hint-arrow-width: 26px;
+    --hint-font-size: 11px;
+    --hint-offset: 2px;
+
+    gap: 1px;
+  }
+}
+
+
+/* ------------------------------------------------------------
+   14.10. Reduced Motion Accessibility
+   ------------------------------------------------------------ */
+
+/*
+ * Users who prefer reduced motion still receive the
+ * discovery hint, but without floating animations
+ * or animated visibility transitions.
+ */
+
+@media (prefers-reduced-motion: reduce) {
+  .orbit-hint {
+    transition: none;
+  }
+
+  .orbit-hint-arrow {
+    animation: none;
+  }
+}
+
+
+/* ============================================================
    END OF SOCIAL ORBIT STYLESHEET
    ============================================================ */

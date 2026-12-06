@@ -868,6 +868,61 @@ export default function SocialOrbit() {
         </button>
       </LiquidGlass>
 
+      {/* ====================================================
+          SOCIAL DISCOVERY HINT
+
+          Helps visitors understand that the personal avatar
+          also acts as an interactive social navigation menu.
+
+          The curved arrow points towards the avatar while
+          the handwritten label provides a visual explanation.
+
+          CSS handles visibility, environment colours,
+          responsive positioning and floating animation.
+
+          aria-hidden prevents decorative content from
+          being announced by screen readers because the
+          avatar already has an accessible label.
+          ==================================================== */}
+
+      <div
+        className="orbit-hint"
+        aria-hidden="true"
+      >
+        {/* Hand-drawn curved arrow pointing to the avatar. */}
+
+        <svg
+          className="orbit-hint-arrow"
+          viewBox="0 0 64 48"
+          fill="none"
+        >
+          {/* Main curved arrow stroke. */}
+
+          <path
+            d="M60 38C40 48 9 38 12 5"
+            stroke="currentColor"
+            strokeWidth="1.5"
+            strokeLinecap="round"
+          />
+
+          {/* Arrowhead pointing towards the avatar. */}
+
+          <path
+            d="M5 13L12 5L19 14"
+            stroke="currentColor"
+            strokeWidth="1.5"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        </svg>
+
+        {/* Handwritten descriptive label. */}
+
+        <span className="orbit-hint-label">
+          Socials
+        </span>
+      </div>
+
 
       {/* ====================================================
           SOCIAL LINKS CONTAINER
