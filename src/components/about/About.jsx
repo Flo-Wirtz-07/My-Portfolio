@@ -27,6 +27,8 @@ import {
   useTransform,
 } from "motion/react";
 
+import { Cloud, Code2, Fingerprint } from "lucide-react";
+
 import Hero from "../hero/Hero";
 
 import SceneIndicator from "../navigation/SceneIndicator";
@@ -68,11 +70,50 @@ const CONFIG = {
  * during the upcoming development phases.
  */
 
+/* Identity content is separate from the transition controller. */
+const IDENTITIES = [
+  { label: "Engineer", icon: Cloud, title: "Making the cloud work.", description: "Cloud Operations Engineer at Fidelity International, working with Microsoft Azure.", tags: ["Microsoft Azure", "Cloud Operations", "Reliability"] },
+  { label: "Builder", icon: Code2, title: "Turning curiosity into code.", description: "Exploring software engineering, automation and system design through hands-on projects.", tags: ["Software Development", "Automation", "System Design"] },
+  { label: "Human", icon: Fingerprint, title: "More than a job title.", description: "Football enthusiast, lifelong learner and a curious mind.", tags: ["Football", "Creativity", "Curiosity"] },
+];
+
+/* Local state changes the selected identity without navigating scenes. */
+function IdentityExplorer() {
+  const [selected, setSelected] = useState(0);
+  const identity = IDENTITIES[selected];
+
+  return (
+    <aside className="identity-explorer" aria-label="Explore my identity">
+      <p className="identity-kicker">IDENTITY / 0{selected + 1}</p>
+      <div className="identity-options" role="group" aria-label="Choose an identity">
+        {IDENTITIES.map(({ label, icon: Icon }, index) => (
+          <button
+            key={label}
+            type="button"
+            aria-pressed={selected === index}
+            onClick={() => setSelected(index)}
+          >
+            <Icon size={20} aria-hidden="true" />
+            <span>{label}</span>
+          </button>
+        ))}
+      </div>
+      <div className="identity-detail" aria-live="polite">
+        <h3>{identity.title}</h3>
+        <p>{identity.description}</p>
+        <ul>
+          {identity.tags.map((tag) => <li key={tag}>{tag}</li>)}
+        </ul>
+      </div>
+    </aside>
+  );
+}
+
 const COPY = {
   about: [
     "CHAPTER 01 / ABOUT ME",
-    "The human behind the code.",
-    "You know what I do. Now, let me show you who I am.",
+    "Human, after all.",
+    "Behind every line of code, there’s a story worth telling.",
   ],
   origin: [
     "01 / THE ORIGIN",
@@ -894,17 +935,42 @@ export default function About({
                 : "auto",
             }}
           >
-            <span className="genesis-eyebrow">
-              {COPY[page][0]}
-            </span>
+            <div className="scene-editorial">
+              <span className="genesis-eyebrow">
+                {COPY[page][0]}
+              </span>
 
-            <h2 className="genesis-title">
-              {COPY[page][1]}
-            </h2>
+              <h2 className="genesis-title">
+                {page === "about" ? (
+                  <>
+                    <span>Human,</span>
+                    <span>after all.</span>
+                  </>
+                ) : COPY[page][1]}
+              </h2>
 
-            <p className="genesis-description">
-              {COPY[page][2]}
-            </p>
+              {/* Opening-only editorial divider. */}
+              {page === "about" && (
+                <div className="about-opening-divider" aria-hidden="true" />
+              )}
+
+              <p className="genesis-description">
+                {COPY[page][2]}
+              </p>
+
+              {/* Chapter progress is informational, not a navigation control. */}
+              {page === "about" && (
+                <div className="about-opening-progress">
+                  <span>01 / 05 — THE JOURNEY</span>
+                  <div className="about-opening-track" aria-hidden="true">
+                    {Array.from({ length: 5 }, (_, index) => (
+                      <span key={index} className={index === 0 ? "is-current" : ""} />
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+            {page === "about" && <IdentityExplorer />}
           </motion.div>
         ))}
 
