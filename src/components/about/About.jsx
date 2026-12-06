@@ -1,1019 +1,483 @@
 /* ============================================================
-   BR.10 — CHAPTER ENGINE
-   ============================================================
+   BR.10 — Behind the Binary
 
-   RESPONSIBILITIES
-   ------------------------------------------------------------
-   01. Manage the seven portfolio scenes.
-   02. Handle mouse, keyboard and touch navigation.
-   03. Coordinate cinematic and ASCII grain backgrounds.
-   04. Capture foreground text for particle transitions.
-   05. Preserve persistent navigation controls.
+   Responsibilities:
+   - Personal introduction
+   - Interactive football-inspired mascot
+   - Current professional identity
+   - Interactive profile modules
+   - Professional interests and engineering focus
+============================================================ */
 
-   ============================================================ */
 
-import {
-  useEffect,
-  useLayoutEffect,
-  useRef,
-  useState,
-} from "react";
+/* ============================================================
+   01. Imports
+============================================================ */
+
+import { useId, useState } from "react";
 
 import {
-  animate,
   motion,
   useMotionValue,
+  useSpring,
   useReducedMotion,
-  useTransform,
 } from "motion/react";
 
-import { Cloud, Code2, Fingerprint } from "lucide-react";
+import {
+  Cloud,
+  Code2,
+  Fingerprint,
+  ArrowUpRight,
+} from "lucide-react";
 
-import Hero from "../hero/Hero";
-
-import SceneIndicator from "../navigation/SceneIndicator";
-
-import AsciiMirror, {
-  captureTextParticles,
-} from "../ascii/AsciiMirror";
-
-import { useEnvironment } from "../../hooks/useEnvironment";
-
-import { pageOrder, getChapterAnimation } from "../../data/navigation";
+import avatar from "../../assets/images/hero/avatar.png";
 
 import "./About.css";
 
-/* ============================================================
-   01. ENGINE CONFIGURATION
-   ============================================================ */
-
-const CONFIG = {
-  transitionDuration: 1.5,
-
-  wheelThreshold: 65,
-
-  wheelResetDelay: 180,
-
-  navigationCooldown: 300,
-
-  swipeThreshold: 65,
-};
 
 /* ============================================================
-   02. TEMPORARY SCENE CONTENT
-   ============================================================ */
+   02. Profile Modules
 
-/*
- * These are temporary introductions.
- *
- * Each scene will receive its own detailed design
- * during the upcoming development phases.
- */
+   Keep profile content separate from interaction logic.
 
-/* Identity content is separate from the transition controller. */
-const IDENTITIES = [
-  { label: "Engineer", icon: Cloud, title: "Making the cloud work.", description: "Cloud Operations Engineer at Fidelity International, working with Microsoft Azure.", tags: ["Microsoft Azure", "Cloud Operations", "Reliability"] },
-  { label: "Builder", icon: Code2, title: "Turning curiosity into code.", description: "Exploring software engineering, automation and system design through hands-on projects.", tags: ["Software Development", "Automation", "System Design"] },
-  { label: "Human", icon: Fingerprint, title: "More than a job title.", description: "Football enthusiast, lifelong learner and a curious mind.", tags: ["Football", "Creativity", "Curiosity"] },
+   Each module represents a different aspect of the
+   personal and professional identity.
+============================================================ */
+
+const modules = [
+  /* ----------------------------------------------------------
+     02.1 — The Profession
+
+     Current professional identity and engineering focus.
+  ---------------------------------------------------------- */
+
+  {
+    title: "The profession",
+    subtitle: "Cloud platform engineering",
+    icon: Cloud,
+
+    headline: "Engineering the cloud.",
+
+    description:
+      "Engineering reliable cloud platforms with Microsoft Azure, with a focus on infrastructure, automation, and platform resilience.",
+  },
+
+  /* ----------------------------------------------------------
+     02.2 — The Craft
+
+     Technical exploration across software engineering,
+     cloud, artificial intelligence and system design.
+  ---------------------------------------------------------- */
+
+  {
+    title: "The craft",
+    subtitle: "Software, systems & AI",
+    icon: Code2,
+
+    headline: "Always in beta.",
+
+    description:
+      "Exploring the intersection of software, cloud, and AI. Building smarter, thinking in systems, and constantly expanding my engineering playbook.",
+  },
+
+  /* ----------------------------------------------------------
+     02.3 — The Person
+
+     Personal interests and identity beyond engineering.
+  ---------------------------------------------------------- */
+
+  {
+    title: "The person",
+    subtitle: "Beyond the screen",
+    icon: Fingerprint,
+
+    headline: "A student of the game.",
+
+    description:
+      "Football is my favourite reminder that creativity, teamwork and continuous improvement matter just as much as individual talent.",
+  },
 ];
 
-/* Local state changes the selected identity without navigating scenes. */
-function IdentityExplorer() {
-  const [selected, setSelected] = useState(0);
-  const identity = IDENTITIES[selected];
-
-  return (
-    <aside className="identity-explorer" aria-label="Explore my identity">
-      <p className="identity-kicker">IDENTITY / 0{selected + 1}</p>
-      <div className="identity-options" role="group" aria-label="Choose an identity">
-        {IDENTITIES.map(({ label, icon: Icon }, index) => (
-          <button
-            key={label}
-            type="button"
-            aria-pressed={selected === index}
-            onClick={() => setSelected(index)}
-          >
-            <Icon size={20} aria-hidden="true" />
-            <span>{label}</span>
-          </button>
-        ))}
-      </div>
-      <div className="identity-detail" aria-live="polite">
-        <h3>{identity.title}</h3>
-        <p>{identity.description}</p>
-        <ul>
-          {identity.tags.map((tag) => <li key={tag}>{tag}</li>)}
-        </ul>
-      </div>
-    </aside>
-  );
-}
-
-const COPY = {
-  about: [
-    "CHAPTER 01 / ABOUT ME",
-    "Human, after all.",
-    "Behind every line of code, there’s a story worth telling.",
-  ],
-  origin: [
-    "01 / THE ORIGIN",
-    "Where it began.",
-    "From Bhubaneswar to a world of endless possibilities.",
-  ],
-  experience: [
-    "02 / THE CRAFT",
-    "The craft.",
-    "Building, operating and evolving in the cloud.",
-  ],
-  beyond: [
-    "03 / BEYOND THE CODE",
-    "More than code.",
-    "Football, curiosity and everything in between.",
-  ],
-  profile: [
-    "BR.10 / PERSONAL PROFILE",
-    "Bishal Ray.",
-    "Different pitch. Same passion.",
-  ],
-  projects: [
-    "CHAPTER 02 / SELECTED WORK",
-    "Selected work.",
-    "Ideas, architecture and engineering.",
-  ],
-  exhibition: [
-    "01 / PROJECT EXHIBITION",
-    "Ideas in motion.",
-    "A closer look at the things I build.",
-  ],
-  github: [
-    "02 / GITHUB ACTIVITY",
-    "Behind the code.",
-    "Learning, experimenting and building in public.",
-  ],
-};
 
 /* ============================================================
-   03. PARTICLE CAPTURE SELECTORS
-   ============================================================ */
+   03. About — Main Component
+============================================================ */
 
-/*
- * Only foreground content participates in text
- * reconstruction.
- *
- * The persistent SceneIndicator is intentionally
- * excluded from this selector.
- */
+export default function About() {
+  /* ----------------------------------------------------------
+     03.1 — Profile Module State
 
-const HERO_TEXT =
-  ".hero-content, " +
-  ".hero-environment, " +
-  ".hero-signature";
+     The first module is selected by default.
 
-/* ============================================================
-   04. UTILITY FUNCTIONS
-   ============================================================ */
+     The active index determines which module's information
+     appears in the profile detail panel.
+  ---------------------------------------------------------- */
 
-/* Smooth acceleration and deceleration. */
+  const [active, setActive] = useState(0);
 
-const smooth = (t) => t * t * (3 - 2 * t);
+  const panelId = useId();
+  const selected = modules[active];
 
-/*
- * Resolve the elements that should become particles
- * when entering or leaving a particular scene.
- */
 
-function getSceneSelector(page) {
-  return page === "home"
-    ? HERO_TEXT
-    : `[data-shift-page="${page}"]`;
-}
+  /* ----------------------------------------------------------
+     03.2 — Mascot Animation
 
-/*
- * Preserve normal interaction with form controls
- * and editable content.
- */
+     Motion values track pointer movement without triggering
+     React re-renders on every pointer update.
 
-function isInteractiveTarget(target) {
-  if (!(target instanceof Element)) {
-    return false;
-  }
-
-  return Boolean(
-    target.closest(
-      "input, textarea, select, button, a, " +
-      "[contenteditable='true'], [role='dialog']"
-    )
-  );
-}
-
-/*
- * Allow independently scrollable content to consume
- * wheel gestures until it reaches its own boundary.
- *
- * This will be useful for project case studies and
- * professional experience content later.
- */
-
-function canScrollInternally(target, direction) {
-  let element =
-    target instanceof Element ? target : null;
-
-  while (
-    element &&
-    element !== document.body &&
-    element !== document.documentElement
-  ) {
-    const overflow =
-      getComputedStyle(element).overflowY;
-
-    const scrollable =
-      /auto|scroll/.test(overflow) &&
-      element.scrollHeight > element.clientHeight + 3;
-
-    if (scrollable) {
-      const canScrollDown =
-        element.scrollTop + element.clientHeight <
-        element.scrollHeight - 3;
-
-      const canScrollUp = element.scrollTop > 3;
-
-      if (
-        direction > 0
-          ? canScrollDown
-          : canScrollUp
-      ) {
-        return true;
-      }
-    }
-
-    element = element.parentElement;
-  }
-
-  return false;
-}
-
-/* ============================================================
-   05. MAIN CHAPTER CONTROLLER
-   ============================================================ */
-
-export default function About({
-  requestedPage,
-  pageConfig,
-  onNavigate,
-}) {
-  const { environment } = useEnvironment();
+     Springs soften the rotation for natural movement.
+  ---------------------------------------------------------- */
 
   const reduced = useReducedMotion();
 
-  /* ==========================================================
-     05.1. SCENE STATE
-     ========================================================== */
+  const x = useMotionValue(0);
+  const y = useMotionValue(0);
 
-  /*
-   * active:
-   * The scene currently displayed.
-   *
-   * requestedPage:
-   * The destination requested through the URL hash.
-   *
-   * flight:
-   * The source and destination of an active transition.
-   */
-
-  const [active, setActive] = useState(requestedPage);
-
-  const [flight, setFlight] = useState(null);
-
-  const [ready, setReady] = useState(false);
-
-  /* Shared animation progress, between zero and one. */
-
-  const progress = useMotionValue(0);
-
-  /* References avoid unnecessary React re-renders. */
-
-  const sceneRef = useRef(null);
-
-  const textParticlesRef = useRef(null);
-
-  const wheelState = useRef({
-    total: 0,
-    last: 0,
-    blockedUntil: 0,
+  const rotateY = useSpring(x, {
+    stiffness: 130,
+    damping: 22,
   });
 
-  const touchState = useRef(null);
+  const rotateX = useSpring(y, {
+    stiffness: 130,
+    damping: 22,
+  });
 
-  /* ==========================================================
-     05.2. SOURCE AND DESTINATION CONFIGURATION
-     ========================================================== */
 
-  const from = flight?.from ?? active;
+  /* ----------------------------------------------------------
+     03.3 — Pointer Tracking
 
-  const to = flight?.to ?? active;
+     Calculate pointer position relative to the mascot.
 
-  const fromMirrored = pageConfig[from].mirrored;
+     Disable pointer-driven animation on touch devices
+     and when reduced motion is preferred.
+  ---------------------------------------------------------- */
 
-  const toMirrored = pageConfig[to].mirrored;
-
-  const fromBackground = pageConfig[from].background;
-
-  const toBackground = pageConfig[to].background;
-
-  const fromGrain = fromBackground === "grain";
-
-  const toGrain = toBackground === "grain";
-
-  const navigationLocked =
-    Boolean(flight) || requestedPage !== active;
-
-  /* ==========================================================
-     05.3. MOUSE, KEYBOARD AND TOUCH NAVIGATION
-     ========================================================== */
-
-  useEffect(() => {
-    /*
-     * All input methods use the same navigation
-     * function to maintain consistent scene ordering.
-     */
-
-    function navigateRelative(direction) {
-      if (navigationLocked) return;
-
-      const now = performance.now();
-
-      if (now < wheelState.current.blockedUntil) {
-        return;
-      }
-
-      const currentIndex = pageOrder.indexOf(active);
-
-      const destination =
-        pageOrder[currentIndex + direction];
-
-      /* Stop at the beginning and end of the journey. */
-
-      if (!destination) return;
-
-      wheelState.current.total = 0;
-
-      wheelState.current.blockedUntil =
-        now +
-        (reduced
-          ? CONFIG.navigationCooldown
-          : CONFIG.transitionDuration * 1000 +
-            CONFIG.navigationCooldown);
-
-      onNavigate(destination);
-    }
-
-    /* --------------------------------------------------------
-       A. MOUSE WHEEL
-       -------------------------------------------------------- */
-
-    function handleWheel(event) {
-      /*
-       * Ignore browser zoom gestures and predominantly
-       * horizontal trackpad gestures.
-       */
-
-      if (
-        event.ctrlKey ||
-        event.defaultPrevented ||
-        Math.abs(event.deltaX) > Math.abs(event.deltaY)
-      ) {
-        return;
-      }
-
-      const delta =
-        event.deltaMode === 1
-          ? event.deltaY * 16
-          : event.deltaMode === 2
-            ? event.deltaY * window.innerHeight
-            : event.deltaY;
-
-      if (!delta) return;
-
-      const direction = Math.sign(delta);
-
-      if (
-        canScrollInternally(event.target, direction)
-      ) {
-        return;
-      }
-
-      event.preventDefault();
-
-      const now = performance.now();
-
-      const state = wheelState.current;
-
-      if (
-        navigationLocked ||
-        now < state.blockedUntil
-      ) {
-        state.total = 0;
-        return;
-      }
-
-      /*
-       * Reset accumulated movement after a pause
-       * or a change in scroll direction.
-       */
-
-      if (
-        now - state.last > CONFIG.wheelResetDelay ||
-        Math.sign(state.total) !== direction
-      ) {
-        state.total = 0;
-      }
-
-      state.last = now;
-
-      state.total += delta;
-
-      /*
-       * Accumulation prevents small trackpad movements
-       * from triggering unintended scene changes.
-       */
-
-      if (
-        Math.abs(state.total) >= CONFIG.wheelThreshold
-      ) {
-        state.total = 0;
-
-        navigateRelative(direction);
-      }
-    }
-
-    /* --------------------------------------------------------
-       B. KEYBOARD
-       -------------------------------------------------------- */
-
-    function handleKeyDown(event) {
-      if (
-        event.defaultPrevented ||
-        event.repeat ||
-        event.ctrlKey ||
-        event.metaKey ||
-        event.altKey ||
-        isInteractiveTarget(event.target)
-      ) {
-        return;
-      }
-
-      const directions = {
-        ArrowDown: 1,
-        PageDown: 1,
-        ArrowUp: -1,
-        PageUp: -1,
-      };
-
-      const direction = directions[event.key];
-
-      if (!direction) return;
-
-      if (
-        canScrollInternally(event.target, direction)
-      ) {
-        return;
-      }
-
-      event.preventDefault();
-
-      navigateRelative(direction);
-    }
-
-    /* --------------------------------------------------------
-       C. MOBILE TOUCH GESTURES
-       -------------------------------------------------------- */
-
-    function handleTouchStart(event) {
-      if (
-        navigationLocked ||
-        event.touches.length !== 1 ||
-        isInteractiveTarget(event.target)
-      ) {
-        touchState.current = null;
-        return;
-      }
-
-      const touch = event.touches[0];
-
-      touchState.current = {
-        x: touch.clientX,
-        y: touch.clientY,
-        target: event.target,
-      };
-    }
-
-    function handleTouchEnd(event) {
-      const start = touchState.current;
-
-      touchState.current = null;
-
-      if (
-        !start ||
-        !event.changedTouches.length
-      ) {
-        return;
-      }
-
-      const touch = event.changedTouches[0];
-
-      const deltaX = start.x - touch.clientX;
-
-      const deltaY = start.y - touch.clientY;
-
-      /*
-       * Ignore horizontal gestures and short taps.
-       */
-
-      if (
-        Math.abs(deltaY) < CONFIG.swipeThreshold ||
-        Math.abs(deltaY) <= Math.abs(deltaX)
-      ) {
-        return;
-      }
-
-      const direction = Math.sign(deltaY);
-
-      if (
-        canScrollInternally(start.target, direction)
-      ) {
-        return;
-      }
-
-      navigateRelative(direction);
-    }
-
-    function handleTouchCancel() {
-      touchState.current = null;
-    }
-
-    /* Register browser event listeners. */
-
-    window.addEventListener(
-      "wheel",
-      handleWheel,
-      { passive: false }
-    );
-
-    window.addEventListener(
-      "keydown",
-      handleKeyDown
-    );
-
-    window.addEventListener(
-      "touchstart",
-      handleTouchStart,
-      { passive: true }
-    );
-
-    window.addEventListener(
-      "touchend",
-      handleTouchEnd,
-      { passive: true }
-    );
-
-    window.addEventListener(
-      "touchcancel",
-      handleTouchCancel
-    );
-
-    /*
-     * Cleanup prevents duplicate listeners whenever
-     * the active scene changes.
-     */
-
-    return () => {
-      window.removeEventListener(
-        "wheel",
-        handleWheel
-      );
-
-      window.removeEventListener(
-        "keydown",
-        handleKeyDown
-      );
-
-      window.removeEventListener(
-        "touchstart",
-        handleTouchStart
-      );
-
-      window.removeEventListener(
-        "touchend",
-        handleTouchEnd
-      );
-
-      window.removeEventListener(
-        "touchcancel",
-        handleTouchCancel
-      );
-    };
-  }, [
-    active,
-    navigationLocked,
-    onNavigate,
-    reduced,
-  ]);
-
-  /* ==========================================================
-     05.4. BACKGROUND ANIMATION VALUES
-     ========================================================== */
-
-  /*
-   * Cinematic to cinematic:
-   * Fade out, migrate particles, fade back in.
-   */
-
-  const cinematicOpacity = useTransform(
-    progress,
-    [0, 0.23, 0.77, 1],
-    [1, 0, 0, 1],
-    { ease: smooth }
-  );
-
-  /*
-   * Cinematic to grain:
-   * Fade out without restoring the artwork.
-   */
-
-  const dissolveOpacity = useTransform(
-    progress,
-    [0, 0.23, 1],
-    [1, 0, 0],
-    { ease: smooth }
-  );
-
-  /*
-   * Grain to cinematic:
-   * Restore artwork during the final stage.
-   */
-
-  const reconstructOpacity = useTransform(
-    progress,
-    [0, 0.77, 1],
-    [0, 0, 1],
-    { ease: smooth }
-  );
-
-  /*
-   * Switch the orientation while the cinematic
-   * artwork is invisible.
-   */
-
-  const orientation = useTransform(
-    progress,
-    (p) =>
-      (p < 0.5 ? fromMirrored : toMirrored)
-        ? -1
-        : 1
-  );
-
-  /* ==========================================================
-     05.5. FOREGROUND ANIMATION VALUES
-     ========================================================== */
-
-  const outgoingOpacity = useTransform(
-    progress,
-    [0, 0.18, 1],
-    [1, 0, 0],
-    { ease: smooth }
-  );
-
-  const incomingOpacity = useTransform(
-    progress,
-    [0, 0.82, 1],
-    [0, 0, 1],
-    { ease: smooth }
-  );
-
-  /* ==========================================================
-     05.6. PREPARE A SCENE TRANSITION
-     ========================================================== */
-
-  useLayoutEffect(() => {
-    /*
-     * Wait for the current transition to finish
-     * before processing another requested destination.
-     */
-
-    if (
-      flight ||
-      requestedPage === active ||
-      !pageConfig[requestedPage]
-    ) {
+  function trackPointer(event) {
+    if (reduced || event.pointerType === "touch") {
       return;
     }
 
-    /*
-     * Reduced-motion users receive an immediate
-     * scene change instead of particle migration.
-     *
-     * Also provide a fallback if the image canvas
-     * has not finished initialising.
-     */
+    const bounds = event.currentTarget.getBoundingClientRect();
 
-    if (reduced || !ready) {
-      setActive(requestedPage);
-      return;
-    }
+    x.set(
+      ((event.clientX - bounds.left) / bounds.width - 0.5) * 24
+    );
 
-    progress.set(0);
-
-    setFlight({
-      from: active,
-      to: requestedPage,
-    });
-  }, [
-    requestedPage,
-    active,
-    flight,
-    ready,
-    reduced,
-    progress,
-    pageConfig,
-  ]);
-
-  /* ==========================================================
-     05.7. CAPTURE TEXT AND EXECUTE ASCII SHIFT
-     ========================================================== */
-
-  useLayoutEffect(() => {
-    if (!flight) return;
-
-    const scene = sceneRef.current;
-
-    try {
-      /*
-       * Sample both outgoing and incoming text
-       * from their actual DOM positions.
-       */
-
-      textParticlesRef.current = {
-        outgoing: captureTextParticles(
-          scene,
-          getSceneSelector(flight.from)
-        ),
-
-        incoming: captureTextParticles(
-          scene,
-          getSceneSelector(flight.to)
-        ),
-      };
-    } catch (error) {
-      console.error(
-        "ASCII SHIFT: text capture failed",
-        error
-      );
-
-      textParticlesRef.current = null;
-    }
-
-    /*
-     * A single MotionValue drives every animation
-     * in the scene.
-     */
-
-    const animation = animate(progress, 1, {
-      duration: reduced
-        ? 0
-        : CONFIG.transitionDuration,
-
-      ease: "linear",
-
-      onComplete: () => {
-        wheelState.current.blockedUntil =
-          performance.now() +
-          CONFIG.navigationCooldown;
-
-        textParticlesRef.current = null;
-
-        setActive(flight.to);
-
-        setFlight(null);
-      },
-    });
-
-    return () => animation.stop();
-  }, [
-    flight,
-    progress,
-    reduced,
-  ]);
-
-  /* ==========================================================
-     05.8. RESET TRANSITION PROGRESS
-     ========================================================== */
-
-  useLayoutEffect(() => {
-    if (!flight) {
-      progress.set(0);
-    }
-  }, [flight, progress]);
-
-  /* ==========================================================
-     05.9. RESOLVE SCENE VISIBILITY
-     ========================================================== */
-
-  function opacityFor(page) {
-    if (!flight) {
-      return page === active ? 1 : 0;
-    }
-
-    if (page === flight.from) {
-      return outgoingOpacity;
-    }
-
-    if (page === flight.to) {
-      return incomingOpacity;
-    }
-
-    return 0;
+    y.set(
+      -((event.clientY - bounds.top) / bounds.height - 0.5) * 24
+    );
   }
 
-  const visiblePages = [
-    ...new Set([from, to]),
-  ].filter((page) => page !== "home");
+  /* Return the mascot to its original orientation. */
 
-  const heroVisible =
-    from === "home" || to === "home";
-
-  /* ==========================================================
-     05.10. RESOLVE BACKGROUND MODE
-     ========================================================== */
-
-  /*
-   * Select the correct artwork animation according
-   * to the source and destination background types.
-   */
-
-  let artworkOpacity =
-    pageConfig[active].background === "grain"
-      ? 0
-      : 1;
-
-  if (flight) {
-    if (fromGrain && toGrain) {
-      artworkOpacity = 0;
-    } else if (fromGrain) {
-      artworkOpacity = reconstructOpacity;
-    } else if (toGrain) {
-      artworkOpacity = dissolveOpacity;
-    } else {
-      artworkOpacity = cinematicOpacity;
-    }
+  function resetPointer() {
+    x.set(0);
+    y.set(0);
   }
 
-  const artworkStyle = {
-    opacity: artworkOpacity,
-
-    scaleX: flight
-      ? orientation
-      : pageConfig[active].mirrored
-        ? -1
-        : 1,
-  };
 
   /* ==========================================================
-     06. COMPONENT RENDERING
-     ========================================================== */
+     04. About Section Layout
+  ========================================================== */
 
   return (
-    <section
-      className="shift-page"
-      aria-label="Portfolio scene"
-      data-active-page={active}
+    <article
+      className="binary-profile"
+      aria-labelledby={`${panelId}-heading`}
     >
-      <div
-        ref={sceneRef}
-        className="shift-scene"
-      >
-        {/* ==================================================
-            SHARED CINEMATIC ARTWORK AND HOME CONTENT
-            ================================================== */}
+      {/* ----------------------------------------------------
+         04.1 — Section Identification
+      ---------------------------------------------------- */}
 
-        <Hero
-          backgroundStyle={artworkStyle}
-          overlayStyle={artworkStyle}
-          foregroundStyle={{
-            opacity: opacityFor("home"),
+      <header className="binary-header">
+        <span>BR.10 — BEHIND THE BINARY</span>
+        <span>02 / 06</span>
+      </header>
 
-            visibility: heroVisible
-              ? "visible"
-              : "hidden",
 
-            pointerEvents:
-              !navigationLocked && active === "home"
-                ? "auto"
-                : "none",
-          }}
-        />
+      {/* ====================================================
+         05. Personal Introduction
 
-        {/* ==================================================
-            DESTINATION FOREGROUND CONTENT
-            ================================================== */}
+         Introduce the personality behind the portfolio
+         without repeating the employment details below.
+      ==================================================== */}
 
-        {visiblePages.map((page) => (
-          <motion.div
-            key={page}
-            data-shift-page={page}
-            className={[
-              "shift-copy",
-              pageConfig[page].mirrored
-                ? "is-mirrored"
-                : "",
-            ].filter(Boolean).join(" ")}
-            inert={navigationLocked}
-            style={{
-              opacity: opacityFor(page),
+      <div className="binary-intro">
+        <div>
+          <h2 id={`${panelId}-heading`}>
+            Different pitch.
+            <br />
+            <em>Same passion.</em>
+          </h2>
 
-              pointerEvents: navigationLocked
-                ? "none"
-                : "auto",
-            }}
-          >
-            <div className="scene-editorial">
-              <span className="genesis-eyebrow">
-                {COPY[page][0]}
-              </span>
-
-              <h2 className="genesis-title">
-                {page === "about" ? (
-                  <>
-                    <span>Human,</span>
-                    <span>after all.</span>
-                  </>
-                ) : COPY[page][1]}
-              </h2>
-
-              {/* Opening-only editorial divider. */}
-              {page === "about" && (
-                <div className="about-opening-divider" aria-hidden="true" />
-              )}
-
-              <p className="genesis-description">
-                {COPY[page][2]}
-              </p>
-
-              {/* Chapter progress is informational, not a navigation control. */}
-              {page === "about" && (
-                <div className="about-opening-progress">
-                  <span>01 / 05 — THE JOURNEY</span>
-                  <div className="about-opening-track" aria-hidden="true">
-                    {Array.from({ length: 5 }, (_, index) => (
-                      <span key={index} className={index === 0 ? "is-current" : ""} />
-                    ))}
-                  </div>
-                </div>
-              )}
-            </div>
-            {page === "about" && <IdentityExplorer />}
-          </motion.div>
-        ))}
-
-        {/* ==================================================
-            SHARED ASCII PARTICLE ENGINE
-            ================================================== */}
-
-        <div
-          className={[
-            "shift-particle-layer",
-            flight ? "is-transitioning" : "",
-          ].filter(Boolean).join(" ")}
-          aria-hidden="true"
-        >
-          <AsciiMirror
-            environment={environment}
-            scrollProgress={progress}
-            onReady={setReady}
-            strategy={getChapterAnimation(to)}
-            fromMirrored={fromMirrored}
-            toMirrored={toMirrored}
-            fromBackground={fromBackground}
-            toBackground={toBackground}
-            isTransitioning={Boolean(flight)}
-            textParticlesRef={textParticlesRef}
-          />
+          <p>
+            The cloud is my current pitch, not the entire game.
+            Exploring software engineering, decoding complex
+            systems, and constantly expanding my technical
+            playbook.
+          </p>
         </div>
 
-        {/* ==================================================
-            PERSISTENT SCENE NAVIGATION
-            ================================================== */}
 
-        <SceneIndicator
-          key={active}
-          activePage={active}
-          onNavigate={onNavigate}
-          disabled={navigationLocked}
-        />
+        {/* --------------------------------------------------
+           05.1 — Football-inspired Mascot
+
+           Preserve the number 10, portrait and existing
+           interactive rotation behaviour.
+        -------------------------------------------------- */}
+
+        <div
+          className="binary-mascot"
+          onPointerMove={trackPointer}
+          onPointerLeave={resetPointer}
+          onPointerCancel={resetPointer}
+        >
+          {/* Football-inspired background number. */}
+
+          <span
+            className="binary-number"
+            aria-hidden="true"
+          >
+            10
+          </span>
+
+          {/* Decorative orbit behind the portrait. */}
+
+          <div
+            className="binary-orbit"
+            aria-hidden="true"
+          />
+
+          {/* Interactive personal portrait. */}
+
+          <motion.img
+            src={avatar}
+            alt="Bishal Ray illustrated in a Bengaluru FC jersey"
+            style={{
+              rotateX: reduced ? 0 : rotateX,
+              rotateY: reduced ? 0 : rotateY,
+            }}
+          />
+
+          <span className="binary-mascot-label">
+            PLAYER 10 / BR
+          </span>
+        </div>
       </div>
-    </section>
+
+
+      {/* ====================================================
+         06. Current Professional Identity
+
+         Keep employment information permanently visible
+         without requiring interaction with a profile module.
+      ==================================================== */}
+
+      <div className="binary-career-summary">
+        {/* Current employer and designation. */}
+
+        <div>
+          <span>CURRENTLY AT</span>
+
+          <strong>Fidelity International</strong>
+
+          <p>Cloud Platform Engineer · L2</p>
+        </div>
+
+        {/* Employment status and career navigation. */}
+
+        <div className="binary-current-actions">
+          <span className="binary-working">
+            <i aria-hidden="true" />
+
+            Working
+          </span>
+
+          <a href="#experience">
+            Career journey
+
+            <ArrowUpRight
+              size={16}
+              aria-hidden="true"
+            />
+          </a>
+        </div>
+      </div>
+
+
+      {/* ====================================================
+         07. Interactive Profile Modules
+
+         Native buttons provide keyboard accessibility.
+
+         The selected module determines the content
+         displayed in the detail panel below.
+      ==================================================== */}
+
+      <div
+        className="binary-modules"
+        role="group"
+        aria-label="Explore my profile"
+      >
+        {modules.map(({ title, subtitle, icon: Icon }, index) => (
+          <button
+            key={title}
+            type="button"
+            aria-pressed={active === index}
+            aria-controls={panelId}
+            onClick={() => setActive(index)}
+          >
+            {/* Module icon, index and navigation indicator. */}
+
+            <span className="binary-module-top">
+              <Icon
+                size={22}
+                aria-hidden="true"
+              />
+
+              <span>0{index + 1}</span>
+
+              <ArrowUpRight
+                size={17}
+                aria-hidden="true"
+              />
+            </span>
+
+            {/* Module title and supporting description. */}
+
+            <strong>{title}</strong>
+
+            <span>{subtitle}</span>
+          </button>
+        ))}
+      </div>
+
+
+      {/* ====================================================
+         08. Profile Detail Panel
+
+         Animate the selected module into view while
+         preserving the overall About section layout.
+
+         The active module controls both the description
+         and the corresponding technical highlights.
+      ==================================================== */}
+
+      <section
+        id={panelId}
+        className="binary-detail"
+        aria-label={selected.title}
+      >
+        <motion.div
+          key={active}
+          className="binary-detail-grid"
+          initial={
+            reduced
+              ? false
+              : {
+                  opacity: 0,
+                  y: 7,
+                }
+          }
+          animate={{
+            opacity: 1,
+            y: 0,
+          }}
+          transition={{
+            duration: reduced ? 0 : 0.25,
+          }}
+        >
+          {/* Selected module headline and description. */}
+
+          <div>
+            <h3>{selected.headline}</h3>
+
+            <p>{selected.description}</p>
+          </div>
+
+
+          {/* ================================================
+             08.1 — The Profession
+
+             Highlight current cloud platform engineering
+             focus areas and professional identity.
+          ================================================ */}
+
+          {active === 0 && (
+            <div className="binary-interests">
+              {[
+                "Azure platform engineering",
+                "Infrastructure engineering",
+                "Cloud automation",
+                "Platform reliability",
+              ].map((item) => (
+                <span key={item}>{item}</span>
+              ))}
+            </div>
+          )}
+
+
+          {/* ================================================
+             08.2 — The Craft
+
+             Four pillars of ongoing technical exploration:
+
+             - Cloud and DevOps
+             - Software Engineering
+             - Artificial Intelligence
+             - System Design
+          ================================================ */}
+
+          {active === 1 && (
+            <div className="binary-interests">
+              {[
+                "Cloud & DevOps",
+                "Software Engineering",
+                "AI & Intelligent Systems",
+                "System Design",
+              ].map((item) => (
+                <span key={item}>{item}</span>
+              ))}
+            </div>
+          )}
+
+
+          {/* ================================================
+             08.3 — The Person
+
+             Personal identity, interests and roots
+             beyond the professional environment.
+          ================================================ */}
+
+          {active === 2 && (
+            <div className="binary-person">
+              <strong>Football. Code. Curiosity.</strong>
+
+              <span>Bhubaneswar → Gurgaon</span>
+            </div>
+          )}
+        </motion.div>
+      </section>
+
+
+      {/* ====================================================
+         09. BR.10 Footer Signature
+
+         Maintain consistent branding across the
+         cinematic portfolio experience.
+      ==================================================== */}
+
+      <footer className="binary-footer">
+        THE GAME NEVER STOPS.
+
+        <span>BR.10 / BEYOND THE BINARY</span>
+      </footer>
+    </article>
   );
 }
 
+
 /* ============================================================
-   END OF CHAPTER ENGINE
-   ============================================================ */
+   END — BEHIND THE BINARY
+============================================================ */

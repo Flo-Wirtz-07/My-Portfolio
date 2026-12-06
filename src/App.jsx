@@ -15,7 +15,7 @@ import {
 } from "react";
 
 import Navbar from "./components/navbar/Navbar";
-import About from "./components/about/About";
+import CinematicLayout from "./layouts/CinematicLayout";
 
 import {
   getCurrentPage,
@@ -86,7 +86,7 @@ export default function App() {
 
      Navbar receives the parent chapter.
 
-     About currently acts as our shared cinematic scene
+     CinematicLayout acts as our shared cinematic scene
      controller and receives the individual screen.
   ========================================================== */
 
@@ -95,7 +95,7 @@ export default function App() {
       <Navbar activeSection={activeChapter} />
 
       <main className="app">
-        <About
+        <CinematicLayout
           requestedPage={requestedPage}
           pageConfig={pageConfig}
           onNavigate={navigate}

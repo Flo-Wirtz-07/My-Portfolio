@@ -1,0 +1,826 @@
+/* ============================================================
+   BR.10 — Company-centric Professional Experience
+
+   Responsibilities:
+   - Cinematic section layout
+   - Independently scrollable career history
+   - Company branding and employment status
+   - Career progression
+   - Expandable professional contributions
+   - Animated technology carousel
+   - Responsive design and accessibility
+============================================================ */
+
+
+/* ============================================================
+   01. Cinematic Scene Layout
+
+   Preserve the full-width cinematic scene instead of
+   inheriting the default half-screen content layout.
+============================================================ */
+
+.shift-copy[data-shift-page="experience"],
+.shift-copy.is-mirrored[data-shift-page="experience"] {
+  left: 7%;
+  right: 7%;
+}
+
+
+/* ============================================================
+   02. Experience — Main Container
+
+   Keep the heading and footer stationary while allowing
+   the professional history to scroll independently.
+============================================================ */
+
+.career-atlas {
+  --career-accent: var(--genesis-accent, #c4a7e7);
+
+  display: flex;
+  flex-direction: column;
+
+  width: 100%;
+  max-width: 1600px;
+
+  height: calc(100svh - 420px);
+  max-height: 720px;
+
+  margin: auto;
+  padding: 4px 12px;
+
+  overflow: hidden;
+
+  box-sizing: border-box;
+}
+
+/* Prevent the heading and footer from shrinking. */
+
+.career-atlas > :not(.career-employers) {
+  flex-shrink: 0;
+}
+
+
+/* ============================================================
+   03. Section Header and Typography
+============================================================ */
+
+.career-header,
+.career-atlas footer {
+  display: flex;
+  justify-content: space-between;
+
+  gap: 16px;
+
+  color: var(--career-accent);
+
+  font: 500 11px/1.5 var(--font-mono, monospace);
+  letter-spacing: 0.13em;
+}
+
+/* Main section headline. */
+
+.career-atlas h2 {
+  margin: 14px 0 8px;
+
+  font-size: clamp(2.5rem, 5vw, 5.5rem);
+  font-weight: 600;
+
+  letter-spacing: -0.065em;
+  line-height: 1.05;
+}
+
+/* Environment-adaptive headline accent. */
+
+.career-atlas h2 em {
+  color: var(--career-accent);
+
+  font-style: normal;
+}
+
+/* Supporting descriptions. */
+
+.career-intro,
+.career-employer p {
+  margin: 8px 0;
+
+  color: #c6c1ca;
+
+  line-height: 1.6;
+}
+
+
+/* ============================================================
+   04. Employer List — Independent Scrolling
+
+   Additional employers and detailed contributions can
+   extend beyond the viewport without moving the heading
+   or footer.
+============================================================ */
+
+.career-employers {
+  flex: 1 1 auto;
+
+  min-height: 0;
+
+  margin-top: 28px;
+  padding-right: 14px;
+
+  overflow-y: auto;
+
+  border-top: 1px solid #ffffff25;
+
+  scrollbar-width: thin;
+
+  scrollbar-color:
+    color-mix(
+      in srgb,
+      var(--career-accent) 45%,
+      transparent
+    )
+    transparent;
+}
+
+/* Keyboard accessibility for the scrollable region. */
+
+.career-employers:focus-visible {
+  outline: 1px solid var(--career-accent);
+  outline-offset: -1px;
+}
+
+
+/* ============================================================
+   05. Employer — Main Container
+
+   Each employer contains its complete professional
+   history instead of separate entries for every promotion.
+============================================================ */
+
+.career-employer {
+  padding: 20px 0;
+
+  border-bottom: 1px solid #ffffff25;
+}
+
+/* Company identity on the left and dates on the right. */
+
+.career-employer > header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+
+  gap: 16px;
+}
+
+
+/* ============================================================
+   06. Company Identity — Logo and Text
+
+   The logo and combined company name/designation block
+   share the same vertical centre.
+============================================================ */
+
+.career-company-identity {
+  display: flex;
+  align-items: center;
+
+  gap: 24px;
+
+  min-width: 0;
+}
+
+/* ------------------------------------------------------------
+   Company Logo Container
+
+   Maintain consistent dimensions without stretching
+   or distorting the original company branding.
+------------------------------------------------------------ */
+
+.career-company-logo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  align-self: center;
+
+  width: 144px;
+  height: 72px;
+
+  flex-shrink: 0;
+
+  color: var(--career-accent);
+}
+
+/* ------------------------------------------------------------
+   Company Logo Image
+
+   Preserve the original colours and aspect ratio.
+
+   The vertical offset compensates for the visual
+   alignment of the current Fidelity PNG.
+------------------------------------------------------------ */
+
+.career-company-logo img {
+  display: block;
+
+  width: 100%;
+  height: 100%;
+
+  object-fit: contain;
+
+  opacity: 1;
+  filter: none;
+
+  transform: translateY(-10px);
+}
+
+/* ------------------------------------------------------------
+   Company Name and Designation
+
+   Treat both text lines as a single vertically
+   centred block.
+------------------------------------------------------------ */
+
+.career-company-name {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+
+  gap: 8px;
+}
+
+/* Company name and employment status share one row. */
+
+.career-name-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+
+  gap: 12px;
+}
+
+/* Company name typography. */
+
+.career-employer h3 {
+  margin: 0;
+
+  font-size: clamp(1.4rem, 2vw, 2rem);
+}
+
+/* Remove margins that interfere with logo alignment. */
+
+.career-company-name h3,
+.career-company-name p {
+  margin: 0;
+}
+
+
+/* ============================================================
+   07. Employment Status — Live Working Badge
+
+   A softly pulsing green dot communicates active employment.
+
+   Only the dot animates, while the surrounding badge
+   remains stationary.
+============================================================ */
+
+.career-status {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  flex-shrink: 0;
+
+  gap: 8px;
+
+  padding: 5px 12px;
+
+  color: #86dba5;
+  background: rgba(34, 197, 94, 0.08);
+
+  border: 1px solid rgba(34, 197, 94, 0.22);
+  border-radius: 999px;
+
+  font-size: 0.75rem;
+  font-weight: 500;
+  line-height: 1.4;
+
+  white-space: nowrap;
+}
+
+
+/* ------------------------------------------------------------
+   Animated Status Dot
+------------------------------------------------------------ */
+
+.career-status-dot {
+  width: 7px;
+  height: 7px;
+
+  flex-shrink: 0;
+
+  border-radius: 50%;
+
+  background: #86dba5;
+
+  animation: career-status-pulse 2s ease-in-out infinite;
+}
+
+
+/* ------------------------------------------------------------
+   Status Pulse Animation
+
+   Expand and fade the surrounding glow to create
+   a soft heartbeat-like animation.
+------------------------------------------------------------ */
+
+@keyframes career-status-pulse {
+  0%,
+  100% {
+    opacity: 1;
+
+    box-shadow: 0 0 0 0 rgba(134, 219, 165, 0.4);
+  }
+
+  50% {
+    opacity: 0.5;
+
+    box-shadow: 0 0 0 6px rgba(134, 219, 165, 0);
+  }
+}
+
+
+/* ------------------------------------------------------------
+   Accessibility — Reduced Motion
+------------------------------------------------------------ */
+
+@media (prefers-reduced-motion: reduce) {
+  .career-status-dot {
+    animation: none;
+  }
+}
+
+
+/* ============================================================
+   08. Employment Period and Location
+
+   Keep the employment dates and location aligned
+   to the right of the company identity.
+============================================================ */
+
+.career-company-period {
+  display: grid;
+
+  gap: 6px;
+
+  text-align: right;
+
+  color: #c6c1ca;
+
+  font-size: 0.9rem;
+
+  flex-shrink: 0;
+}
+
+.career-company-period small {
+  color: #a9a4b0;
+}
+
+
+/* ============================================================
+   09. Career Progression
+
+   Display promotions as a compact progression indicator
+   without splitting engineering contributions by role.
+============================================================ */
+
+.career-progression {
+  display: flex;
+  flex-wrap: wrap;
+
+  gap: 8px;
+
+  margin: 12px 0 18px;
+
+  color: var(--career-accent);
+
+  font-size: 0.8rem;
+}
+
+
+/* ============================================================
+   10. Responsibilities — Accordion Toggle
+
+   Each employer has one expandable section containing
+   responsibilities, achievements and technologies.
+============================================================ */
+
+.career-role-toggle {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+
+  width: 100%;
+
+  gap: 12px;
+
+  padding: 10px 0;
+
+  color: var(--career-accent);
+
+  background: transparent;
+  border: 0;
+
+  font: 500 11px/1.5 var(--font-mono, monospace);
+
+  letter-spacing: 0.12em;
+  text-align: left;
+
+  cursor: pointer;
+}
+
+/* Smooth chevron rotation. */
+
+.career-role-toggle svg {
+  flex-shrink: 0;
+
+  transition: transform 0.25s ease;
+}
+
+/* Expanded accordion indicator. */
+
+.career-role-toggle svg.is-open {
+  transform: rotate(180deg);
+}
+
+/* Accessible keyboard focus. */
+
+.career-role-toggle:focus-visible {
+  outline: 2px solid var(--career-accent);
+  outline-offset: 4px;
+}
+
+
+/* ============================================================
+   11. Accordion — Expand and Collapse Animation
+
+   CSS Grid animates the content height naturally without
+   requiring a predefined maximum content height.
+============================================================ */
+
+.career-role-reveal {
+  display: grid;
+
+  grid-template-rows: 0fr;
+
+  opacity: 0;
+
+  transition:
+    grid-template-rows 0.3s ease,
+    opacity 0.25s ease;
+}
+
+/* Expanded state. */
+
+.career-role-reveal.is-open {
+  grid-template-rows: 1fr;
+
+  opacity: 1;
+}
+
+/* Prevent collapsed content from overflowing. */
+
+.career-role-clip {
+  min-height: 0;
+
+  overflow: hidden;
+}
+
+
+/* ============================================================
+   12. Professional Contributions
+
+   Detailed responsibilities and achievements are the
+   primary focus of the Experience section.
+
+   Important technologies and measurable outcomes can
+   be highlighted using the contribution data structure.
+============================================================ */
+
+.career-role-content {
+  padding: 4px 0 12px;
+}
+
+/* Supporting subsection headings. */
+
+.career-role-content h4 {
+  margin: 18px 0 10px;
+
+  color: var(--career-accent);
+
+  font: 500 11px/1.5 var(--font-mono, monospace);
+
+  letter-spacing: 0.12em;
+}
+
+/* Professional contribution bullets. */
+
+.career-contributions {
+  margin: 12px 0;
+  padding-left: 20px;
+
+  color: #c6c1ca;
+
+  line-height: 1.7;
+}
+
+/* Maintain comfortable spacing between contributions. */
+
+.career-contributions li + li {
+  margin-top: 8px;
+}
+
+/* Highlight important technologies and achievements. */
+
+.career-contributions strong {
+  color: #f5f5f7;
+
+  font-weight: 600;
+}
+
+
+/* ============================================================
+   13. Technology Stack — Carousel Layout
+
+   Smaller technology collections remain stationary.
+
+   Larger collections use the continuous marquee
+   animation inherited from the Home design language.
+============================================================ */
+
+.career-stack {
+  overflow-x: auto;
+}
+
+/* Horizontal carousel track. */
+
+.career-stack-track {
+  display: flex;
+
+  width: max-content;
+}
+
+/* Individual technology collection. */
+
+.career-stack-group {
+  display: flex;
+  align-items: center;
+
+  gap: 24px;
+
+  margin: 0;
+  padding: 12px 24px 12px 0;
+
+  list-style: none;
+}
+
+
+/* ============================================================
+   14. Technology Icons — Hover Interaction
+
+   Technology icons remain monochromatic by default
+   and reveal their original colours on hover.
+
+   Company logos are intentionally excluded from
+   this interaction.
+============================================================ */
+
+.career-stack-group li {
+  display: grid;
+  justify-items: center;
+
+  width: 88px;
+
+  gap: 8px;
+
+  color: #c6c1ca;
+
+  font-size: 0.75rem;
+}
+
+/* Default monochromatic technology icon. */
+
+.career-stack-group img {
+  width: 40px;
+  height: 40px;
+
+  object-fit: contain;
+
+  filter: grayscale(1);
+
+  opacity: 0.8;
+
+  transition:
+    filter 0.25s,
+    transform 0.25s,
+    opacity 0.25s;
+}
+
+/* Reveal the original technology colours on hover. */
+
+.career-stack-group li:hover img {
+  filter: none;
+
+  opacity: 1;
+
+  transform: scale(1.12);
+}
+
+
+/* ============================================================
+   15. Technology Stack — Infinite Marquee
+
+   Duplicate technology groups create a seamless
+   continuous horizontal animation.
+
+   Gradient masking softens the edges of the carousel.
+============================================================ */
+
+.career-stack.is-looping {
+  overflow: hidden;
+
+  mask-image: linear-gradient(
+    90deg,
+    transparent,
+    #000 8%,
+    #000 92%,
+    transparent
+  );
+}
+
+/* Continuous horizontal movement. */
+
+.career-stack.is-looping .career-stack-track {
+  animation: career-marquee 28s linear infinite;
+}
+
+/* Pause the carousel while inspecting a technology. */
+
+.career-stack:hover .career-stack-track {
+  animation-play-state: paused;
+}
+
+/* Move across one complete technology group. */
+
+@keyframes career-marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+
+/* ============================================================
+   16. Experience — Footer Signature
+
+   The footer remains outside the independently
+   scrollable professional history.
+============================================================ */
+
+.career-atlas footer {
+  margin-top: 20px;
+}
+
+
+/* ============================================================
+   17. Responsive Layout — Tablet and Mobile
+
+   Preserve readability and comfortable spacing
+   on smaller displays.
+============================================================ */
+
+@media (max-width: 850px) {
+
+  /* Main experience container. */
+
+  .career-atlas {
+    height: calc(100svh - 210px);
+    max-height: calc(100svh - 210px);
+
+    padding: 4px;
+  }
+
+  /* Compact header and footer typography. */
+
+  .career-header,
+  .career-atlas footer {
+    font-size: 9px;
+  }
+
+  /* Reduce spacing above the employer list. */
+
+  .career-employers {
+    margin-top: 12px;
+  }
+
+  /* Allow employer information to wrap naturally. */
+
+  .career-employer > header {
+    flex-wrap: wrap;
+  }
+
+  /* Reduce spacing between the logo and text. */
+
+  .career-company-identity {
+    gap: 14px;
+  }
+
+  /* Responsive company logo dimensions. */
+
+  .career-company-logo {
+    width: 100px;
+    height: 56px;
+  }
+
+  /* Align employment information for mobile layouts. */
+
+  .career-company-period {
+    text-align: left;
+  }
+}
+
+
+/* ============================================================
+   18. Responsive Layout — Short Desktop Displays
+
+   Preserve sufficient space for professional content
+   on laptops with shorter viewport heights.
+============================================================ */
+
+@media (max-height: 750px) and (min-width: 851px) {
+
+  .career-atlas {
+    height: calc(100svh - 240px);
+  }
+}
+
+
+/* ============================================================
+   19. Accessibility — Reduced Motion
+
+   Respect the user's operating system motion preferences
+   while preserving access to all professional information.
+============================================================ */
+
+@media (prefers-reduced-motion: reduce) {
+
+  /* Allow manual horizontal technology scrolling. */
+
+  .career-stack.is-looping {
+    overflow-x: auto;
+
+    mask-image: none;
+  }
+
+  /* Disable continuous carousel movement. */
+
+  .career-stack.is-looping .career-stack-track {
+    animation: none;
+  }
+
+  /* Hide duplicate technology collections. */
+
+  .career-stack-group[aria-hidden="true"] {
+    display: none;
+  }
+
+  /* Disable animated transitions. */
+
+  .career-role-toggle svg,
+  .career-role-reveal,
+  .career-stack-group img {
+    transition: none;
+  }
+}
+
+
+/* ============================================================
+   20. GitHub — Monochrome Brand Interaction
+
+   Maintain a visible grey icon by default and transition
+   to pure white on hover.
+
+   Preserve the existing carousel animation and scaling.
+============================================================ */
+
+.career-stack-group img[src*="/github/"] {
+  filter: brightness(0) invert(0.65);
+  opacity: 0.8;
+}
+
+.career-stack-group li:hover img[src*="/github/"] {
+  filter: brightness(0) invert(1);
+  opacity: 1;
+  transform: scale(1.12);
+}
+
+/* ============================================================
+   END — PROFESSIONAL EXPERIENCE STYLESHEET
+============================================================ */

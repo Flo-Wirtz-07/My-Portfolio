@@ -10,6 +10,7 @@ import {
   House,
   UserRound,
   Layers3,
+  BriefcaseBusiness,
 } from "lucide-react";
 
 /* ============================================================
@@ -25,12 +26,21 @@ export const navigationLinks = [
     href: "#home",
     icon: House,
   },
+
   {
     id: "about",
     label: "About",
     href: "#about",
     icon: UserRound,
   },
+
+  {
+    id: "experience",
+    label: "Experience",
+    href: "#experience",
+    icon: BriefcaseBusiness,
+  },
+
   {
     id: "projects",
     label: "Projects",
@@ -57,101 +67,102 @@ export const chapterConfig = {
     animation: "mirror",
   },
 
+  experience: {
+    // Temporary strategy until the network animation is built.
+    animation: "mirror",
+  },
+
   projects: {
+    animation: "assembly",
+  },
+
+  bookshelf: {
+    animation: "mirror",
+  },
+
+  github: {
     animation: "assembly",
   },
 };
 
 /* ============================================================
-   03. SCENE CONFIGURATION
+   03. PAGE CONFIGURATION
 
-   chapter:
-   Determines which chapter the scene belongs to.
+   Each section controls its background and orientation.
 
-   background:
-   "cinematic" — Full environment artwork.
-   "grain"     — Persistent ASCII background.
+   cinematic:
+   Original full-resolution environment artwork.
+
+   grain:
+   Persistent ASCII particle background.
 
    mirrored:
-   false — Text on the left.
-   true  — Text on the right.
-
-   Animation strategies are intentionally NOT defined
-   here because they belong to chapters, not scenes.
+   Controls the orientation of the environment particles.
 ============================================================ */
 
 export const pageConfig = {
   /* ----------------------------------------------------------
-     HOME
+     01. HOME
   ---------------------------------------------------------- */
 
   home: {
     chapter: "home",
-    label: "Introduction",
+    label: "Home",
     background: "cinematic",
     mirrored: false,
   },
 
   /* ----------------------------------------------------------
-     CHAPTER 01 — ABOUT ME
+     02. ABOUT
   ---------------------------------------------------------- */
 
   about: {
     chapter: "about",
-    label: "Chapter Introduction",
+    label: "About",
     background: "grain",
-    mirrored: true,
-  },
-
-  origin: {
-    chapter: "about",
-    label: "The Origin",
-    background: "grain",
-    mirrored: false,
-  },
-
-  experience: {
-    chapter: "about",
-    label: "The Craft",
-    background: "grain",
-    mirrored: true,
-  },
-
-  beyond: {
-    chapter: "about",
-    label: "Beyond the Code",
-    background: "grain",
-    mirrored: false,
-  },
-
-  profile: {
-    chapter: "about",
-    label: "Personal Profile",
-    background: "cinematic",
     mirrored: true,
   },
 
   /* ----------------------------------------------------------
-     CHAPTER 02 — PROJECTS
+     03. EXPERIENCE
+  ---------------------------------------------------------- */
+
+  experience: {
+    chapter: "experience",
+    label: "Experience",
+    background: "grain",
+    mirrored: false,
+  },
+
+  /* ----------------------------------------------------------
+     04. PROJECTS
   ---------------------------------------------------------- */
 
   projects: {
     chapter: "projects",
-    label: "Selected Work",
-    background: "cinematic",
+    label: "Projects",
+    background: "grain",
     mirrored: false,
   },
 
-  exhibition: {
-    chapter: "projects",
-    label: "Project Exhibition",
+  /* ----------------------------------------------------------
+     05. BOOKSHELF
+  ---------------------------------------------------------- */
+
+  bookshelf: {
+    chapter: "bookshelf",
+    label: "Bookshelf",
     background: "grain",
     mirrored: true,
   },
 
+  /* ----------------------------------------------------------
+     06. GITHUB
+  ---------------------------------------------------------- */
+
   github: {
-    chapter: "projects",
-    label: "GitHub Activity",
+    chapter: "github",
+    label: "GitHub",
     background: "grain",
     mirrored: false,
   },
@@ -182,22 +193,26 @@ export function getCurrentPage() {
     .replace(/^#\/?/, "")
     .toLowerCase();
 
-  return pageOrder.includes(hash)
-    ? hash
+  // Preserve compatibility with previous portfolio URLs.
+  const aliases = {
+    origin: "about",
+    beyond: "about",
+    profile: "about",
+    exhibition: "projects",
+  };
+
+  const page = aliases[hash] ?? hash;
+
+  return pageOrder.includes(page)
+    ? page
     : "home";
 }
 
 /* ============================================================
    06. RESOLVE PARENT CHAPTER
 
-   Multiple cinematic scenes can belong to one chapter.
-
-   Example:
-   "origin"     → "about"
-   "experience" → "about"
-   "exhibition" → "projects"
-
-   This also keeps the correct Navbar link active.
+   Determines which Navbar section should remain active
+   for the currently displayed page.
 ============================================================ */
 
 export function getCurrentChapter(page) {
@@ -212,12 +227,6 @@ export function getCurrentChapter(page) {
 
    This ensures consistent animation behaviour across
    scrolling, Navbar navigation and reverse navigation.
-
-   Example:
-   getChapterAnimation("origin")     → "mirror"
-   getChapterAnimation("profile")    → "mirror"
-   getChapterAnimation("exhibition") → "assembly"
-   getChapterAnimation("home")       → "collapse"
 ============================================================ */
 
 export function getChapterAnimation(page) {
@@ -226,3 +235,7 @@ export function getChapterAnimation(page) {
   return chapterConfig[chapter]?.animation
     ?? chapterConfig.home.animation;
 }
+
+/* ============================================================
+   END OF NAVIGATION CONFIGURATION
+============================================================ */

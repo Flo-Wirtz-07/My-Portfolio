@@ -31,51 +31,12 @@ import "./SceneIndicator.css";
    ============================================================ */
 
 const sceneLabels = {
-
-  home: {
-    previous: "",
-    next: "Discover my story",
-  },
-
-  about: {
-    previous: "Back to the beginning",
-    next: "Where it all began",
-  },
-
-  origin: {
-    previous: "Revisit the introduction",
-    next: "Discover the craft",
-  },
-
-  experience: {
-    previous: "Back to my roots",
-    next: "Beyond the desk",
-  },
-
-  beyond: {
-    previous: "Back to the craft",
-    next: "Meet the human",
-  },
-
-  profile: {
-    previous: "Beyond the code",
-    next: "Explore my creations",
-  },
-
-  projects: {
-    previous: "Meet the creator",
-    next: "Dive a little deeper",
-  },
-
-  exhibition: {
-    previous: "Revisit the ideas",
-    next: "Behind the code",
-  },
-
-  github: {
-    previous: "Revisit the creations",
-    next: "Back to the beginning",
-  },
+  home: { previous: "", next: "Meet the engineer" },
+  about: { previous: "Back to home", next: "Explore my experience" },
+  experience: { previous: "Meet the engineer", next: "Explore my work" },
+  projects: { previous: "Revisit my experience", next: "Explore my bookshelf" },
+  bookshelf: { previous: "Revisit my work", next: "Building in public" },
+  github: { previous: "Back to the bookshelf", next: "End of the journey" },
 };
 
 /* ============================================================
@@ -104,7 +65,7 @@ export default function SceneIndicator({
       : null;
 
   const nextPage =
-    pageOrder[currentIndex + 1] ?? "home";
+    pageOrder[currentIndex + 1] ?? null;
 
   /* ==========================================================
      03. NAVIGATION HANDLERS
@@ -117,7 +78,7 @@ export default function SceneIndicator({
   }
 
   function navigateNext() {
-    if (disabled) return;
+    if (disabled || !nextPage) return;
 
     onNavigate(nextPage);
   }
@@ -206,7 +167,7 @@ export default function SceneIndicator({
           className="scene-hit-area scene-hit-next"
           aria-label={labels.next}
           title={labels.next}
-          disabled={disabled}
+          disabled={disabled || !nextPage}
           onClick={navigateNext}
         />
 

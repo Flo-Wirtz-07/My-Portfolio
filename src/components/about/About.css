@@ -1,382 +1,210 @@
-/* ============================================================
-   BR.10 — CHAPTER ENGINE STYLES
-   ============================================================ */
-
-/* ============================================================
-   01. FULLSCREEN SCENE CONTAINER
-   ============================================================ */
-
-.shift-page {
-  position: relative;
-
-  width: 100%;
-  min-width: 0;
-
-  height: 100vh;
-  height: 100svh;
-
-  overflow: hidden;
-
-  --genesis-accent: var(--color-primary, #c4a7e7);
-}
-
-.shift-scene {
-  position: relative;
-
-  isolation: isolate;
-
-  width: 100%;
-  height: 100%;
-
-  overflow: hidden;
-
-  /*
-   * Dark foundation beneath cinematic artwork
-   * and persistent ASCII particles.
-   */
-
-  background: var(--color-background, #09090b);
-}
-
-/* ============================================================
-   02. DESTINATION CONTENT
-   ============================================================ */
-
-.shift-copy {
-  position: absolute;
-
-  top: 50%;
-  left: 8%;
-  right: 52%;
-
-  z-index: 3;
-
-  transform: translateY(-50%);
-
-  overflow-wrap: break-word;
-}
-
-/*
- * About chapter content occupies the right side,
- * balancing the mirrored cinematic artwork.
- */
-
-.shift-copy.is-mirrored {
-  left: 52%;
-  right: 5%;
-}
-
-/* ============================================================
-   03. SHARED TYPOGRAPHY
-   ============================================================ */
-
-.genesis-eyebrow {
-  display: block;
-
-  margin-bottom: 24px;
-
-  color: var(--genesis-accent);
-
-  font-family: var(--font-mono, monospace);
-
-  font-size: 11px;
-  font-weight: 500;
-
-  letter-spacing: 0.18em;
-}
-
-.genesis-title {
-  margin: 0;
-
-  color: #f5f5f7;
-
-  font-size: clamp(3rem, 6vw, 6.5rem);
-  font-weight: 600;
-
-  line-height: 1.05;
-  letter-spacing: -0.06em;
-}
-
-.genesis-description {
-  margin: 24px 0 0;
-
-  color: rgba(255, 255, 255, 0.72);
-
-  font-size: clamp(0.95rem, 1.4vw, 1.15rem);
-
-  line-height: 1.8;
-}
-
-/* ============================================================
-   04. ASCII PARTICLE LAYER
-   ============================================================ */
-
-.shift-particle-layer {
-  position: absolute;
-
-  inset: 0;
-
-  /*
-   * Persistent grain sits beneath destination
-   * foreground content.
-   */
-
-  z-index: 2;
-
-  pointer-events: none;
-}
-
-/*
- * During ASCII SHIFT, the canvas also renders
- * foreground text particles.
- *
- * Temporarily raise it above the content.
- */
-
-.shift-particle-layer.is-transitioning {
-  z-index: 5;
-}
-
-.ascii-mirror-canvas {
-  display: block;
-
-  width: 100%;
-  height: 100%;
-
-  pointer-events: none;
-}
-
-/* ============================================================
-   05. MOBILE RESPONSIVENESS
-   ============================================================ */
-
-@media (max-width: 850px) {
-  .shift-copy,
-  .shift-copy.is-mirrored {
-    top: 50%;
-
-    left: 7%;
-    right: 7%;
-  }
-
-  .genesis-title {
-    font-size: clamp(2.5rem, 10vw, 4.5rem);
-  }
-
-  .genesis-description {
-    font-size: 14px;
-  }
-}
-
-/* ============================================================
-   END OF CHAPTER ENGINE STYLES
-   ============================================================ */
-
-/* 06. About chapter opening — scoped to this scene only. */
-[data-shift-page="about"] .genesis-title {
-  font-size: clamp(3rem, 7.4vw, 8rem);
-  line-height: 0.98;
-  letter-spacing: -0.065em;
-}
-
-/* Explicit lines preserve the editorial composition. */
-[data-shift-page="about"] .genesis-title span {
-  display: block;
-}
-
-.about-opening-divider {
-  width: 48px;
-  height: 2px;
-  margin-top: 28px;
-  background: var(--genesis-accent);
-}
-
-[data-shift-page="about"] .genesis-description {
-  max-width: 32ch;
-  margin-top: 18px;
-}
-
-.about-opening-progress {
-  margin-top: 40px;
-  color: rgba(255, 255, 255, 0.55);
-  font-family: var(--font-mono, monospace);
-  font-size: 10px;
-  letter-spacing: 0.14em;
-}
-
-.about-opening-track {
-  display: grid;
-  grid-template-columns: repeat(5, 1fr);
-  gap: 6px;
-  width: min(220px, 100%);
-  margin-top: 12px;
-}
-
-.about-opening-track span {
-  height: 2px;
-  border-radius: 2px;
-  background: rgba(255, 255, 255, 0.16);
-}
-
-.about-opening-track .is-current {
-  background: var(--genesis-accent);
-}
-
-@media (max-width: 850px) {
-  [data-shift-page="about"] .genesis-title {
-    font-size: clamp(3rem, 12vw, 6rem);
-  }
-
-  .about-opening-progress {
-    margin-top: 28px;
-  }
-}
-
-@media (max-height: 600px) {
-  [data-shift-page="about"] .genesis-title {
-    font-size: clamp(2rem, 9vh, 4.5rem);
-  }
-
-  [data-shift-page="about"] .genesis-eyebrow {
-    margin-bottom: 12px;
-  }
-
-  .about-opening-divider,
-  .about-opening-progress {
-    margin-top: 14px;
-  }
-}
-
-
-/* 07. Identity explorer — only the opening scene changes layout. */
+/* 01 — Override only About's cinematic wrapper. Other scenes retain their layout. */
+.shift-copy.is-mirrored[data-shift-page="about"],
 .shift-copy[data-shift-page="about"] {
-  left: 48%;
-  right: 5%;
-  display: grid;
-  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
-  align-items: center;
-  gap: clamp(20px, 3vw, 56px);
+  left: 7%;
+  right: 7%;
 }
 
-[data-shift-page="about"] .genesis-title {
-  font-size: clamp(2.4rem, 4.8vw, 7rem);
-}
-
-.identity-explorer {
-  min-width: 0;
-  border-left: 1px solid rgba(255, 255, 255, 0.12);
-  padding-left: clamp(16px, 2vw, 32px);
+/* 02 — Reusable profile surface, also suitable for future continuous mode. */
+.binary-profile {
+  --binary-accent: var(--genesis-accent, var(--color-primary, #c4a7e7));
+  width: 100%;
+  max-width: 1600px;
+  margin-inline: auto;
+  box-sizing: border-box;
+  max-height: calc(100svh - 190px);
+  overflow-y: auto;
+  scrollbar-width: thin;
+  padding: 12px 8px;
   color: #f5f5f7;
 }
-
-.identity-kicker {
-  margin: 0 0 18px;
-  color: var(--genesis-accent);
-  font: 10px var(--font-mono, monospace);
-  letter-spacing: 0.16em;
+.binary-header, .binary-footer {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  color: var(--binary-accent);
+  font: 500 11px/1.5 var(--font-mono, monospace);
+  letter-spacing: .15em;
 }
-
-.identity-options {
+.binary-intro {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 6px;
+  grid-template-columns: minmax(0, 1.8fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 24px;
+  margin-block: 20px 30px;
 }
-
-.identity-options button {
+.binary-intro h2 {
+  margin: 0;
+  font-size: clamp(2.8rem, 5.8vw, 7rem);
+  line-height: 1.02;
+  letter-spacing: -.065em;
+  font-weight: 650;
+}
+.binary-intro h2 em { color: var(--binary-accent); font-style: normal; }
+.binary-intro p, .binary-detail p {
+  color: #d1cdd4;
+  font-size: clamp(1rem, 1.2vw, 1.25rem);
+  line-height: 1.65;
+  max-width: 70ch;
+  margin: 16px 0 0;
+}
+/* 03 — The mascot is integrated into the composition, not a floating sticker. */
+.binary-mascot {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: clamp(150px, 19vw, 280px);
+  isolation: isolate;
+  perspective: 700px;
+}
+.binary-number {
+  position: absolute;
+  z-index: -1;
+  font-size: clamp(12rem, 24vw, 25rem);
+  line-height: .8;
+  font-weight: 800;
+  letter-spacing: -.09em;
+  color: var(--binary-accent);
+  opacity: .32;
+  font-variant-numeric: lining-nums;
+  transform: translateX(-5%);
+  transition: opacity 350ms ease;
+  pointer-events: none;
+}
+.binary-mascot:hover .binary-number { opacity: .45; }
+.binary-orbit {
+  position: absolute;
+  width: 72%;
+  max-width: 280px;
+  aspect-ratio: 1;
+  border: 1px dashed color-mix(in srgb, var(--binary-accent) 30%, transparent);
+  border-radius: 50%;
+  animation: binary-orbit 35s linear infinite;
+  pointer-events: none;
+}
+@keyframes binary-orbit { to { transform: rotate(360deg); } }
+.binary-mascot img {
+  width: min(75%, 300px);
+  max-height: 280px;
+  object-fit: contain;
+  filter: drop-shadow(0 12px 24px #0007);
+  opacity: .85;
+  transition: opacity .3s ease;
+}
+.binary-mascot:hover img { opacity: 1; }
+.binary-mascot-label { color: var(--binary-accent); font: 10px var(--font-mono, monospace); letter-spacing: .16em; margin-top: 8px; }
+/* 04 — Translucent, accent-aware modules with soft glass-like lighting. */
+.binary-modules { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.binary-modules button {
   display: flex;
   flex-direction: column;
-  align-items: center;
+  align-items: flex-start;
   gap: 8px;
-  padding: 12px 2px;
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  border-radius: 10px;
-  background: transparent;
-  color: rgba(255, 255, 255, 0.65);
+  text-align: left;
+  min-width: 0;
+  padding: 22px 24px;
+  border: 1px solid #ffffff20;
+  border-radius: 18px;
+  background: linear-gradient(135deg, #ffffff0b, #ffffff03);
+  box-shadow: inset 0 1px 0 #ffffff0d;
+  color: inherit;
   font: inherit;
-  font-size: 11px;
   cursor: pointer;
-  transition: color 180ms, border-color 180ms, background 180ms;
+  transition: background .3s, border-color .3s, transform .3s, box-shadow .3s;
 }
-
-.identity-options button:hover,
-.identity-options button[aria-pressed="true"] {
-  color: var(--genesis-accent);
-  border-color: var(--genesis-accent);
-  background: rgba(255, 255, 255, 0.045);
+.binary-modules button:hover { transform: translateY(-3px); border-color: var(--binary-accent); }
+.binary-modules button[aria-pressed="true"] {
+  border-color: color-mix(in srgb, var(--binary-accent) 65%, transparent);
+  background: linear-gradient(135deg, color-mix(in srgb, var(--binary-accent) 15%, transparent), #ffffff03);
+  box-shadow: inset 0 1px 0 #ffffff25, 0 8px 28px #0002;
 }
-
-.identity-options button:focus-visible {
-  outline: 2px solid var(--genesis-accent);
-  outline-offset: 3px;
+.binary-modules button:focus-visible { outline: 2px solid var(--binary-accent); outline-offset: 3px; }
+.binary-module-top { display: flex; align-items: center; width: 100%; gap: 10px; color: var(--binary-accent); }
+.binary-module-top span { font: 10px var(--font-mono, monospace); margin-left: auto; }
+.binary-modules strong { font-size: clamp(1rem, 1.5vw, 1.4rem); font-weight: 600; }
+.binary-modules button > span:last-child { font-size: .85rem; color: #c5c0c9; }
+/* 05 — Shared detail surface keeps the overall layout stable when switching modules. */
+.binary-detail { margin-top: 20px; padding: 22px 0; border-block: 1px solid #ffffff20; min-height: 110px; }
+.binary-detail-grid { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); align-items: center; gap: 36px; }
+.binary-detail h3 { margin: 0; font-size: clamp(1.3rem, 2vw, 2rem); letter-spacing: -.04em; }
+.binary-detail p { margin-top: 8px; font-size: 1.05rem; }
+.binary-timeline { display: flex; align-items: center; gap: 16px; }
+.binary-timeline div, .binary-person { display: grid; gap: 8px; }
+.binary-timeline strong { color: var(--binary-accent); font-size: 1.6rem; }
+.binary-timeline div:last-child { text-align: right; }
+.binary-timeline div span, .binary-person span { color: #c5c0c9; font-size: .85rem; }
+.binary-track { flex: 1; height: 2px; background: var(--binary-accent); transform-origin: left; animation: binary-progress .65s ease both; }
+@keyframes binary-progress { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+.binary-interests { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.binary-interests span { border-left: 2px solid var(--binary-accent); padding: 5px 10px; font-size: .9rem; }
+.binary-person strong { color: var(--binary-accent); font-size: 1.2rem; }
+.binary-footer { margin-top: 18px; }
+/* 06 — Short and narrow screens can scroll internally without clipping content. */
+@media (max-width: 850px) {
+  .shift-copy.is-mirrored[data-shift-page="about"],
+.shift-copy[data-shift-page="about"] { left: 6%; right: 6%; }
+  .binary-profile { max-height: calc(100svh - 220px); }
+  .binary-intro { grid-template-columns: minmax(0, 1fr) minmax(80px, .4fr); gap: 8px; }
+  .binary-intro h2 { font-size: clamp(1.9rem, 6vw, 3.8rem); }
+  .binary-mascot { min-height: 110px; }
+  .binary-number { font-size: clamp(4rem, 15vw, 9rem); }
+  .binary-mascot img { width: 85%; }
+  .binary-mascot-label { font-size: 8px; }
+  .binary-modules { gap: 8px; }
+  .binary-modules button { padding: 12px 9px; border-radius: 12px; }
+  .binary-modules button > span:last-child { font-size: .72rem; }
+  .binary-module-top span { display: none; }
+  .binary-module-top { justify-content: space-between; }
+  .binary-detail-grid { grid-template-columns: 1fr; gap: 18px; }
+  .binary-footer { font-size: 9px; }
 }
-
-.identity-detail {
-  min-height: 220px;
-  padding-top: 22px;
-}
-
-.identity-detail h3 {
-  margin: 0 0 12px;
-  font-size: clamp(1.15rem, 1.6vw, 1.8rem);
-  line-height: 1.2;
-}
-
-.identity-detail p {
-  margin: 0;
-  color: rgba(255, 255, 255, 0.68);
-  font-size: 14px;
-  line-height: 1.6;
-}
-
-.identity-detail ul {
-  list-style: none;
-  padding: 14px 0 0;
-  margin: 18px 0 0;
-  border-top: 1px solid rgba(255, 255, 255, 0.12);
-}
-
-.identity-detail li {
-  margin-bottom: 8px;
-  font-size: 12px;
-}
-
-.identity-detail li::before {
-  content: "↗";
-  color: var(--genesis-accent);
-  margin-right: 8px;
-}
-
-/* Stack on narrow screens; allow internal scrolling on short screens. */
-@media (max-width: 1100px), (max-height: 650px) {
-  .shift-copy[data-shift-page="about"] {
-    left: 8%;
-    right: 8%;
-    top: 16%;
-    bottom: 14%;
-    transform: none;
-    display: block;
-    overflow-y: auto;
-    overscroll-behavior: contain;
-  }
-
-  [data-shift-page="about"] .genesis-title {
-    font-size: clamp(2.5rem, 8vw, 5rem);
-  }
-
-  .identity-explorer {
-    margin-top: 24px;
-    padding: 20px 0 0;
-    border-left: 0;
-    border-top: 1px solid rgba(255, 255, 255, 0.12);
-  }
-
-  .identity-detail {
-    min-height: 0;
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
-  .identity-options button {
-    transition: none;
+  .binary-orbit, .binary-track { animation: none; }
+  .binary-modules button, .binary-mascot img, .binary-number { transition: none; }
+  .binary-modules button:hover { transform: none; }
+}
+
+/* 07 — Permanent career summary, independent of the selected module. */
+.binary-career-summary {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 32px;
+  padding: 18px 24px;
+  margin-bottom: 20px;
+  border-block: 1px solid #ffffff25;
+  background: linear-gradient(90deg, #ffffff08, transparent);
+}
+.binary-career-summary > div:first-child {
+  display: grid;
+  gap: 6px;
+}
+.binary-career-summary > div:first-child > span {
+  color: var(--binary-accent);
+  font: 500 11px/1.5 var(--font-mono, monospace);
+  letter-spacing: .12em;
+}
+.binary-career-summary > div:first-child > strong {
+  font-size: clamp(1.4rem, 2vw, 2rem);
+  font-weight: 600;
+}
+.binary-career-summary p {
+  margin: 0;
+  color: #d1cdd4;
+  font-size: 1rem;
+}
+@media (max-width: 850px) {
+  .binary-career-summary {
+    grid-template-columns: 1fr;
+    gap: 16px;
+    padding: 14px 8px;
   }
 }
+
+/* Current employment replaces the duplicated career timeline. */
+.binary-current-actions { display:flex; flex-wrap:wrap; justify-content:flex-end; align-items:center; gap:18px; }
+.binary-working { display:inline-flex; align-items:center; gap:8px; color:#86dba5; font-size:.85rem; }
+.binary-working i { width:7px; height:7px; border-radius:50%; background:currentColor; box-shadow:0 0 10px currentColor; }
+.binary-current-actions a { display:inline-flex; align-items:center; gap:8px; padding:12px 20px; border:1px solid #ffffff30; border-radius:999px; color:inherit; text-decoration:none; background:#ffffff08; transition:background .25s; }
+.binary-current-actions a:hover { background:#ffffff18; }
+@media(max-width:850px){ .binary-current-actions { justify-content:flex-start; } }
