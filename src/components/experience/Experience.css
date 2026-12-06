@@ -802,5 +802,25 @@
 
 
 /* ============================================================
+   20. GitHub — Monochrome Brand Interaction
+
+   Maintain a visible grey icon by default and transition
+   to pure white on hover.
+
+   Preserve the existing carousel animation and scaling.
+============================================================ */
+
+.career-stack-group img[src*="/github/"] {
+  filter: brightness(0) invert(0.65);
+  opacity: 0.8;
+}
+
+.career-stack-group li:hover img[src*="/github/"] {
+  filter: brightness(0) invert(1);
+  opacity: 1;
+  transform: scale(1.12);
+}
+
+/* ============================================================
    END — PROFESSIONAL EXPERIENCE STYLESHEET
 ============================================================ */

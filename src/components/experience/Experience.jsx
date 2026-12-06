@@ -494,7 +494,7 @@ function CareerCompany({
 
             {technologies.length > 0 && (
               <>
-                <h4>TECHNOLOGIES USED</h4>
+                <h4>TECHNOLOGIES I WORKED IN: </h4>
 
                 <CompanyStack
                   technologies={technologies}
