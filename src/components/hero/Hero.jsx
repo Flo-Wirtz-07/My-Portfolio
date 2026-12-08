@@ -11,8 +11,6 @@ import { environments } from "../../data/environments";
 
 import LiquidGlass from "../common/liquid-glass/LiquidGlass";
 
-import TechStack from "../techstack/TechStack";
-
 import "./Hero.css";
 
 
@@ -673,19 +671,6 @@ function Hero({
           </span>
 
         </div>
-
-        {/* ========================================
-            My Expertise — Technology Marquee
-
-            Positioned below the primary actions.
-
-            Keeping this inside hero-content allows
-            the marquee to participate in the
-            ASCII SHIFT foreground transition.
-        ======================================== */}
-
-        <TechStack />
-
       </motion.div>
 
 

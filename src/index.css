@@ -1,10 +1,10 @@
 /* ============================================================
-   BR.10 — GLOBAL STYLES
-   ============================================================ */
+   BR.10 — Global Styles
+============================================================ */
 
 /* ============================================================
-   01. DESIGN SYSTEM
-   ============================================================ */
+   01. Design System
+============================================================ */
 
 @import "./styles/variables.css";
 @import "./styles/themes.css";
@@ -12,8 +12,8 @@
 @import "./styles/layout.css";
 
 /* ============================================================
-   02. GLOBAL RESET
-   ============================================================ */
+   02. Global Reset
+============================================================ */
 
 *,
 *::before,
@@ -25,24 +25,14 @@
 }
 
 /* ============================================================
-   03. FULLSCREEN DOCUMENT
-   ============================================================ */
-
-/*
- * The Chapter Engine handles scene navigation.
- *
- * Prevent conventional document scrolling while
- * allowing individual components to define their
- * own internal scrollable areas.
- */
+   03. Continuous Document Layout
+============================================================ */
 
 html {
   width: 100%;
-  height: 100%;
+  min-height: 100%;
 
-  overflow: hidden;
-
-  overscroll-behavior: none;
+  scroll-behavior: smooth;
 
   color-scheme: dark;
 }
@@ -51,9 +41,10 @@ body {
   width: 100%;
   min-width: 320px;
 
-  height: 100%;
+  min-height: 100vh;
+  min-height: 100svh;
 
-  overflow: hidden;
+  overflow-x: clip;
 
   background-color: var(--color-background);
   color: var(--color-text);
@@ -62,15 +53,13 @@ body {
 #root {
   width: 100%;
 
-  height: 100vh;
-  height: 100svh;
-
-  overflow: hidden;
+  min-height: 100vh;
+  min-height: 100svh;
 }
 
 /* ============================================================
-   04. RESPONSIVE MEDIA
-   ============================================================ */
+   04. Responsive Media
+============================================================ */
 
 img,
 video,
@@ -82,8 +71,8 @@ svg {
 }
 
 /* ============================================================
-   05. FORM ELEMENTS
-   ============================================================ */
+   05. Form Elements
+============================================================ */
 
 button,
 input,
@@ -98,8 +87,8 @@ button {
 }
 
 /* ============================================================
-   06. ACCESSIBILITY
-   ============================================================ */
+   06. Accessibility
+============================================================ */
 
 :focus-visible {
   outline: 2px solid var(--color-primary);
@@ -114,5 +103,5 @@ button {
 }
 
 /* ============================================================
-   END OF GLOBAL STYLES
-   ============================================================ */
+   End of Global Styles
+============================================================ */

@@ -1,105 +1,204 @@
 /* ============================================================
    BR.10 — Application Entry Component
 
-   Responsibilities:
-   1. Synchronise navigation with the browser URL.
-   2. Resolve the active chapter.
-   3. Pass page configuration to the transition controller.
-   4. Keep the navbar outside the animated scene.
+   Continuous cinematic portfolio with
+   scroll-aware navigation.
 ============================================================ */
 
-import {
-  useCallback,
-  useEffect,
-  useState,
-} from "react";
+import { useEffect, useState } from "react";
 
 import Navbar from "./components/navbar/Navbar";
-import CinematicLayout from "./layouts/CinematicLayout";
+import Hero from "./components/hero/Hero";
+import About from "./components/about/About";
+import Experience from "./components/experience/Experience";
+import TechStack from "./components/techstack/TechStack";
 
-import {
-  getCurrentPage,
-  getCurrentChapter,
-  pageConfig,
-  pageOrder,
-} from "./data/navigation";
+import { getCurrentPage } from "./data/navigation";
 
 import "./App.css";
+
 
 /* ============================================================
    01. Application Component
 ============================================================ */
 
 export default function App() {
-  /* Store the requested individual screen. */
+  const [activeSection, setActiveSection] = useState(() => {
+    const page = getCurrentPage();
 
-  const [requestedPage, setRequestedPage] =
-    useState(getCurrentPage);
+    return page === "experience" ? "about" : page;
+  });
 
-  /* Resolve the parent chapter for navbar highlighting. */
-
-  const activeChapter =
-    getCurrentChapter(requestedPage);
 
   /* ==========================================================
-     02. Browser History Synchronisation
+     02. Scroll-aware Navigation
 
-     Every hash change updates the requested destination.
-
-     This supports:
-     - Navbar links
-     - Wheel navigation
-     - Direct URLs
-     - Browser Back and Forward buttons
+     Select the section that has crossed the activation
+     point beneath the persistent navbar.
   ========================================================== */
 
   useEffect(() => {
-    function syncPage() {
-      setRequestedPage(getCurrentPage());
+    const sections = Array.from(
+      document.querySelectorAll("[data-portfolio-section]")
+    );
+
+    let frameId = null;
+
+    function updateActiveSection() {
+      const activationPoint = Math.min(
+        window.innerHeight * 0.35,
+        180
+      );
+
+      let currentSection = "home";
+
+      for (const section of sections) {
+        const bounds = section.getBoundingClientRect();
+
+        if (bounds.top <= activationPoint) {
+          currentSection = section.id;
+        }
+      }
+
+      setActiveSection(currentSection);
+
+      frameId = null;
     }
 
-    window.addEventListener("hashchange", syncPage);
+    function handleScroll() {
+      if (frameId !== null) return;
+
+      frameId = window.requestAnimationFrame(
+        updateActiveSection
+      );
+    }
+
+    window.addEventListener("scroll", handleScroll, {
+      passive: true,
+    });
+
+    window.addEventListener("resize", handleScroll);
+
+    updateActiveSection();
 
     return () => {
-      window.removeEventListener(
-        "hashchange",
-        syncPage
-      );
+      window.removeEventListener("scroll", handleScroll);
+      window.removeEventListener("resize", handleScroll);
+
+      if (frameId !== null) {
+        window.cancelAnimationFrame(frameId);
+      }
     };
   }, []);
 
-  /* ==========================================================
-     03. Navigation Handler
 
-     useCallback keeps the function reference stable between
-     renders, avoiding unnecessary event listener registration.
+  /* ==========================================================
+     03. Initial URL Navigation
+
+     Preserve support for existing direct section links,
+     including the previous Experience URL.
   ========================================================== */
 
-  const navigate = useCallback((page) => {
-    if (!pageOrder.includes(page)) return;
+  useEffect(() => {
+    if (!window.location.hash) return;
 
-    window.location.hash = page;
+    const section = document.getElementById(
+      getCurrentPage()
+    );
+
+    const frameId = window.requestAnimationFrame(() => {
+      section?.scrollIntoView({
+        behavior: "instant",
+        block: "start",
+      });
+    });
+
+    return () => {
+      window.cancelAnimationFrame(frameId);
+    };
   }, []);
 
+
   /* ==========================================================
-     04. Application Layout
-
-     Navbar receives the parent chapter.
-
-     CinematicLayout acts as our shared cinematic scene
-     controller and receives the individual screen.
+     04. Continuous Portfolio Layout
   ========================================================== */
 
   return (
     <>
-      <Navbar activeSection={activeChapter} />
+      <Navbar activeSection={activeSection} />
 
       <main className="app">
-        <CinematicLayout
-          requestedPage={requestedPage}
-          pageConfig={pageConfig}
-          onNavigate={navigate}
-        />
+
+        {/* 01 — Cinematic Introduction */}
+
+        <div
+          id="home"
+          className="portfolio-home"
+          data-portfolio-section
+        >
+          <Hero />
+        </div>
+
+
+        {/* 02 — Technology Expertise */}
+
+        <div className="portfolio-expertise">
+          <TechStack />
+        </div>
+
+
+        {/* Shared Compact Content Container */}
+
+        <div className="portfolio-content">
+
+          {/* 03 — Behind the Binary */}
+
+          <section
+            id="about"
+            className="portfolio-section portfolio-profile"
+            data-portfolio-section
+            aria-label="About me and professional experience"
+          >
+
+            <About />
+
+            <div
+              id="experience"
+              className="portfolio-career"
+            >
+              <Experience />
+            </div>
+
+          </section>
+
+
+          {/* 04 — Selected Projects */}
+
+          <section
+            id="projects"
+            className="portfolio-section"
+            data-portfolio-section
+            aria-labelledby="projects-title"
+          >
+            <div className="portfolio-placeholder">
+
+              <span className="portfolio-eyebrow">
+                BR.10 — SELECTED WORK
+              </span>
+
+              <h2 id="projects-title">
+                Selected <em>work.</em>
+              </h2>
+
+              <p>
+                Ideas, architecture and engineering.
+              </p>
+
+            </div>
+          </section>
+
+        </div>
+
       </main>
     </>
   );

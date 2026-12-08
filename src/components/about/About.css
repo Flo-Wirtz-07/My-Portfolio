@@ -1,210 +1,303 @@
-/* 01 — Override only About's cinematic wrapper. Other scenes retain their layout. */
-.shift-copy.is-mirrored[data-shift-page="about"],
-.shift-copy[data-shift-page="about"] {
-  left: 7%;
-  right: 7%;
-}
+/* ============================================================
+   BR.10 — Behind the Binary
+============================================================ */
 
-/* 02 — Reusable profile surface, also suitable for future continuous mode. */
+
+/* ============================================================
+   01. Profile Foundation
+============================================================ */
+
 .binary-profile {
-  --binary-accent: var(--genesis-accent, var(--color-primary, #c4a7e7));
+  --binary-accent: var(
+    --genesis-accent,
+    var(--color-primary, #c4a7e7)
+  );
+
   width: 100%;
-  max-width: 1600px;
+  min-width: 0;
+
   margin-inline: auto;
-  box-sizing: border-box;
-  max-height: calc(100svh - 190px);
-  overflow-y: auto;
-  scrollbar-width: thin;
-  padding: 12px 8px;
+
   color: #f5f5f7;
 }
-.binary-header, .binary-footer {
+
+
+/* ============================================================
+   02. Section Identity
+============================================================ */
+
+.binary-header {
   display: flex;
-  justify-content: space-between;
-  gap: 16px;
-  color: var(--binary-accent);
-  font: 500 11px/1.5 var(--font-mono, monospace);
-  letter-spacing: .15em;
-}
-.binary-intro {
-  display: grid;
-  grid-template-columns: minmax(0, 1.8fr) minmax(0, 1fr);
   align-items: center;
-  gap: 24px;
-  margin-block: 20px 30px;
-}
-.binary-intro h2 {
-  margin: 0;
-  font-size: clamp(2.8rem, 5.8vw, 7rem);
-  line-height: 1.02;
-  letter-spacing: -.065em;
-  font-weight: 650;
-}
-.binary-intro h2 em { color: var(--binary-accent); font-style: normal; }
-.binary-intro p, .binary-detail p {
-  color: #d1cdd4;
-  font-size: clamp(1rem, 1.2vw, 1.25rem);
-  line-height: 1.65;
-  max-width: 70ch;
-  margin: 16px 0 0;
-}
-/* 03 — The mascot is integrated into the composition, not a floating sticker. */
-.binary-mascot {
-  position: relative;
-  display: grid;
-  place-items: center;
-  min-height: clamp(150px, 19vw, 280px);
-  isolation: isolate;
-  perspective: 700px;
-}
-.binary-number {
-  position: absolute;
-  z-index: -1;
-  font-size: clamp(12rem, 24vw, 25rem);
-  line-height: .8;
-  font-weight: 800;
-  letter-spacing: -.09em;
+
   color: var(--binary-accent);
-  opacity: .32;
-  font-variant-numeric: lining-nums;
-  transform: translateX(-5%);
-  transition: opacity 350ms ease;
-  pointer-events: none;
-}
-.binary-mascot:hover .binary-number { opacity: .45; }
-.binary-orbit {
-  position: absolute;
-  width: 72%;
-  max-width: 280px;
-  aspect-ratio: 1;
-  border: 1px dashed color-mix(in srgb, var(--binary-accent) 30%, transparent);
-  border-radius: 50%;
-  animation: binary-orbit 35s linear infinite;
-  pointer-events: none;
-}
-@keyframes binary-orbit { to { transform: rotate(360deg); } }
-.binary-mascot img {
-  width: min(75%, 300px);
-  max-height: 280px;
-  object-fit: contain;
-  filter: drop-shadow(0 12px 24px #0007);
-  opacity: .85;
-  transition: opacity .3s ease;
-}
-.binary-mascot:hover img { opacity: 1; }
-.binary-mascot-label { color: var(--binary-accent); font: 10px var(--font-mono, monospace); letter-spacing: .16em; margin-top: 8px; }
-/* 04 — Translucent, accent-aware modules with soft glass-like lighting. */
-.binary-modules { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
-.binary-modules button {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 8px;
-  text-align: left;
-  min-width: 0;
-  padding: 22px 24px;
-  border: 1px solid #ffffff20;
-  border-radius: 18px;
-  background: linear-gradient(135deg, #ffffff0b, #ffffff03);
-  box-shadow: inset 0 1px 0 #ffffff0d;
-  color: inherit;
-  font: inherit;
-  cursor: pointer;
-  transition: background .3s, border-color .3s, transform .3s, box-shadow .3s;
-}
-.binary-modules button:hover { transform: translateY(-3px); border-color: var(--binary-accent); }
-.binary-modules button[aria-pressed="true"] {
-  border-color: color-mix(in srgb, var(--binary-accent) 65%, transparent);
-  background: linear-gradient(135deg, color-mix(in srgb, var(--binary-accent) 15%, transparent), #ffffff03);
-  box-shadow: inset 0 1px 0 #ffffff25, 0 8px 28px #0002;
-}
-.binary-modules button:focus-visible { outline: 2px solid var(--binary-accent); outline-offset: 3px; }
-.binary-module-top { display: flex; align-items: center; width: 100%; gap: 10px; color: var(--binary-accent); }
-.binary-module-top span { font: 10px var(--font-mono, monospace); margin-left: auto; }
-.binary-modules strong { font-size: clamp(1rem, 1.5vw, 1.4rem); font-weight: 600; }
-.binary-modules button > span:last-child { font-size: .85rem; color: #c5c0c9; }
-/* 05 — Shared detail surface keeps the overall layout stable when switching modules. */
-.binary-detail { margin-top: 20px; padding: 22px 0; border-block: 1px solid #ffffff20; min-height: 110px; }
-.binary-detail-grid { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); align-items: center; gap: 36px; }
-.binary-detail h3 { margin: 0; font-size: clamp(1.3rem, 2vw, 2rem); letter-spacing: -.04em; }
-.binary-detail p { margin-top: 8px; font-size: 1.05rem; }
-.binary-timeline { display: flex; align-items: center; gap: 16px; }
-.binary-timeline div, .binary-person { display: grid; gap: 8px; }
-.binary-timeline strong { color: var(--binary-accent); font-size: 1.6rem; }
-.binary-timeline div:last-child { text-align: right; }
-.binary-timeline div span, .binary-person span { color: #c5c0c9; font-size: .85rem; }
-.binary-track { flex: 1; height: 2px; background: var(--binary-accent); transform-origin: left; animation: binary-progress .65s ease both; }
-@keyframes binary-progress { from { transform: scaleX(0); } to { transform: scaleX(1); } }
-.binary-interests { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-.binary-interests span { border-left: 2px solid var(--binary-accent); padding: 5px 10px; font-size: .9rem; }
-.binary-person strong { color: var(--binary-accent); font-size: 1.2rem; }
-.binary-footer { margin-top: 18px; }
-/* 06 — Short and narrow screens can scroll internally without clipping content. */
-@media (max-width: 850px) {
-  .shift-copy.is-mirrored[data-shift-page="about"],
-.shift-copy[data-shift-page="about"] { left: 6%; right: 6%; }
-  .binary-profile { max-height: calc(100svh - 220px); }
-  .binary-intro { grid-template-columns: minmax(0, 1fr) minmax(80px, .4fr); gap: 8px; }
-  .binary-intro h2 { font-size: clamp(1.9rem, 6vw, 3.8rem); }
-  .binary-mascot { min-height: 110px; }
-  .binary-number { font-size: clamp(4rem, 15vw, 9rem); }
-  .binary-mascot img { width: 85%; }
-  .binary-mascot-label { font-size: 8px; }
-  .binary-modules { gap: 8px; }
-  .binary-modules button { padding: 12px 9px; border-radius: 12px; }
-  .binary-modules button > span:last-child { font-size: .72rem; }
-  .binary-module-top span { display: none; }
-  .binary-module-top { justify-content: space-between; }
-  .binary-detail-grid { grid-template-columns: 1fr; gap: 18px; }
-  .binary-footer { font-size: 9px; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .binary-orbit, .binary-track { animation: none; }
-  .binary-modules button, .binary-mascot img, .binary-number { transition: none; }
-  .binary-modules button:hover { transform: none; }
+
+  font: 500 11px/1.5 var(--font-mono, monospace);
+
+  letter-spacing: 0.15em;
 }
 
-/* 07 — Permanent career summary, independent of the selected module. */
-.binary-career-summary {
+
+/* ============================================================
+   03. Introduction Layout
+============================================================ */
+
+.binary-intro {
   display: grid;
-  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+
+  grid-template-columns:
+    minmax(0, 1.8fr)
+    minmax(0, 1fr);
+
   align-items: center;
-  gap: 32px;
-  padding: 18px 24px;
-  margin-bottom: 20px;
-  border-block: 1px solid #ffffff25;
-  background: linear-gradient(90deg, #ffffff08, transparent);
+
+  gap: 24px;
+
+  margin-top: 20px;
 }
-.binary-career-summary > div:first-child {
-  display: grid;
-  gap: 6px;
-}
-.binary-career-summary > div:first-child > span {
-  color: var(--binary-accent);
-  font: 500 11px/1.5 var(--font-mono, monospace);
-  letter-spacing: .12em;
-}
-.binary-career-summary > div:first-child > strong {
-  font-size: clamp(1.4rem, 2vw, 2rem);
-  font-weight: 600;
-}
-.binary-career-summary p {
+
+
+/* ============================================================
+   04. Introduction Typography
+============================================================ */
+
+.binary-intro h2 {
   margin: 0;
-  color: #d1cdd4;
-  font-size: 1rem;
+
+  font-size: clamp(2.5rem, 4vw, 3.75rem);
+  font-weight: 650;
+
+  line-height: 1.02;
+  letter-spacing: -0.065em;
 }
-@media (max-width: 850px) {
-  .binary-career-summary {
-    grid-template-columns: 1fr;
-    gap: 16px;
-    padding: 14px 8px;
+
+.binary-intro h2 em {
+  color: var(--binary-accent);
+
+  font-style: normal;
+}
+
+.binary-intro p {
+  max-width: 70ch;
+
+  margin-top: 16px;
+
+  color: #d1cdd4;
+
+  font-size: 14px;
+  line-height: 1.65;
+}
+
+
+/* ============================================================
+   05. Interactive Mascot
+============================================================ */
+
+.binary-mascot {
+  position: relative;
+
+  display: grid;
+  place-items: center;
+
+  min-height: 190px;
+
+  isolation: isolate;
+
+  perspective: 700px;
+}
+
+
+/* ============================================================
+   06. Background Jersey Number
+============================================================ */
+
+.binary-number {
+  position: absolute;
+
+  z-index: -1;
+
+  color: var(--binary-accent);
+
+  font-size: clamp(9rem, 15vw, 13rem);
+  font-weight: 800;
+
+  line-height: 0.8;
+  letter-spacing: -0.09em;
+
+  font-variant-numeric: lining-nums;
+
+  opacity: 0.32;
+
+  transform: translateX(-5%);
+
+  transition: opacity 350ms ease;
+
+  pointer-events: none;
+}
+
+.binary-mascot:hover .binary-number {
+  opacity: 0.45;
+}
+
+
+/* ============================================================
+   07. Animated Decorative Orbit
+============================================================ */
+
+.binary-orbit {
+  position: absolute;
+
+  width: 72%;
+  max-width: 280px;
+
+  aspect-ratio: 1;
+
+  border: 1px dashed color-mix(
+    in srgb,
+    var(--binary-accent) 30%,
+    transparent
+  );
+
+  border-radius: 50%;
+
+  animation: binary-orbit 35s linear infinite;
+
+  pointer-events: none;
+}
+
+@keyframes binary-orbit {
+  to {
+    transform: rotate(360deg);
   }
 }
 
-/* Current employment replaces the duplicated career timeline. */
-.binary-current-actions { display:flex; flex-wrap:wrap; justify-content:flex-end; align-items:center; gap:18px; }
-.binary-working { display:inline-flex; align-items:center; gap:8px; color:#86dba5; font-size:.85rem; }
-.binary-working i { width:7px; height:7px; border-radius:50%; background:currentColor; box-shadow:0 0 10px currentColor; }
-.binary-current-actions a { display:inline-flex; align-items:center; gap:8px; padding:12px 20px; border:1px solid #ffffff30; border-radius:999px; color:inherit; text-decoration:none; background:#ffffff08; transition:background .25s; }
-.binary-current-actions a:hover { background:#ffffff18; }
-@media(max-width:850px){ .binary-current-actions { justify-content:flex-start; } }
+
+/* ============================================================
+   08. Portrait
+============================================================ */
+
+.binary-mascot img {
+  width: min(75%, 300px);
+  max-height: 190px;
+
+  object-fit: contain;
+
+  filter: drop-shadow(0 12px 24px #0007);
+
+  opacity: 0.85;
+
+  transition: opacity 300ms ease;
+}
+
+.binary-mascot:hover img {
+  opacity: 1;
+}
+
+.binary-mascot-label {
+  margin-top: 8px;
+
+  color: var(--binary-accent);
+
+  font: 10px var(--font-mono, monospace);
+
+  letter-spacing: 0.16em;
+}
+
+
+/* ============================================================
+   09. Tablet Responsiveness
+============================================================ */
+
+@media (max-width: 850px) {
+  .binary-intro {
+    grid-template-columns:
+      minmax(0, 1.8fr)
+      minmax(0, 1fr);
+
+    gap: 16px;
+  }
+
+  .binary-intro h2 {
+    font-size: clamp(2rem, 5vw, 3rem);
+  }
+
+  .binary-mascot {
+    min-height: 150px;
+  }
+
+  .binary-number {
+    font-size: clamp(6rem, 15vw, 10rem);
+  }
+
+  .binary-mascot img {
+    max-height: 150px;
+  }
+
+  .binary-mascot-label {
+    font-size: 8px;
+  }
+}
+
+
+/* ============================================================
+   10. Mobile Responsiveness
+============================================================ */
+
+@media (max-width: 600px) {
+  .binary-header {
+    font-size: 9px;
+  }
+
+  .binary-intro {
+    grid-template-columns: minmax(0, 1fr);
+
+    gap: 24px;
+
+    margin-top: 16px;
+  }
+
+  .binary-intro h2 {
+    font-size: clamp(2rem, 8vw, 2.8rem);
+  }
+
+  .binary-intro p {
+    font-size: 13px;
+  }
+
+  .binary-mascot {
+    width: 200px;
+
+    min-height: 150px;
+
+    margin-inline: auto;
+  }
+
+  .binary-number {
+    font-size: 9rem;
+  }
+
+  .binary-mascot img {
+    max-height: 150px;
+  }
+}
+
+
+/* ============================================================
+   11. Reduced Motion
+============================================================ */
+
+@media (prefers-reduced-motion: reduce) {
+  .binary-orbit {
+    animation: none;
+  }
+
+  .binary-number,
+  .binary-mascot img {
+    transition: none;
+  }
+}
+
+
+/* ============================================================
+   End — Behind the Binary
+============================================================ */

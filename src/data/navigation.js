@@ -10,13 +10,10 @@ import {
   House,
   UserRound,
   Layers3,
-  BriefcaseBusiness,
 } from "lucide-react";
 
 /* ============================================================
    01. NAVBAR LINKS
-
-   Each link opens the first scene of its chapter.
 ============================================================ */
 
 export const navigationLinks = [
@@ -32,13 +29,6 @@ export const navigationLinks = [
     label: "About",
     href: "#about",
     icon: UserRound,
-  },
-
-  {
-    id: "experience",
-    label: "Experience",
-    href: "#experience",
-    icon: BriefcaseBusiness,
   },
 
   {

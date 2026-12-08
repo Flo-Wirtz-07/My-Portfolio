@@ -149,79 +149,51 @@ function EmploymentStatus() {
    are duplicated to create a continuous marquee.
 ============================================================ */
 
-function CompanyStack({ technologies }) {
-  const items = safeArray(technologies);
+/* ============================================================
+   Company Stack — Core Professional Technologies
 
-  /* Do not render an empty technology carousel. */
+   Compact, static technology badges.
+   Independent of the global expertise marquee.
+============================================================ */
+
+function CompanyStack({ technologies }) {
+  const coreTechnologies = [
+    "Azure",
+    "Terraform",
+    "Azure DevOps",
+    "PowerShell",
+    "Linux",
+    "Python",
+  ];
+
+  const items = safeArray(technologies).filter(
+    (tech) => coreTechnologies.includes(tech.name)
+  );
 
   if (items.length === 0) {
     return null;
   }
 
-  /* Enable continuous scrolling for larger collections. */
+  return (
+    <div className="career-stack">
+      <ul className="career-stack-group">
 
-  const loop = items.length >= 8;
-
-
-  /* ----------------------------------------------------------
-     Render Technology Group
-
-     The duplicated group creates a seamless animation.
-
-     Duplicate content is hidden from assistive technology
-     to avoid announcing every technology twice.
-  ---------------------------------------------------------- */
-
-  function renderGroup(duplicate) {
-    return (
-      <ul
-        className="career-stack-group"
-        aria-hidden={duplicate || undefined}
-      >
         {items.map((tech) => (
           <li
             key={tech.name}
             title={tech.usage || tech.name}
           >
-
-            {/* Technology icon. */}
-
             <img
               src={ICON_BASE + tech.icon}
               alt=""
               loading="lazy"
             />
 
-            {/* Technology name. */}
-
             <span>{tech.name}</span>
-
           </li>
         ))}
+
       </ul>
-    );
-  }
-
-
-  /* ----------------------------------------------------------
-     Technology Carousel Layout
-  ---------------------------------------------------------- */
-
-  return (
-    <div
-      className={`career-stack ${loop ? "is-looping" : ""}`}
-    >
-      <div className="career-stack-track">
-
-        {/* Original technology collection. */}
-
-        {renderGroup(false)}
-
-        {/* Duplicate collection for seamless looping. */}
-
-        {loop && renderGroup(true)}
-
-      </div>
     </div>
   );
 }
@@ -494,7 +466,7 @@ function CareerCompany({
 
             {technologies.length > 0 && (
               <>
-                <h4>TECHNOLOGIES I WORKED IN: </h4>
+                <h4>CORE TECHNOLOGIES </h4>
 
                 <CompanyStack
                   technologies={technologies}
@@ -524,59 +496,35 @@ function CareerCompany({
    experience data file.
 ============================================================ */
 
+/* ============================================================
+   10. Professional Experience
+
+   Integrated into the Behind the Binary section.
+============================================================ */
+
 export default function Experience() {
   const companies = safeArray(employers);
 
   return (
     <article
       className="career-atlas"
-      aria-label="Professional experience"
+      aria-labelledby="experience-heading"
     >
 
-      {/* ====================================================
-         10.1 — Section Identification
-      ==================================================== */}
+      {/* 10.1 — Professional Experience Heading */}
 
-      <header className="career-header">
-
-        <span>BR.10 — PROFESSIONAL JOURNEY</span>
-
-        <span>03 / 06</span>
-
-      </header>
-
-
-      {/* ====================================================
-         10.2 — Section Heading
-
-         The highlighted portion inherits the currently
-         selected environment's accent colour.
-      ==================================================== */}
-
-      <h2>
-        Engineering <em>in action.</em>
-      </h2>
-
-      <p className="career-intro">
-        The work behind the craft.
-      </p>
-
-
-      {/* ====================================================
-         10.3 — Scrollable Professional History
-
-         Additional employers can be added without
-         increasing the height of the cinematic scene.
-
-         The most recent employer is expanded by default.
-      ==================================================== */}
-
-      <div
-        className="career-employers"
-        tabIndex={0}
-        role="region"
-        aria-label="Scrollable career history"
+      <h3
+        id="experience-heading"
+        className="career-section-title"
       >
+        Experience.
+      </h3>
+
+
+      {/* 10.2 — Professional History */}
+
+      <div className="career-employers">
+
         {companies.map((employer, index) => (
           <CareerCompany
             key={employer.id}
@@ -584,25 +532,8 @@ export default function Experience() {
             initiallyOpen={index === 0}
           />
         ))}
+
       </div>
-
-
-      {/* ====================================================
-         10.4 — BR.10 Footer Signature
-
-         Maintain consistent branding across all
-         cinematic portfolio sections.
-      ==================================================== */}
-
-      <footer>
-
-        THE WORK BEHIND THE CRAFT.
-
-        <span>
-          BR.10 / BEYOND THE BINARY
-        </span>
-
-      </footer>
 
     </article>
   );

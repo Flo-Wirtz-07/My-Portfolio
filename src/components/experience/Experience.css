@@ -548,134 +548,163 @@
 
 
 /* ============================================================
-   13. Technology Stack — Carousel Layout
+   13. Professional Technology Stack
 
-   Smaller technology collections remain stationary.
-
-   Larger collections use the continuous marquee
-   animation inherited from the Home design language.
+   Compact static badges with monochrome icons
+   and subtle brand-colour hover interactions.
 ============================================================ */
 
 .career-stack {
-  overflow-x: auto;
+  width: 100%;
+  max-width: 640px;
+
+  margin-top: 8px;
+
+  overflow: visible;
 }
 
-/* Horizontal carousel track. */
 
-.career-stack-track {
-  display: flex;
-
-  width: max-content;
-}
-
-/* Individual technology collection. */
+/* ============================================================
+   14. Technology Collection
+============================================================ */
 
 .career-stack-group {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
 
-  gap: 24px;
+  gap: 8px;
 
   margin: 0;
-  padding: 12px 24px 12px 0;
+  padding: 0;
 
   list-style: none;
 }
 
 
 /* ============================================================
-   14. Technology Icons — Hover Interaction
-
-   Technology icons remain monochromatic by default
-   and reveal their original colours on hover.
-
-   Company logos are intentionally excluded from
-   this interaction.
+   15. Individual Technology Badge
 ============================================================ */
 
 .career-stack-group li {
-  display: grid;
-  justify-items: center;
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-start;
 
-  width: 88px;
+  width: auto;
+  min-height: 34px;
 
   gap: 8px;
 
+  padding: 7px 11px;
+
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 8px;
+
+  background: rgba(255, 255, 255, 0.025);
+
   color: #c6c1ca;
 
-  font-size: 0.75rem;
+  font-size: 0.72rem;
+  font-weight: 500;
+
+  white-space: nowrap;
+
+  transition:
+    background 250ms ease,
+    border-color 250ms ease,
+    color 250ms ease;
 }
 
-/* Default monochromatic technology icon. */
+
+/* ============================================================
+   15.1 — Monochrome Technology Icons
+============================================================ */
 
 .career-stack-group img {
-  width: 40px;
-  height: 40px;
+  width: 17px;
+  height: 17px;
+
+  flex-shrink: 0;
 
   object-fit: contain;
 
   filter: grayscale(1);
 
-  opacity: 0.8;
+  opacity: 0.75;
 
   transition:
-    filter 0.25s,
-    transform 0.25s,
-    opacity 0.25s;
+    filter 250ms ease,
+    opacity 250ms ease,
+    transform 250ms ease;
 }
 
-/* Reveal the original technology colours on hover. */
+
+/* ============================================================
+   15.2 — Brand Colour Interaction
+============================================================ */
+
+.career-stack-group li:hover {
+  border-color: color-mix(
+    in srgb,
+    var(--color-primary) 35%,
+    transparent
+  );
+
+  background: rgba(255, 255, 255, 0.055);
+
+  color: #ffffff;
+}
 
 .career-stack-group li:hover img {
   filter: none;
 
   opacity: 1;
 
-  transform: scale(1.12);
+  transform: scale(1.08);
 }
 
 
 /* ============================================================
-   15. Technology Stack — Infinite Marquee
-
-   Duplicate technology groups create a seamless
-   continuous horizontal animation.
-
-   Gradient masking softens the edges of the carousel.
+   15.3 — Mobile Responsiveness
 ============================================================ */
 
-.career-stack.is-looping {
-  overflow: hidden;
+@media (max-width: 600px) {
+  .career-stack-group {
+    gap: 6px;
+  }
 
-  mask-image: linear-gradient(
-    90deg,
-    transparent,
-    #000 8%,
-    #000 92%,
-    transparent
-  );
-}
+  .career-stack-group li {
+    min-height: 30px;
 
-/* Continuous horizontal movement. */
+    gap: 6px;
 
-.career-stack.is-looping .career-stack-track {
-  animation: career-marquee 28s linear infinite;
-}
+    padding: 6px 9px;
 
-/* Pause the carousel while inspecting a technology. */
+    font-size: 0.68rem;
+  }
 
-.career-stack:hover .career-stack-track {
-  animation-play-state: paused;
-}
-
-/* Move across one complete technology group. */
-
-@keyframes career-marquee {
-  to {
-    transform: translateX(-50%);
+  .career-stack-group img {
+    width: 15px;
+    height: 15px;
   }
 }
 
+
+/* ============================================================
+   15.4 — Reduced Motion
+============================================================ */
+
+@media (prefers-reduced-motion: reduce) {
+  .career-stack-group li,
+  .career-stack-group img {
+    transition: none;
+  }
+
+  .career-stack-group li:hover img {
+    transform: none;
+  }
+}
 
 /* ============================================================
    16. Experience — Footer Signature
