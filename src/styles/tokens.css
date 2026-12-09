@@ -1,0 +1,332 @@
+
+/* ============================================================
+   MY PORTFOLIO
+
+   Design Language — The Playmaker
+
+   Creative influences:
+   Blue Lock    — Ambition
+   One Piece    — Freedom
+   Cowboy Bebop — Aesthetics
+============================================================ */
+
+
+/* ============================================================
+   01. FOUNDATION
+============================================================ */
+
+:root {
+  /* --------------------------------------------------------
+     Typography
+  -------------------------------------------------------- */
+
+  --font-sans: "Geist Variable", sans-serif;
+  --font-mono: "Geist Mono Variable", monospace;
+
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
+  --text-lg: 1.125rem;
+  --text-xl: 1.375rem;
+  --text-2xl: 1.75rem;
+  --text-3xl: 2rem;
+  --text-4xl: 2.5rem;
+  --text-5xl: 3rem;
+
+  --leading-tight: 1.2;
+  --leading-normal: 1.6;
+  --leading-relaxed: 1.8;
+
+
+  /* --------------------------------------------------------
+     Spacing
+  -------------------------------------------------------- */
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --space-16: 64px;
+  --space-20: 80px;
+  --space-24: 96px;
+
+
+  /* --------------------------------------------------------
+     Layout
+  -------------------------------------------------------- */
+
+  --content-width: 760px;
+
+  --page-gutter: clamp(20px, 4vw, 32px);
+
+  --section-spacing: clamp(48px, 8vw, 80px);
+
+
+  /* --------------------------------------------------------
+     Border Radius
+  -------------------------------------------------------- */
+
+  --radius-xs: 2px;
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+  --radius-2xl: 24px;
+  --radius-full: 999px;
+
+
+  /* --------------------------------------------------------
+     Motion
+  -------------------------------------------------------- */
+
+  --duration-fast: 150ms;
+  --duration-normal: 250ms;
+  --duration-slow: 500ms;
+  --duration-cinematic: 800ms;
+
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
+
+
+  /* --------------------------------------------------------
+     Layer Hierarchy
+  -------------------------------------------------------- */
+
+  --z-background: 0;
+  --z-content: 10;
+  --z-character: 20;
+  --z-navigation: 100;
+  --z-overlay: 200;
+  --z-modal: 300;
+  --z-toast: 400;
+}
+
+
+/* ============================================================
+   02. MIDNIGHT — Dark Theme
+
+   Deep navy, vintage ivory, electric periwinkle
+   and restrained adventure gold.
+============================================================ */
+
+:root,
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+
+  /* --------------------------------------------------------
+     Environment
+  -------------------------------------------------------- */
+
+  --color-background: #10131c;
+
+  --color-surface: #191e2b;
+  --color-surface-raised: #202635;
+  --color-surface-hover: #252c3d;
+
+
+  /* --------------------------------------------------------
+     Typography
+  -------------------------------------------------------- */
+
+  --color-text: #f1eee5;
+  --color-text-secondary: #959daf;
+  --color-text-muted: #858fa4;
+
+
+  /* --------------------------------------------------------
+     Borders
+  -------------------------------------------------------- */
+
+  --color-border: #303747;
+  --color-border-strong: #485268;
+
+
+  /* --------------------------------------------------------
+     Primary Actions
+  -------------------------------------------------------- */
+
+  --color-primary: #f1eee5;
+  --color-on-primary: #10131c;
+
+
+  /* --------------------------------------------------------
+     Egoist Blue
+
+     Interactive elements, links, focus and active states.
+  -------------------------------------------------------- */
+
+  --color-accent: #7295ff;
+  --color-accent-hover: #94adff;
+  --color-accent-soft: rgb(114 149 255 / 12%);
+  --color-accent-border: rgb(114 149 255 / 28%);
+  --color-on-accent: #10131c;
+
+
+  /* --------------------------------------------------------
+     Adventure Gold
+
+     Achievements, chapter markers and special discoveries.
+  -------------------------------------------------------- */
+
+  --color-highlight: #d6b579;
+  --color-highlight-hover: #e8c98f;
+  --color-highlight-soft: rgb(214 181 121 / 12%);
+  --color-highlight-border: rgb(214 181 121 / 28%);
+  --color-on-highlight: #10131c;
+
+
+  /* --------------------------------------------------------
+     Semantic States
+  -------------------------------------------------------- */
+
+  --color-success: #86c7a0;
+  --color-warning: #e3bd79;
+  --color-error: #e78b8b;
+
+  --color-selection: #344c85;
+
+
+  /* --------------------------------------------------------
+     Liquid Glass
+  -------------------------------------------------------- */
+
+  --color-glass: rgb(25 30 43 / 65%);
+  --color-glass-border: rgb(241 238 229 / 12%);
+  --color-glass-highlight: rgb(241 238 229 / 7%);
+
+  --glass-blur: 20px;
+
+
+  /* --------------------------------------------------------
+     Shadows
+  -------------------------------------------------------- */
+
+  --shadow-soft:
+    0 4px 24px rgb(0 0 0 / 18%);
+
+  --shadow-raised:
+    0 12px 40px rgb(0 0 0 / 32%);
+
+  --shadow-glass:
+    0 8px 32px rgb(0 0 0 / 22%),
+    inset 0 1px 0 rgb(255 255 255 / 6%);
+
+  --shadow-accent:
+    0 0 24px rgb(114 149 255 / 16%);
+}
+
+
+/* ============================================================
+   03. DAYBREAK — Light Theme
+
+   Vintage paper, ink typography, cobalt blue
+   and warm antique gold.
+============================================================ */
+
+:root[data-theme="light"] {
+  color-scheme: light;
+
+
+  /* --------------------------------------------------------
+     Environment
+  -------------------------------------------------------- */
+
+  --color-background: #f0ede5;
+
+  --color-surface: #faf8f2;
+  --color-surface-raised: #fffdf8;
+  --color-surface-hover: #e7e3da;
+
+
+  /* --------------------------------------------------------
+     Typography
+  -------------------------------------------------------- */
+
+  --color-text: #20232b;
+  --color-text-secondary: #666975;
+  --color-text-muted: #6e717b;
+
+
+  /* --------------------------------------------------------
+     Borders
+  -------------------------------------------------------- */
+
+  --color-border: #d5d0c5;
+  --color-border-strong: #b9b3a7;
+
+
+  /* --------------------------------------------------------
+     Primary Actions
+  -------------------------------------------------------- */
+
+  --color-primary: #20232b;
+  --color-on-primary: #faf8f2;
+
+
+  /* --------------------------------------------------------
+     Egoist Blue
+  -------------------------------------------------------- */
+
+  --color-accent: #254cc4;
+  --color-accent-hover: #1b3ba2;
+  --color-accent-soft: rgb(37 76 196 / 8%);
+  --color-accent-border: rgb(37 76 196 / 22%);
+  --color-on-accent: #ffffff;
+
+
+  /* --------------------------------------------------------
+     Adventure Gold
+  -------------------------------------------------------- */
+
+  --color-highlight: #91682d;
+  --color-highlight-hover: #75501f;
+  --color-highlight-soft: rgb(145 104 45 / 9%);
+  --color-highlight-border: rgb(145 104 45 / 24%);
+  --color-on-highlight: #ffffff;
+
+
+  /* --------------------------------------------------------
+     Semantic States
+  -------------------------------------------------------- */
+
+  --color-success: #2f7952;
+  --color-warning: #91682d;
+  --color-error: #b44343;
+
+  --color-selection: #c7d5fa;
+
+
+  /* --------------------------------------------------------
+     Liquid Glass
+  -------------------------------------------------------- */
+
+  --color-glass: rgb(250 248 242 / 65%);
+  --color-glass-border: rgb(32 35 43 / 10%);
+  --color-glass-highlight: rgb(255 255 255 / 65%);
+
+  --glass-blur: 20px;
+
+
+  /* --------------------------------------------------------
+     Shadows
+  -------------------------------------------------------- */
+
+  --shadow-soft:
+    0 4px 24px rgb(32 35 43 / 6%);
+
+  --shadow-raised:
+    0 12px 40px rgb(32 35 43 / 12%);
+
+  --shadow-glass:
+    0 8px 32px rgb(32 35 43 / 8%),
+    inset 0 1px 0 rgb(255 255 255 / 60%);
+
+  --shadow-accent:
+    0 0 24px rgb(37 76 196 / 10%);
+}

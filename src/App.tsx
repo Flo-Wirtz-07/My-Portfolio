@@ -1,122 +1,202 @@
-import { useState } from 'react'
-import heroImg from './assets/hero.png'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
-import './App.css'
 
-function App() {
-  const [count, setCount] = useState(0)
+/* ============================================================
+   MY PORTFOLIO
+   Design System Playground
+============================================================ */
 
+import ThemeToggle from "./components/ui/ThemeToggle";
+
+import "./App.css";
+
+
+/* ============================================================
+   Colour Palette
+============================================================ */
+
+const colors = [
+  {
+    name: "Background",
+    variable: "--color-background",
+  },
+  {
+    name: "Surface",
+    variable: "--color-surface",
+  },
+  {
+    name: "Border",
+    variable: "--color-border",
+  },
+  {
+    name: "Secondary",
+    variable: "--color-text-secondary",
+  },
+  {
+    name: "Primary",
+    variable: "--color-primary",
+  },
+  {
+    name: "Egoist",
+    variable: "--color-accent",
+  },
+  {
+    name: "Adventure",
+    variable: "--color-highlight",
+  },
+];
+
+
+/* ============================================================
+   Application
+============================================================ */
+
+export default function App() {
   return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
-        <div>
-          <h1>Get started</h1>
+    <main className="design-preview">
+      <div className="content-container">
+
+        {/* Header */}
+
+        <header className="preview-header">
+          <span className="preview-label mono">
+            DESIGN SYSTEM / 001
+          </span>
+
+          <ThemeToggle />
+        </header>
+
+
+        {/* Introduction */}
+
+        <section className="preview-intro">
+          <img
+            className="preview-avatar"
+            src={`${import.meta.env.BASE_URL}assets/character/avatar.png`}
+            alt="Bishal's chibi avatar"
+            width={96}
+            height={96}
+          />
+
+          <span className="preview-chapter mono">
+            第01話 — THE BEGINNING
+          </span>
+
+          <h1>Bishal Ranjan Ray.</h1>
+
+          <h2 className="preview-tagline">
+            Different fields. Same hunger.
+          </h2>
+
           <p>
-            Edit <code>src/App.tsx</code> and save to test <code>HMR</code>
+            Cloud by profession. Code by curiosity.
+            <br />
+            Football by obsession.
           </p>
-        </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
-      </section>
+        </section>
 
-      <div className="ticks"></div>
 
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
-        </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
+        {/* Colour Palette */}
 
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
-  )
+        <section className="preview-section">
+          <span className="preview-label mono">
+            01 / COLOUR PALETTE
+          </span>
+
+          <div className="preview-palette">
+            {colors.map((color) => (
+              <div
+                className="preview-swatch"
+                key={color.variable}
+              >
+                <div
+                  className="preview-color"
+                  style={{
+                    backgroundColor:
+                      `var(${color.variable})`,
+                  }}
+                />
+
+                <span>{color.name}</span>
+              </div>
+            ))}
+          </div>
+        </section>
+
+
+        {/* Typography */}
+
+        <section className="preview-section">
+          <span className="preview-label mono">
+            02 / TYPOGRAPHY
+          </span>
+
+          <h1>Heading One</h1>
+          <h2>Heading Two</h2>
+          <h3>Heading Three</h3>
+
+          <p>
+            Good design is not about adding more.
+            It is about making every detail count.
+          </p>
+
+          <code className="preview-code">
+            const curiosity = Infinity;
+          </code>
+        </section>
+
+
+        {/* Interactive Elements */}
+
+        <section className="preview-section">
+          <span className="preview-label mono">
+            03 / INTERACTIVE ELEMENTS
+          </span>
+
+          <div className="preview-actions">
+            <button
+              type="button"
+              className="preview-button primary"
+            >
+              Primary
+            </button>
+
+            <button
+              type="button"
+              className="preview-button secondary"
+            >
+              Secondary
+            </button>
+
+            <button
+              type="button"
+              className="preview-button accent"
+            >
+              Accent
+            </button>
+          </div>
+
+          <div className="preview-achievement">
+            <span className="mono">
+              ✦ ACHIEVEMENT UNLOCKED
+            </span>
+
+            <h3>The Beginning</h3>
+
+            <p>
+              Every great journey starts somewhere.
+            </p>
+          </div>
+        </section>
+
+
+        {/* Footer */}
+
+        <footer className="preview-footer mono">
+          <span className="preview-status-dot" />
+
+          Foundation online. Creativity pending.
+        </footer>
+
+      </div>
+    </main>
+  );
 }
-
-export default App

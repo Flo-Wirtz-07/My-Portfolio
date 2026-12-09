@@ -1,0 +1,89 @@
+/* ============================================================
+   MY PORTFOLIO
+   Global Typography
+============================================================ */
+
+body {
+  font-family: var(--font-sans);
+  font-size: var(--text-sm);
+  font-weight: 400;
+  line-height: var(--leading-normal);
+
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* ============================================================
+   Heading Hierarchy
+============================================================ */
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  color: var(--color-text);
+
+  font-weight: 600;
+  line-height: var(--leading-tight);
+  letter-spacing: -0.035em;
+}
+
+h1 {
+  font-size: clamp(
+    var(--text-3xl),
+    5vw,
+    var(--text-5xl)
+  );
+}
+
+h2 {
+  font-size: var(--text-2xl);
+}
+
+h3 {
+  font-size: var(--text-xl);
+}
+
+h4 {
+  font-size: var(--text-lg);
+}
+
+h5,
+h6 {
+  font-size: var(--text-base);
+}
+
+/* ============================================================
+   Body Content
+============================================================ */
+
+p {
+  color: var(--color-text-secondary);
+}
+
+small {
+  font-size: var(--text-xs);
+}
+
+/* ============================================================
+   Technical Typography
+============================================================ */
+
+code,
+pre,
+kbd,
+samp,
+.mono {
+  font-family: var(--font-mono);
+}
+
+/* ============================================================
+   Text Selection
+============================================================ */
+
+::selection {
+  background: var(--color-selection);
+  color: var(--color-text);
+}

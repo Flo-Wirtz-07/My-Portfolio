@@ -1,0 +1,78 @@
+/* ============================================================
+   MY PORTFOLIO
+   Global Styles
+============================================================ */
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 100px;
+}
+
+body {
+  background-color: var(--color-background);
+  color: var(--color-text);
+
+  transition:
+    background-color var(--duration-normal)
+      var(--ease-standard),
+    color var(--duration-normal)
+      var(--ease-standard);
+}
+
+/* ============================================================
+   Layout Utilities
+============================================================ */
+
+.content-container {
+  width: 100%;
+
+  max-width: calc(
+    var(--content-width) + var(--page-gutter) * 2
+  );
+
+  margin-inline: auto;
+  padding-inline: var(--page-gutter);
+}
+
+/* ============================================================
+   Accessibility
+============================================================ */
+
+:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 4px;
+}
+
+.sr-only {
+  position: absolute;
+
+  width: 1px;
+  height: 1px;
+
+  padding: 0;
+  margin: -1px;
+
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+
+  border: 0;
+}
+
+/* ============================================================
+   Reduced Motion
+============================================================ */
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
