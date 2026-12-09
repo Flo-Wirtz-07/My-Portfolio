@@ -1,204 +1,105 @@
 /* ============================================================
    BR.10 — Application Entry Component
 
-   Continuous cinematic portfolio with
-   scroll-aware navigation.
+   Responsibilities:
+   1. Synchronise navigation with the browser URL.
+   2. Resolve the active chapter.
+   3. Pass page configuration to the transition controller.
+   4. Keep the navbar outside the animated scene.
 ============================================================ */
 
-import { useEffect, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useState,
+} from "react";
 
 import Navbar from "./components/navbar/Navbar";
-import Hero from "./components/hero/Hero";
-import About from "./components/about/About";
-import Experience from "./components/experience/Experience";
-import TechStack from "./components/techstack/TechStack";
+import CinematicLayout from "./layouts/CinematicLayout";
 
-import { getCurrentPage } from "./data/navigation";
+import {
+  getCurrentPage,
+  getCurrentChapter,
+  pageConfig,
+  pageOrder,
+} from "./data/navigation";
 
 import "./App.css";
-
 
 /* ============================================================
    01. Application Component
 ============================================================ */
 
 export default function App() {
-  const [activeSection, setActiveSection] = useState(() => {
-    const page = getCurrentPage();
+  /* Store the requested individual screen. */
 
-    return page === "experience" ? "about" : page;
-  });
+  const [requestedPage, setRequestedPage] =
+    useState(getCurrentPage);
 
+  /* Resolve the parent chapter for navbar highlighting. */
+
+  const activeChapter =
+    getCurrentChapter(requestedPage);
 
   /* ==========================================================
-     02. Scroll-aware Navigation
+     02. Browser History Synchronisation
 
-     Select the section that has crossed the activation
-     point beneath the persistent navbar.
+     Every hash change updates the requested destination.
+
+     This supports:
+     - Navbar links
+     - Wheel navigation
+     - Direct URLs
+     - Browser Back and Forward buttons
   ========================================================== */
 
   useEffect(() => {
-    const sections = Array.from(
-      document.querySelectorAll("[data-portfolio-section]")
-    );
-
-    let frameId = null;
-
-    function updateActiveSection() {
-      const activationPoint = Math.min(
-        window.innerHeight * 0.35,
-        180
-      );
-
-      let currentSection = "home";
-
-      for (const section of sections) {
-        const bounds = section.getBoundingClientRect();
-
-        if (bounds.top <= activationPoint) {
-          currentSection = section.id;
-        }
-      }
-
-      setActiveSection(currentSection);
-
-      frameId = null;
+    function syncPage() {
+      setRequestedPage(getCurrentPage());
     }
 
-    function handleScroll() {
-      if (frameId !== null) return;
-
-      frameId = window.requestAnimationFrame(
-        updateActiveSection
-      );
-    }
-
-    window.addEventListener("scroll", handleScroll, {
-      passive: true,
-    });
-
-    window.addEventListener("resize", handleScroll);
-
-    updateActiveSection();
+    window.addEventListener("hashchange", syncPage);
 
     return () => {
-      window.removeEventListener("scroll", handleScroll);
-      window.removeEventListener("resize", handleScroll);
-
-      if (frameId !== null) {
-        window.cancelAnimationFrame(frameId);
-      }
+      window.removeEventListener(
+        "hashchange",
+        syncPage
+      );
     };
   }, []);
 
-
   /* ==========================================================
-     03. Initial URL Navigation
+     03. Navigation Handler
 
-     Preserve support for existing direct section links,
-     including the previous Experience URL.
+     useCallback keeps the function reference stable between
+     renders, avoiding unnecessary event listener registration.
   ========================================================== */
 
-  useEffect(() => {
-    if (!window.location.hash) return;
+  const navigate = useCallback((page) => {
+    if (!pageOrder.includes(page)) return;
 
-    const section = document.getElementById(
-      getCurrentPage()
-    );
-
-    const frameId = window.requestAnimationFrame(() => {
-      section?.scrollIntoView({
-        behavior: "instant",
-        block: "start",
-      });
-    });
-
-    return () => {
-      window.cancelAnimationFrame(frameId);
-    };
+    window.location.hash = page;
   }, []);
 
-
   /* ==========================================================
-     04. Continuous Portfolio Layout
+     04. Application Layout
+
+     Navbar receives the parent chapter.
+
+     CinematicLayout acts as our shared cinematic scene
+     controller and receives the individual screen.
   ========================================================== */
 
   return (
     <>
-      <Navbar activeSection={activeSection} />
+      <Navbar activeSection={activeChapter} />
 
       <main className="app">
-
-        {/* 01 — Cinematic Introduction */}
-
-        <div
-          id="home"
-          className="portfolio-home"
-          data-portfolio-section
-        >
-          <Hero />
-        </div>
-
-
-        {/* 02 — Technology Expertise */}
-
-        <div className="portfolio-expertise">
-          <TechStack />
-        </div>
-
-
-        {/* Shared Compact Content Container */}
-
-        <div className="portfolio-content">
-
-          {/* 03 — Behind the Binary */}
-
-          <section
-            id="about"
-            className="portfolio-section portfolio-profile"
-            data-portfolio-section
-            aria-label="About me and professional experience"
-          >
-
-            <About />
-
-            <div
-              id="experience"
-              className="portfolio-career"
-            >
-              <Experience />
-            </div>
-
-          </section>
-
-
-          {/* 04 — Selected Projects */}
-
-          <section
-            id="projects"
-            className="portfolio-section"
-            data-portfolio-section
-            aria-labelledby="projects-title"
-          >
-            <div className="portfolio-placeholder">
-
-              <span className="portfolio-eyebrow">
-                BR.10 — SELECTED WORK
-              </span>
-
-              <h2 id="projects-title">
-                Selected <em>work.</em>
-              </h2>
-
-              <p>
-                Ideas, architecture and engineering.
-              </p>
-
-            </div>
-          </section>
-
-        </div>
-
+        <CinematicLayout
+          requestedPage={requestedPage}
+          pageConfig={pageConfig}
+          onNavigate={navigate}
+        />
       </main>
     </>
   );

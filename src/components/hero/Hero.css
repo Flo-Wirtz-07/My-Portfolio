@@ -35,12 +35,10 @@
   z-index: 0;
 
   pointer-events: none;
-
-  overflow: hidden;
 }
 
-/* Keep the artwork towards the right while
-   maintaining dark negative space on the left. */
+/* All backgrounds remain mounted so that
+   switching environments produces a crossfade. */
 
 .environment-background {
   position: absolute;
@@ -49,22 +47,10 @@
   background-size: cover;
   background-repeat: no-repeat;
 
-  transform: translateX(15%);
-
   opacity: 0;
 
-  /* Blend the left edge into the environment. */
-
-  mask-image: linear-gradient(
-    to right,
-    transparent 0%,
-    #000 30%,
-    #000 100%
-  );
-
   transition:
-    opacity 900ms ease-in-out,
-    transform 700ms ease;
+    opacity 900ms ease-in-out;
 }
 
 /* Only the selected environment is visible. */
@@ -83,18 +69,21 @@
 
   z-index: 1;
 
+  /* Darker on the left for readable text.
+     Lighter on the right to preserve artwork. */
+
   background:
     linear-gradient(
       90deg,
-      var(--color-background) 0%,
-      rgba(0, 0, 0, 0.65) 25%,
-      rgba(0, 0, 0, 0.35) 48%,
-      transparent 75%
+      rgba(0, 0, 0, 0.78) 0%,
+      rgba(0, 0, 0, 0.58) 30%,
+      rgba(0, 0, 0, 0.24) 65%,
+      rgba(0, 0, 0, 0.08) 100%
     ),
     linear-gradient(
-      to bottom,
-      transparent 65%,
-      var(--color-background) 100%
+      0deg,
+      rgba(0, 0, 0, 0.45),
+      transparent 30%
     );
 
   pointer-events: none;
@@ -1989,30 +1978,6 @@
   }
 }
 
-
-/* ========================================
-   Responsive Environment Positioning
-======================================== */
-
-@media (max-width: 1024px) {
-  .environment-background {
-    transform: translateX(8%);
-  }
-}
-
-@media (max-width: 600px) {
-  .environment-background {
-    transform: translateX(0);
-
-    mask-image: none;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .environment-background {
-    transition: none;
-  }
-}
 /* ============================================================
    END OF CHAPTER ENGINE VIEWPORT STYLES
    ============================================================ */
