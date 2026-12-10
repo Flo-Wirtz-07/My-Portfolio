@@ -4,8 +4,8 @@
 .eyebrow::before{content:'';width:24px;height:1px;background:currentColor;opacity:.65;}
 .heading{margin:24px 0 22px;font-size:clamp(2.3rem,6.5vw,5.1rem);line-height:1.13;letter-spacing:-.055em;font-weight:750;}
 .greeting{display:flex;align-items:baseline;white-space:nowrap;font-size:.76em;letter-spacing:-.045em;}
-.greetingSlot{display:inline-flex;align-items:baseline;justify-content:flex-start;width:auto;flex:0 0 auto;overflow:hidden;vertical-align:bottom;min-height:1.35em;}
-.greetingSlot>span{display:block;white-space:nowrap;}
+.greetingSlot{display:inline-flex;align-items:baseline;justify-content:flex-start;width:auto;flex:0 0 auto;overflow:hidden;vertical-align:bottom;min-height:1.7em;}
+.greetingSlot>span{display:block;white-space:nowrap;line-height:1.4;padding-block:.15em;letter-spacing:normal;font-family:inherit,"Noto Sans Devanagari","Nirmala UI",sans-serif;}
 .greetingMeasure{display:inline-block;visibility:hidden;white-space:nowrap;}
 .greetingSlot{position:relative;}
 .greetingSlot>span:not(.greetingMeasure){position:absolute;left:0;top:0;}
