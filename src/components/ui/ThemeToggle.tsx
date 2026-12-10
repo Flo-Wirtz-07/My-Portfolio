@@ -9,6 +9,8 @@
 
 import { useThemeStore } from "../../stores/themeStore";
 
+import { celestialTransition } from "../../features/environment/celestialTransition";
+
 import styles from "./ThemeToggle.module.css";
 
 
@@ -30,7 +32,7 @@ export default function ThemeToggle() {
       type="button"
       className={styles.toggle}
       data-theme={theme}
-      onClick={toggleTheme}
+      onClick={(event) => { void celestialTransition(event.currentTarget, toggleTheme); }}
       aria-label="Dark mode"
       aria-pressed={isDark}
       title={

@@ -1,0 +1,61 @@
+/* Free-standing chibi with hand-inked manga callout. */
+.character{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:0;position:relative;}
+.dialogue{height:100px;width:100%;display:grid;place-items:center;padding:0 3px 18px;}
+.bubble{position:relative;isolation:isolate;width:100%;min-height:64px;display:grid;place-items:center;padding:12px 13px;background:#f1eee5;color:#20232b;border:2px solid #20232b;border-radius:48% 44% 46% 42% / 42% 48% 42% 48%;box-shadow:3px 3px 0 var(--color-accent);font-size:.79rem;font-weight:750;font-style:italic;text-align:center;line-height:1.35;}
+.bubble::after{content:'';position:absolute;bottom:-10px;left:48%;width:17px;height:17px;background:#f1eee5;border-right:2px solid #20232b;border-bottom:2px solid #20232b;transform:skew(-15deg) rotate(45deg);z-index:-1;}
+.avatar{width:100%;max-width:180px;display:block;background:none;border:0;padding:0;cursor:pointer;}
+.avatar img{width:100%;height:auto;object-fit:contain;filter:drop-shadow(0 8px 12px rgb(0 0 0 / 12%));}
+.pause{border:0;background:none;color:var(--color-text-secondary);font-size:.65rem;margin-top:8px;opacity:.75;}
+.pause:hover,.pause:focus-visible{opacity:1;}
+@media(max-width:700px){.character{width:150px;justify-self:end;margin-top:4px;}.avatar{max-width:125px;}.dialogue{height:90px;}}
+
+/* Player 10 — transparent editorial layers, no card or frame. */
+.character{width:100%;max-width:290px;}
+.dialogue{width:min(240px,100%);height:100px;padding-bottom:20px;}
+.bubble{font-size:.88rem;background:var(--color-surface);color:var(--color-text);border-color:var(--color-text);}
+.bubble::after{background:var(--color-surface);border-color:var(--color-text);}
+.playerStage{position:relative;isolation:isolate;width:100%;display:grid;place-items:center;}
+.ring{position:absolute;width:94%;aspect-ratio:1;border:1px dashed var(--color-border-strong);border-radius:50%;opacity:.7;top:50%;left:50%;transform:translate(-50%,-50%);animation:playerOrbit 90s linear infinite;pointer-events:none;z-index:-1;}
+.number{position:absolute;inset:0;display:grid;place-items:center;font-family:var(--font-sans);font-size:clamp(9rem,19vw,16rem);font-weight:900;letter-spacing:-.13em;line-height:1;color:var(--color-text);opacity:.12;pointer-events:none;z-index:-1;transition:transform .45s var(--ease-smooth);}
+.avatar{width:100%;max-width:290px;position:relative;}
+.avatar img{filter:none;}
+.playerStage:hover .number{transform:translateX(-6px);}
+.playerLabel{font-family:var(--font-mono);font-size:.68rem;letter-spacing:.22em;color:var(--color-text-secondary);margin-top:10px;}
+.pause{opacity:0;min-height:24px;margin-top:2px;transition:opacity .2s;}
+.character:hover .pause,.character:focus-within .pause,.pause[aria-pressed=true]{opacity:1;}
+@keyframes playerOrbit{to{transform:translate(-50%,-50%) rotate(360deg);}}
+@media(max-width:999px){.number{font-size:clamp(9rem,23vw,14rem);}}
+@media(max-width:700px){.character{width:min(290px,100%);justify-self:center;margin-top:12px;}.avatar{max-width:260px;}.number{font-size:13rem;}}
+@media(hover:none){.pause{opacity:.75;}}
+@media(prefers-reduced-motion:reduce){.ring{animation:none;}.number,.pause{transition:none;}.playerStage:hover .number{transform:none;}}
+
+/* Shared optical centre: size the decoration from the portrait, not viewport. */
+.playerStage{container-type:inline-size;}
+.ring{width:108%;top:46%;opacity:1;border:1.5px dashed var(--color-text-secondary);border-color:color-mix(in srgb,var(--color-text-secondary) 65%,transparent);}
+.number{inset:auto;left:50%;top:46%;width:110%;height:auto;display:block;text-align:center;font-size:94cqi;font-weight:900;letter-spacing:-.085em;padding-right:.085em;line-height:1;opacity:.24;transform:translate(-50%,-50%) scaleX(1.12);}
+.playerStage:hover .number{transform:translate(calc(-50% - 5px),-50%) scaleX(1.12);}
+@media(prefers-reduced-motion:reduce){.playerStage:hover .number{transform:translate(-50%,-50%) scaleX(1.12);}}
+
+/* Manga reactions: overlays track the original square portrait. */
+.portrait{display:block;position:relative;width:100%;}
+.blush{position:absolute;inset:0;pointer-events:none;}
+.blush i{position:absolute;top:46%;width:10%;height:5%;border-radius:50%;background:radial-gradient(ellipse,rgba(255,76,112,.72),rgba(255,76,112,0) 75%);}
+.blush i:first-child{left:31%;}.blush i:last-child{left:56%;}
+.blush[data-deep=true] i{background:radial-gradient(ellipse,rgba(255,55,100,.95),rgba(255,55,100,0) 75%);}
+.hearts{position:absolute;inset:0;pointer-events:none;color:#e66b91;}
+.hearts i{position:absolute;font-style:normal;font-size:1.7rem;animation:heartFloat 1.5s ease-in-out infinite;}
+.hearts i:first-child{left:10%;top:22%;}.hearts i:last-child{right:10%;top:14%;animation-delay:.25s;}
+@keyframes heartFloat{0%,100%{transform:translateY(0) rotate(-12deg);opacity:.8;}50%{transform:translateY(-12px) rotate(8deg);opacity:1;}}
+@media(prefers-reduced-motion:reduce){.hearts i{animation:none;}}
+
+/* Responsive cursor parallax, without changing the resting composition. */
+.playerStage[data-hovered=true] .number{transform:translate(calc(-50% + var(--pointer-x,0px)),calc(-50% + var(--pointer-y,0px))) scaleX(1.12);}
+.playerStage[data-hovered=true] .ring{border-color:var(--color-accent);}
+.ring{transition:border-color .35s ease;}
+@media(prefers-reduced-motion:reduce){.playerStage[data-hovered=true] .number{transform:translate(-50%,-50%) scaleX(1.12);}.ring{transition:none;}}
+/* Disable unwanted secondary orbit arc. */
+.playerStage[data-hovered="true"]::after {
+  content: none !important;
+  display: none !important;
+  animation: none !important;
+}

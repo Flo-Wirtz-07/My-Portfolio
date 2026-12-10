@@ -1,0 +1,28 @@
+/* Chapter follows the shared reading column, not the hero artwork overflow. */
+.section{padding-block:var(--section-spacing);border-top:1px solid var(--color-border);scroll-margin-top:20px;}
+.heading{font-size:clamp(1.9rem,4.5vw,2.65rem);margin:18px 0 8px;letter-spacing:-.05em;}
+.heading span{color:var(--color-accent);}
+.subtitle{font-size:var(--text-sm);margin-bottom:26px;}
+.record{border-block:1px solid var(--color-border);padding:20px 0 18px;}
+.companyRow{display:flex;align-items:flex-start;gap:12px;}
+.companyMark{width:108px;height:38px;flex:none;object-fit:contain;object-position:left center;}
+.company{flex:1;min-width:0;}
+.companyTitle{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+.companyTitle h3{font-size:var(--text-lg);letter-spacing:-.035em;}
+.company p,.dates{font-size:var(--text-xs);color:var(--color-text-secondary);margin-top:4px;}
+.status{display:inline-flex;align-items:center;gap:5px;font-size:10px;color:var(--color-success);}
+.status i{width:6px;height:6px;border-radius:50%;background:currentColor;animation:pulse 2.6s ease-in-out infinite;}
+.dates{text-align:right;flex:none;display:grid;gap:3px;}
+.dates small{font-size:10px;}
+.promotion{display:flex;align-items:center;gap:9px;margin:18px 0 22px;font-size:var(--text-xs);color:var(--color-text-secondary);}
+.promotion strong{font-weight:500;color:var(--color-accent);}
+.toggle{display:flex;justify-content:space-between;align-items:center;width:100%;border:0;background:none;padding:5px 0;color:var(--color-highlight);font:500 10px var(--font-mono);letter-spacing:.09em;text-align:left;gap:10px;}
+.toggle svg{transition:transform .3s;flex:none;}.rotated{transform:rotate(180deg);}
+.details{overflow:hidden;}.details p{font-size:var(--text-sm);line-height:1.75;margin:12px 0 18px;}
+.techHeading{font:500 10px var(--font-mono);letter-spacing:.09em;color:var(--color-highlight);margin-bottom:12px;}
+.stack{display:flex;flex-wrap:wrap;justify-content:flex-start;gap:12px 20px;width:fit-content;max-width:100%;list-style:none;padding:0;margin:0;}
+.stack li{display:flex;flex-direction:column;align-items:center;gap:5px;color:var(--color-text-secondary);font-size:10px;transition:color .25s,transform .25s;}
+.stack li svg{width:20px;height:20px;}.stack li:hover{color:var(--logo-brand);transform:translateY(-2px);}
+@keyframes pulse{50%{opacity:.45;}}
+@media(max-width:540px){.companyRow{flex-wrap:wrap;}.dates{width:100%;text-align:left;padding-left:0;}.stack{gap:12px 16px;}}
+@media(prefers-reduced-motion:reduce){.status i{animation:none;}.toggle svg,.stack li{transition:none;}}

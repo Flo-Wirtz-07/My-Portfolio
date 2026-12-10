@@ -1,0 +1,35 @@
+/* A quiet, fixed world: the central document never becomes a glass card. */
+.atmosphere { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; --travel: 0px; --ridge-far: #849d9d; --ridge-near: #708b79; --sky-glow: #b7d1d7; }
+:root[data-theme='dark'] .atmosphere { --ridge-far: #354763; --ridge-near: #263e43; --sky-glow: #34476d; }
+.atmosphere-sky { position: absolute; inset: 0; background: radial-gradient(ellipse at 94% 8%, var(--sky-glow), transparent 48%), radial-gradient(ellipse at 0% 60%, var(--sky-glow), transparent 45%); opacity: .34; }
+.atmosphere-clouds { position: absolute; inset: 0; background: radial-gradient(ellipse 17% 2% at 10% 23%, #fff5, transparent), radial-gradient(ellipse 20% 3% at 91% 35%, #fff4, transparent), radial-gradient(ellipse 12% 2% at 82% 14%, #fff4, transparent); filter: blur(9px); animation: atmosphere-drift 32s ease-in-out infinite alternate; opacity: .5; }
+:root[data-theme='dark'] .atmosphere-clouds { opacity: .12; }
+.atmosphere-stars { position: absolute; inset: 0; opacity: 0; }
+:root[data-theme='dark'] .atmosphere-stars { opacity: .65; }
+.atmosphere-stars i { position: absolute; width: 2px; height: 2px; background: #e8edff; border-radius: 50%; box-shadow: 0 0 6px #a9c4ff; animation: atmosphere-twinkle 6s ease-in-out infinite alternate; }
+.atmosphere-ridge { position: absolute; inset: 0; background: var(--ridge-far); mask: url('./ridge-far.svg') center bottom / 100% 100% no-repeat; opacity: .43; transform: translateY(calc(var(--travel) * -.025)); }
+.ridge-near { background: var(--ridge-near); mask-image: url('./ridge-near.svg'); opacity: .48; transform: translateY(calc(var(--travel) * -.055)); }
+.atmosphere-wash { position: absolute; inset: 0; background: linear-gradient(90deg, transparent, var(--color-background) max(19%, calc(50% - 430px)), var(--color-background) min(81%, calc(50% + 430px)), transparent), linear-gradient(180deg, var(--color-background), transparent 38%); }
+.design-preview { position: relative; z-index: 1; }
+@keyframes atmosphere-drift { to { transform: translateX(35px); } }
+@keyframes atmosphere-twinkle { 0%, 30% { opacity: .25; } 100% { opacity: 1; } }
+@media(max-width: 900px) { .atmosphere-wash { background: linear-gradient(90deg, transparent, var(--color-background) 7%, var(--color-background) 93%, transparent); opacity: .94; } .atmosphere-ridge { opacity: .18; } }
+@media(prefers-reduced-motion: reduce) { .atmosphere-clouds, .atmosphere-stars i { animation: none; } .atmosphere-ridge { transform: none; } }
+/* The old world remains visible outside an expanding celestial iris. */
+.celestial-transition::view-transition-old(root), .celestial-transition::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+.celestial-transition::view-transition-old(root) { z-index: 1; }
+.celestial-transition::view-transition-new(root) { z-index: 2; animation: celestial-iris 1250ms cubic-bezier(.22,.8,.25,1) both; }
+.celestial-transition::view-transition-group(root) { animation-duration: 1250ms; }
+.celestial-transition::view-transition-image-pair(root) { isolation: isolate; }
+.celestial-transition body { transition: none; }
+@keyframes celestial-iris { from { clip-path: circle(0px at var(--iris-x) var(--iris-y)); filter: brightness(1.18) saturate(1.12); } 55% { filter: brightness(1.04) saturate(1.05); } to { clip-path: circle(var(--iris-radius) at var(--iris-x) var(--iris-y)); filter: none; } }
+
+/* Sakura canopy: asymmetrical framing, anchored to the viewport corners. */
+.sakura-canopy { position:absolute; top:-8px; height:auto; pointer-events:none; opacity:1; }
+.sakura-left { left:-8px; width:min(34vw, 650px); transform-origin:0 0; animation:sakura-sway-left 14s ease-in-out infinite alternate; }
+.sakura-right { right:-8px; width:min(25vw, 470px); transform-origin:100% 0; animation:sakura-sway-right 17s ease-in-out infinite alternate; }
+:root[data-theme='dark'] .sakura-canopy { filter:brightness(.72) saturate(.78) hue-rotate(12deg); opacity:.88; }
+@keyframes sakura-sway-left { from {transform:rotate(-.35deg)} to {transform:rotate(.65deg)} }
+@keyframes sakura-sway-right { from {transform:rotate(.4deg)} to {transform:rotate(-.6deg)} }
+@media(max-width:768px) { .sakura-left {width:30vw} .sakura-right {width:23vw} .sakura-canopy {opacity:.65} }
+@media(prefers-reduced-motion:reduce) { .sakura-canopy {animation:none} }

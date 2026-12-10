@@ -1,0 +1,15 @@
+/* Keep the reading column untouched; use only the available outer gutter. */
+.mascot{position:fixed;left:calc((100vw - var(--content-width) - var(--page-gutter)*2)/4);bottom:12vh;transform:translateX(-50%);width:104px;z-index:2;}
+.button{position:relative;display:block;width:100%;border:0;background:none;padding:0;color:var(--color-text);cursor:pointer;}
+.button img{width:100%;height:auto;display:block;transform-origin:50% 100%;animation:mascot-breathe 5s ease-in-out infinite;filter:drop-shadow(0 8px 12px #0002);}
+.button:hover img,.button:focus-visible img{animation:mascot-bounce .55s ease both;}
+.bubble{position:absolute;bottom:100%;left:50%;transform:translate(-50%,5px);width:max-content;max-width:132px;white-space:normal;text-align:center;padding:7px 10px;border:1px solid var(--color-border);border-radius:12px 12px 12px 3px;background:var(--color-surface);font-size:11px;line-height:1.4;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;}
+.button:hover .bubble,.button:focus-visible .bubble,.mascot[data-talking=true] .bubble{opacity:1;transform:translate(-50%,0);}
+.sleep{display:none;position:absolute;right:0;top:-12px;color:var(--color-accent);font:12px var(--font-mono);pointer-events:none;}
+.mascot[data-night=true][data-talking=false] .sleep{display:block;animation:mascot-sleep 8s ease-in-out infinite;}
+.button:hover .sleep,.button:focus-visible .sleep{visibility:hidden;}
+@keyframes mascot-breathe{50%{transform:scaleY(1.025) translateY(-2px)}}
+@keyframes mascot-bounce{40%{transform:translateY(-9px) rotate(-5deg)}75%{transform:translateY(0) rotate(3deg)}}
+@keyframes mascot-sleep{0%,65%,100%{opacity:0;transform:translateY(0)}80%{opacity:.8;transform:translateY(-10px)}}
+@media(max-width:1100px){.mascot{position:relative;left:auto;bottom:auto;transform:none;width:76px;margin:16px 0 0;}.bubble{left:100%;bottom:50%;transform:translate(8px,5px);}.button:hover .bubble,.button:focus-visible .bubble,.mascot[data-talking=true] .bubble{transform:translate(8px,0);}}
+@media(prefers-reduced-motion:reduce){.button img,.button:hover img,.button:focus-visible img,.mascot[data-night=true] .sleep{animation:none}.bubble{transition:none}}
