@@ -68,3 +68,19 @@
 .featureList{list-style:none;padding:0;margin:0;display:grid;gap:8px;}
 .featureList li{position:relative;padding-left:13px;font-size:12px;line-height:1.5;color:var(--color-text-secondary);}
 .featureList li::before{content:'';position:absolute;left:1px;top:.55em;width:4px;height:4px;border-right:1px solid var(--color-text-secondary);border-top:1px solid var(--color-text-secondary);transform:rotate(45deg);}
+
+/* Living concept previews: only the illustration animates. */
+.liveArt{opacity:0;transition:opacity .22s ease;pointer-events:none;}
+@media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
+.tile:hover .liveArt{opacity:1;}
+.tile:hover .trace{stroke-dasharray:1;stroke-dashoffset:1;animation:previewTrace 2.8s ease-in-out both infinite;}
+.tile:hover .playhead{animation:previewPlayhead 3s linear infinite;}
+.tile:hover .signal{animation:previewSignal 1.8s ease-in-out infinite;}
+.tile:hover .scanline{animation:previewScan 2.8s ease-in-out infinite;}
+.tile:hover .ball{animation:previewBall 3s ease-in-out infinite;}
+}
+@keyframes previewTrace{0%{stroke-dashoffset:1;}55%,85%{stroke-dashoffset:0;}100%{stroke-dashoffset:1;}}
+@keyframes previewPlayhead{from{transform:translateX(0);}to{transform:translateX(252px);}}
+@keyframes previewSignal{0%,100%{opacity:.08;}50%{opacity:.65;}}
+@keyframes previewScan{0%,100%{transform:translateY(0);opacity:0;}15%,85%{opacity:.8;}90%{transform:translateY(94px);}}
+@keyframes previewBall{0%,100%{transform:translate(0,0);}30%{transform:translate(25px,55px);}65%{transform:translate(95px,3px);}90%{transform:translate(125px,45px);}}
