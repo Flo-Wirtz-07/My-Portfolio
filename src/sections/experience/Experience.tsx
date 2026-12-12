@@ -19,7 +19,7 @@ export default function Experience() {
   const reduced = useReducedMotion();
   return (
     <section id="experience" className={styles.section} aria-labelledby="experience-heading">
-      <span className="mono chapter-label">第02話 — THE JOURNEY</span>
+      <span className="mono chapter-label">第03話 — THE JOURNEY</span>
       <motion.div initial={reduced ? false : { opacity: 0, y: 12 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: reduced ? 0 : .45 }}>
         <h2 id="experience-heading" className={styles.heading}>Engineering <span>in action.</span></h2>
         <p className={styles.subtitle}>The work behind the craft.</p>
