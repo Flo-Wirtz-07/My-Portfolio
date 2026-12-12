@@ -1,0 +1,6 @@
+.action{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-width:36px;min-height:36px;padding:6px;border:0;background:none;color:var(--color-text-secondary);font:inherit;font-size:12px;text-decoration:none;cursor:pointer;transition:color .25s,transform .25s;}
+.action svg{width:20px;height:20px;}
+.action:not(:disabled):hover,.action:focus-visible{color:var(--color-accent);transform:translateY(-2px);}
+.action:focus-visible{outline:1px solid var(--color-accent);border-radius:4px;}
+.action:disabled{opacity:.45;cursor:not-allowed;}
+@media(prefers-reduced-motion:reduce){.action{transition:none;}.action:hover{transform:none;}}
