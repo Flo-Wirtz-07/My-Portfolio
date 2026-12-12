@@ -20,7 +20,7 @@ export default function BehindBuild({index,name,description,preview,onClose}:{in
  useEffect(()=>{const el=ref.current;el?.showModal();return()=>{el?.close();};},[]);
  return <dialog ref={ref} className={styles.dialog} onCancel={e=>{e.preventDefault();onClose();}} onClick={e=>{if(e.target===e.currentTarget)onClose();}}>
  <div className={styles.dialogBody}>
- <header className={styles.dialogHeader}><div><span className={styles.category}>設計 — BEHIND THE BUILD / CONCEPT</span><h2>{name}</h2></div><button type="button" onClick={onClose} aria-label="Close project details">×</button></header>
+ <header className={styles.dialogHeader}><div><span className={styles.category}>設計 — SYSTEM DESIGN / CONCEPT</span><h2>{name}</h2></div><button type="button" onClick={onClose} aria-label="Close project details">×</button></header>
  <div className={styles.tabs} aria-label="Project perspective">{['Product','Architecture','Engineering'].map(t=><button type="button" key={t} aria-pressed={tab===t} onClick={()=>setTab(t)}>{t}</button>)}</div>
  {tab==='Product'?<>{preview}<p>{description}</p></>:tab==='Architecture'?<><div className={styles.diagram}><svg viewBox="0 0 560 220" role="img" aria-label={d.nodes.join(' to ')}>
  {d.nodes.slice(0,-1).map((_,i)=><g key={i}><path d={`M${i*112+103} 105H${(i+1)*112+9}`} stroke="currentColor" opacity=".5" fill="none"/>{!reduced&&<circle r="3" fill="var(--color-accent)"><animateMotion dur="1.8s" repeatCount="indefinite" path={`M${i*112+103} 105H${(i+1)*112+9}`}/></circle>}</g>)}
