@@ -84,3 +84,10 @@
 @keyframes previewSignal{0%,100%{opacity:.08;}50%{opacity:.65;}}
 @keyframes previewScan{0%,100%{transform:translateY(0);opacity:0;}15%,85%{opacity:.8;}90%{transform:translateY(94px);}}
 @keyframes previewBall{0%,100%{transform:translate(0,0);}30%{transform:translate(25px,55px);}65%{transform:translate(95px,3px);}90%{transform:translate(125px,45px);}}
+
+/* Layered paper: lift the preview, not the interactive card. */
+.tile .art{transition:transform .35s cubic-bezier(.22,1,.36,1),box-shadow .35s ease;}
+@media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
+ .tile:hover .art{transform:translate(-3px,-3px);box-shadow:3px 3px 0 color-mix(in srgb,var(--color-accent) 24%,var(--color-background)),6px 6px 0 color-mix(in srgb,var(--color-accent) 12%,var(--color-background));}
+}
+@media(prefers-reduced-motion:reduce){.tile .art{transition:none;}}
