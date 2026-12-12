@@ -60,3 +60,11 @@
 @media(prefers-reduced-motion:reduce){.pair{transition:none;}}
 
 .links{align-items:center;gap:8px;}
+
+/* Useful content in both card states, with a shared editorial treatment. */
+.projectContext{border-top:1px solid var(--color-border);padding-top:12px;margin-top:4px;min-height:112px;}
+.contextLabel{display:block;font:10px var(--font-mono);letter-spacing:.08em;color:var(--color-highlight);margin-bottom:8px;}
+.projectContext .description{margin:0;line-height:1.6;}
+.featureList{list-style:none;padding:0;margin:0;display:grid;gap:8px;}
+.featureList li{position:relative;padding-left:13px;font-size:12px;line-height:1.5;color:var(--color-text-secondary);}
+.featureList li::before{content:'';position:absolute;left:1px;top:.55em;width:4px;height:4px;border-right:1px solid var(--color-text-secondary);border-top:1px solid var(--color-text-secondary);transform:rotate(45deg);}
