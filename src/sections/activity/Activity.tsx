@@ -47,15 +47,17 @@ function Calendar({platform,year}: {platform:Platform;year:number}) {
   const length = Math.round((Date.UTC(year+1,0,1)-first.getTime())/86400000);
   const counts = new Map(data?.days.map(d=>[d.date,d.count]));
   const max = Math.max(1,...(data?.days.map(d=>d.count)??[]));
-  const today = new Date().toISOString().slice(0,10);
+  const now = new Date();
+  const today = [now.getFullYear(),String(now.getMonth()+1).padStart(2,'0'),String(now.getDate()).padStart(2,'0')].join('-');
   const cells = Array.from({length},(_,i)=>{const date=new Date(Date.UTC(year,0,i+1)).toISOString().slice(0,10);return {date,count:counts.get(date)??0}});
-  const columns = Math.ceil((length+first.getUTCDay())/7);
+  const visible = cells.filter(d=>d.date<=today);
+  const columns = Math.max(1,Math.ceil((visible.length+first.getUTCDay())/7));
   return <article className={styles.platform} data-platform={platform}>
     <header className={styles.row}><h3>{platform==='github'?'GitHub':'LeetCode'}</h3><a href={profiles[platform]} target="_blank" rel="noreferrer">View profile ↗</a></header>
     {data?<><div className={styles.stats}>{data.stats.map(s=><div key={s.label}><strong>{s.value.toLocaleString()}</strong><small>{s.label}</small></div>)}</div>
-    <div className={styles.scroll}><div className={styles.calendar} style={{gridTemplateColumns:'repeat('+columns+', minmax(9px, 1fr))'}}>
+    <div className={styles.scroll}><div className={styles.months} style={{gridTemplateColumns:'repeat('+columns+', minmax(9px, 1fr))'}}>{visible.filter(d=>d.date.endsWith('-01')).map(d=><span key={d.date} style={{gridColumn:Math.floor((Number((Date.parse(d.date)-first.getTime())/86400000)+first.getUTCDay())/7)+1}}>{new Date(d.date+'T00:00:00Z').toLocaleString('en',{month:'short',timeZone:'UTC'})}</span>)}</div><div className={styles.calendar} style={{gridTemplateColumns:'repeat('+columns+', minmax(9px, 1fr))'}}>
       {Array.from({length:first.getUTCDay()},(_,i)=><span key={'pad'+i}/>)}
-      {cells.map((d,i)=>{const level=d.count?Math.min(4,Math.ceil(d.count/max*4)):0;const label=d.date+': '+d.count+' '+(platform==='github'?'contributions':'submissions');return <button type="button" key={d.date} className={styles.cell} data-level={level} disabled={d.date>today} aria-label={label} title={label} onMouseEnter={()=>setSelected(label)} onFocus={()=>setSelected(label)} onClick={()=>setSelected(label)} style={{animationDelay:Math.floor(i/7)*12+'ms'}}/>})}
+      {visible.map((d,i)=>{const level=d.count?Math.min(4,Math.ceil(d.count/max*4)):0;const label=d.date+': '+d.count+' '+(platform==='github'?'contributions':'submissions');return <button type="button" key={d.date} className={styles.cell} data-level={level} disabled={d.date>today} aria-label={label} title={label} onMouseEnter={()=>setSelected(label)} onFocus={()=>setSelected(label)} onClick={()=>setSelected(label)} style={{animationDelay:Math.floor(i/7)*12+'ms'}}/>})}
     </div></div><div className={styles.row}><small aria-live="polite">{selected.startsWith(String(year))?selected:'Explore a day to see activity.'}</small><div className={styles.legend}>Less {Array.from({length:5},(_,i)=><i key={i} data-level={i}/>)} More</div></div></>:error?<p className={styles.status}>Activity unavailable. <button onClick={()=>setRetry(v=>v+1)}>Retry</button></p>:<p className={styles.status}>Loading activity…</p>}
   </article>;
 }
