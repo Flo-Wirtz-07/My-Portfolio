@@ -1,0 +1,66 @@
+import { useEffect, useState } from 'react';
+import { motion, useReducedMotion } from 'motion/react';
+import styles from './Activity.module.css';
+
+type Day = { date: string; count: number };
+type Data = { days: Day[]; stats: { label: string; value: number }[] };
+type Platform = 'github' | 'leetcode';
+const yearNow = new Date().getFullYear();
+const profiles = { github: 'https://github.com/Flo-Wirtz-07', leetcode: 'https://leetcode.com/u/Flo_Wirtz_07/' };
+async function json(url: string, signal: AbortSignal) {
+  const response = await fetch(url, { signal });
+  if (!response.ok) throw new Error('Activity unavailable');
+  return response.json();
+}
+async function load(platform: Platform, year: number, signal: AbortSignal): Promise<Data> {
+  if (platform === 'github') {
+    const [calendar, profile] = await Promise.all([
+      json('https://github-contributions-api.jogruber.de/v4/Flo-Wirtz-07?y=' + year, signal),
+      json('https://api.github.com/users/Flo-Wirtz-07', signal).catch(() => null),
+    ]);
+    if (!Array.isArray(calendar.contributions)) throw new Error('Invalid calendar');
+    const days: Day[] = calendar.contributions.map((d: Day) => ({ date: d.date, count: d.count }));
+    return { days, stats: [{ label: 'Contributions', value: days.reduce((n,d)=>n+d.count,0) }, {label:'Active days',value:days.filter(d=>d.count>0).length}, ...(typeof profile?.public_repos === 'number' ? [{label:'Public repositories',value:profile.public_repos}] : [])] };
+  }
+  const [calendar, solved] = await Promise.all([
+    json('https://alfa-leetcode-api.onrender.com/Flo_Wirtz_07/calendar?year=' + year, signal),
+    json('https://alfa-leetcode-api.onrender.com/Flo_Wirtz_07/solved', signal).catch(()=>null),
+  ]);
+  const raw = typeof calendar.submissionCalendar === 'string' ? JSON.parse(calendar.submissionCalendar) : calendar.submissionCalendar;
+  if (!raw || typeof raw !== 'object') throw new Error('Invalid calendar');
+  const days = Object.entries(raw).map(([timestamp,count])=>({date:new Date(Number(timestamp)*1000).toISOString().slice(0,10),count:Number(count)})).filter(d=>d.date.startsWith(String(year)));
+  return {days,stats:[{label:'Submissions',value:days.reduce((n,d)=>n+d.count,0)},{label:'Active days',value:days.filter(d=>d.count>0).length},...(typeof solved?.solvedProblem === 'number'?[{label:'Problems solved (all time)',value:solved.solvedProblem}]:[])]};
+}
+function Calendar({platform,year}: {platform:Platform;year:number}) {
+  const [state,setState] = useState<{key:string;data?:Data;error?:boolean}>({key:''});
+  const [selected,setSelected] = useState('');
+  const [retry,setRetry] = useState(0);
+  const key = platform + year + ':' + retry;
+  useEffect(()=>{
+    const controller = new AbortController();
+    load(platform,year,controller.signal).then(data=>{if(!controller.signal.aborted)setState({key,data})}).catch(()=>{if(!controller.signal.aborted)setState({key,error:true})});
+    return ()=>controller.abort();
+  },[platform,year,key]);
+  const data = state.key===key?state.data:undefined;
+  const error = state.key===key&&state.error;
+  const first = new Date(Date.UTC(year,0,1));
+  const length = Math.round((Date.UTC(year+1,0,1)-first.getTime())/86400000);
+  const counts = new Map(data?.days.map(d=>[d.date,d.count]));
+  const max = Math.max(1,...(data?.days.map(d=>d.count)??[]));
+  const today = new Date().toISOString().slice(0,10);
+  const cells = Array.from({length},(_,i)=>{const date=new Date(Date.UTC(year,0,i+1)).toISOString().slice(0,10);return {date,count:counts.get(date)??0}});
+  const columns = Math.ceil((length+first.getUTCDay())/7);
+  return <article className={styles.platform} data-platform={platform}>
+    <header className={styles.row}><h3>{platform==='github'?'GitHub':'LeetCode'}</h3><a href={profiles[platform]} target="_blank" rel="noreferrer">View profile ↗</a></header>
+    {data?<><div className={styles.stats}>{data.stats.map(s=><div key={s.label}><strong>{s.value.toLocaleString()}</strong><small>{s.label}</small></div>)}</div>
+    <div className={styles.scroll}><div className={styles.calendar} style={{gridTemplateColumns:'repeat('+columns+', minmax(9px, 1fr))'}}>
+      {Array.from({length:first.getUTCDay()},(_,i)=><span key={'pad'+i}/>)}
+      {cells.map((d,i)=>{const level=d.count?Math.min(4,Math.ceil(d.count/max*4)):0;const label=d.date+': '+d.count+' '+(platform==='github'?'contributions':'submissions');return <button type="button" key={d.date} className={styles.cell} data-level={level} disabled={d.date>today} aria-label={label} title={label} onMouseEnter={()=>setSelected(label)} onFocus={()=>setSelected(label)} onClick={()=>setSelected(label)} style={{animationDelay:Math.floor(i/7)*12+'ms'}}/>})}
+    </div></div><div className={styles.row}><small aria-live="polite">{selected.startsWith(String(year))?selected:'Explore a day to see activity.'}</small><div className={styles.legend}>Less {Array.from({length:5},(_,i)=><i key={i} data-level={i}/>)} More</div></div></>:error?<p className={styles.status}>Activity unavailable. <button onClick={()=>setRetry(v=>v+1)}>Retry</button></p>:<p className={styles.status}>Loading activity…</p>}
+  </article>;
+}
+export default function Activity(){
+  const [year,setYear]=useState(yearNow);
+  const reduced=useReducedMotion();
+  return <section id="activity" className={styles.section} aria-labelledby="activity-heading"><span className="mono chapter-label">第04話 — THE GRIND</span><motion.div initial={reduced?false:{opacity:0,y:12}} whileInView={{opacity:1,y:0}} viewport={{once:true}} transition={{duration:reduced?0:.45}}><div className={styles.row}><h2 id="activity-heading">Better than yesterday.</h2><select aria-label="Activity year" value={year} onChange={e=>setYear(Number(e.target.value))}>{Array.from({length:6},(_,i)=><option key={i}>{yearNow-i}</option>)}</select></div><p className={styles.subtitle}>昨日の自分を超える。 — A little better, every day.</p><Calendar key={'github'+year} platform="github" year={year}/><Calendar key={'leetcode'+year} platform="leetcode" year={year}/><p className={styles.end}>継続は力なり — Consistency is strength.</p></motion.div></section>;
+}
