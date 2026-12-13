@@ -91,3 +91,28 @@
  .tile:hover .art{transform:translate(-6px,-6px);box-shadow:6px 6px 0 color-mix(in srgb,var(--color-accent) 85%,var(--color-background)),12px 12px 0 color-mix(in srgb,var(--color-highlight) 65%,var(--color-background));}
 }
 @media(prefers-reduced-motion:reduce){.tile .art{transition:none;}}
+
+/* Illustrated archives: quiet frames, expressive art, engineering on interaction. */
+.grid{gap:32px;}
+.pair,.pair[data-side="0"],.pair[data-side="1"]{grid-template-columns:repeat(2,minmax(0,1fr));gap:28px;}
+.tile,.tile[data-active=true]{padding:0 0 20px;border:0;border-bottom:1px solid var(--color-border);border-radius:0;background:transparent;overflow:visible;min-height:0;}
+.art{aspect-ratio:1.65;border-radius:8px;background:var(--color-surface);isolation:isolate;}
+.tile:hover .art{transform:none;box-shadow:none;}
+.art>svg.cover,.art>svg.blueprint{position:absolute;inset:0;width:100%;height:100%;transform:none;transition:opacity .55s ease,transform .65s cubic-bezier(.22,1,.36,1),filter .5s ease;}
+.art>svg.cover{opacity:1;}
+.art>svg.blueprint{opacity:0;background:color-mix(in srgb,var(--color-accent) 10%,var(--color-background));color:var(--color-text-secondary);transform:scale(1.05);}
+:global([data-theme="dark"]) .art>svg.cover{filter:brightness(.76) saturate(.86) hue-rotate(8deg);}
+.tile:is(:hover,:focus-within) .art>svg.cover{opacity:0;transform:scale(1.06);}
+.tile:is(:hover,:focus-within) .art>svg.blueprint{opacity:1;transform:scale(1);}
+.kanji{top:12px;right:14px;color:#fff5e4;text-shadow:0 1px 5px #253c46;opacity:1;font-size:24px;}
+.tile:is(:hover,:focus-within) .kanji{color:var(--color-text);text-shadow:none;}
+.index{top:12px;left:12px;z-index:1;padding:5px 8px;}
+.previewLabel{z-index:1;bottom:10px;right:10px;}
+.info{padding-top:16px;gap:10px;}
+.info strong{font-size:1.3rem;}
+.projectContext{min-height:112px;}
+@media(prefers-reduced-motion:no-preference){.clouds{animation:archiveDrift 12s ease-in-out infinite alternate;}.train{animation:archiveTrain 8s ease-in-out infinite alternate;}}
+@keyframes archiveDrift{to{transform:translateX(12px);}}
+@keyframes archiveTrain{to{transform:translateX(18px);}}
+@media(max-width:600px){.pair,.pair[data-side="0"],.pair[data-side="1"]{grid-template-columns:1fr;gap:28px;}}
+@media(prefers-reduced-motion:reduce){.art>svg.cover,.art>svg.blueprint{transition:none;}}
