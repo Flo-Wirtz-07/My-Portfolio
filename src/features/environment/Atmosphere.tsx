@@ -8,6 +8,9 @@ import sakuraRight from './sakura-right.webp';
 export default function Atmosphere() {
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
+    const photo = new Image();
+    photo.onload = () => ref.current?.setAttribute('data-photo', 'true');
+    photo.src = import.meta.env.BASE_URL + 'assets/environment/fuji-daybreak.webp';
     const reduced = matchMedia('(prefers-reduced-motion: reduce)');
     let frame = 0;
     const update = () => {
@@ -19,7 +22,7 @@ export default function Atmosphere() {
     update();
     window.addEventListener('scroll', update, { passive: true });
     reduced.addEventListener('change', update);
-    return () => { cancelAnimationFrame(frame); window.removeEventListener('scroll', update); reduced.removeEventListener('change', update); };
+    return () => { photo.onload = null; cancelAnimationFrame(frame); window.removeEventListener('scroll', update); reduced.removeEventListener('change', update); };
   }, []);
   return <div ref={ref} className="atmosphere" aria-hidden="true">
     <div className="atmosphere-sky" />
