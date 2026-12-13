@@ -1,0 +1,32 @@
+.section{margin-block:var(--section-spacing);min-width:0}
+.section h2{font-size:clamp(1.8rem,4vw,2.5rem);letter-spacing:-.045em;line-height:1.2;margin:16px 0 6px}
+.subtitle,.end,.status{color:var(--color-text-secondary);font-size:var(--text-sm)}
+.subtitle{margin-bottom:28px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.row select,.status button{font:inherit;color:var(--color-text);background:var(--color-surface);border:1px solid var(--color-border);border-radius:6px;padding:6px 10px}
+.platform{--heat:#86b99a;border-top:1px solid var(--color-border);padding:24px 0}
+.platform[data-platform="leetcode"]{--heat:#d6b579}
+:global([data-theme="light"]) .platform{--heat:#38794e}
+:global([data-theme="light"]) .platform[data-platform="leetcode"]{--heat:#a16b26}
+.platform h3{font-size:var(--text-lg);margin:0}
+.platform a{color:var(--color-text-secondary);font:var(--text-xs) var(--font-mono);text-decoration:none}
+.platform a:hover{color:var(--color-accent)}
+.stats{display:flex;gap:clamp(18px,5vw,48px);flex-wrap:wrap;margin:22px 0}
+.stats strong{display:block;font-size:var(--text-2xl);letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+.stats small,.row small,.legend{color:var(--color-text-secondary);font-size:var(--text-xs)}
+.scroll{overflow-x:auto;padding:8px 5px 12px}
+.calendar{display:grid;grid-template-rows:repeat(7,1fr);grid-auto-flow:column;gap:4px;min-width:690px}
+.cell,.legend i{background:var(--color-border);border:0;border-radius:3px}
+.cell{aspect-ratio:1;width:100%;padding:0;cursor:pointer;transition:transform .18s,filter .18s;animation:ink .45s both}
+.cell:disabled{opacity:.25;cursor:default}
+.cell:not(:disabled):hover,.cell:focus-visible{transform:scale(1.4);z-index:1;outline:1px solid var(--color-text)}
+.platform [data-level="1"]{background:color-mix(in srgb,var(--heat) 28%,var(--color-border))}
+.platform [data-level="2"]{background:color-mix(in srgb,var(--heat) 50%,var(--color-border))}
+.platform [data-level="3"]{background:color-mix(in srgb,var(--heat) 75%,var(--color-border))}
+.platform [data-level="4"]{background:var(--heat)}
+.legend{display:flex;align-items:center;gap:4px}
+.legend i{width:10px;height:10px}
+.end{text-align:center;border-top:1px solid var(--color-border);padding-top:24px}
+.status{padding:20px 0}
+@keyframes ink{from{opacity:0;transform:scale(.65)}to{opacity:1;transform:scale(1)}}
+@media(prefers-reduced-motion:reduce){.cell{animation:none;transition:none}.cell:hover,.cell:focus-visible{transform:none}}
