@@ -49,3 +49,10 @@
 }
 @media(max-width:900px){.atmosphere-ridge{opacity:.16}.atmosphere-wash{opacity:1}}
 @media(prefers-reduced-motion:reduce){.atmosphere-ridge,.ridge-near{transform:none}}
+
+/* Photographic scenery activates when the local image asset is present. */
+.atmosphere[data-photo="true"] .ridge-far{inset:0;mask:none;background: url('/assets/environment/fuji-daybreak.webp') center bottom / cover no-repeat;opacity:1;filter:none;transform:none}
+.atmosphere[data-photo="true"] .ridge-near{display:none}
+.atmosphere[data-photo="true"] .atmosphere-wash{background:linear-gradient(90deg,transparent 8%,var(--color-background) 32%,var(--color-background) 68%,transparent 92%),linear-gradient(180deg,var(--color-background),transparent 55%);opacity:.88}
+:root[data-theme="dark"] .atmosphere[data-photo="true"] .ridge-far{filter:brightness(.38) saturate(.65) hue-rotate(175deg)}
+@media(max-width:900px){.atmosphere[data-photo="true"] .atmosphere-wash{background:var(--color-background);opacity:.86}}
