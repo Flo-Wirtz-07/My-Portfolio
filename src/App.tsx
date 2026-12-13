@@ -3,6 +3,7 @@ import ThemeToggle from './components/ui/ThemeToggle';
 import Hero from './sections/hero/Hero';
 import Experience from './sections/experience/Experience';
 import Projects from './sections/projects/Projects';
+import Activity from './sections/activity/Activity';
 import './App.css';
 
 export default function App() {
@@ -11,5 +12,6 @@ export default function App() {
     <Hero />
     <Projects />
     <Experience />
+    <Activity />
   </main></>;
 }
