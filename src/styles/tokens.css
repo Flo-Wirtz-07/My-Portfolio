@@ -60,7 +60,7 @@
      Layout
   -------------------------------------------------------- */
 
-  --content-width: 760px;
+  --content-width: 960px;
 
   --page-gutter: clamp(20px, 4vw, 32px);
 
