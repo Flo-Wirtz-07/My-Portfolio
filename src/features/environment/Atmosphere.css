@@ -33,3 +33,19 @@
 @keyframes sakura-sway-right { from {transform:rotate(.4deg)} to {transform:rotate(-.6deg)} }
 @media(max-width:768px) { .sakura-left {width:30vw} .sakura-right {width:23vw} .sakura-canopy {opacity:.65} }
 @media(prefers-reduced-motion:reduce) { .sakura-canopy {animation:none} }
+
+/* Natural atmospheric ridges: overscan prevents exposed bottom edges. */
+.atmosphere-ridge {
+  inset: 0 -3% -90px;
+  mask-size: 100% 100%;
+  filter: blur(2px);
+  opacity: .32;
+  transform: translateY(calc(var(--travel) * -.009));
+}
+.ridge-near { opacity: .36; filter: blur(.8px); transform: translateY(calc(var(--travel) * -.018)); }
+.atmosphere-wash {
+  background: radial-gradient(ellipse at 50% 65%, var(--color-background) 28%, transparent 76%),
+    linear-gradient(180deg,var(--color-background) 5%,transparent 56%,color-mix(in srgb,var(--color-background) 35%,transparent) 100%);
+}
+@media(max-width:900px){.atmosphere-ridge{opacity:.16}.atmosphere-wash{opacity:1}}
+@media(prefers-reduced-motion:reduce){.atmosphere-ridge,.ridge-near{transform:none}}
