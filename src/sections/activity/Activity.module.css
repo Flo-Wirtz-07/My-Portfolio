@@ -50,3 +50,22 @@
 :global([data-theme="dark"]) .platform{background:#10233b99;border-color:#7295ff26}
 
 @media(max-width:900px){.panels{grid-template-columns:1fr}.calendar,.months{min-width:620px}}
+
+/* Reference-aligned compact journal; no horizontal scrollbar. */
+.section{position:relative;overflow:hidden;padding:24px;border-radius:20px}
+.panels{gap:12px}
+.platform{padding:16px;background:linear-gradient(145deg,color-mix(in srgb,var(--color-surface) 90%,transparent),transparent)}
+.platform h3::before{display:none}
+.platform .profile{display:flex;align-items:center;gap:7px;border:0;padding:0;color:var(--color-text);font:inherit}
+.profile img{width:22px;height:22px;object-fit:contain}
+:global([data-theme="light"]) .platform[data-platform="github"] .profile img{filter:invert(1)}
+.platform select{border-radius:999px;padding:4px 10px;font-size:12px}
+.stats strong{color:var(--color-text);font-size:24px}
+.stats small{font-size:11px}
+.scroll{overflow:visible;padding:6px 0 10px}
+.calendar,.months{min-width:0!important;gap:2px}
+.months{font-size:8px}
+:global([data-theme="dark"]) .platform{--heat:#24c65c;background:linear-gradient(145deg,#142c46bb,#08182dbb)}
+:global([data-theme="dark"]) .platform[data-platform="leetcode"]{--heat:#e99a30}
+:global([data-theme="dark"]) .section{border-color:#829cd68c;background:linear-gradient(135deg,#102640ee,#07182ce8 65%,#28213ce8)}
+@media(max-width:480px){.section{padding:12px}.platform{padding:10px}.calendar,.months{gap:1px}.months{font-size:7px}}
