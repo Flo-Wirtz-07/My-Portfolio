@@ -51,13 +51,14 @@ function Calendar({platform}: {platform:Platform}) {
   const error = state.key===key&&state.error;
   const length = Math.round((end.getTime()-first.getTime())/86400000);
   const counts = new Map(data?.days.map(d=>[d.date,d.count]));
-  const max = Math.max(1,...(data?.days.map(d=>d.count)??[]));
-  const cells = Array.from({length},(_,i)=>{const date=new Date(Date.UTC(year,0,i+1)).toISOString().slice(0,10);return {date,count:counts.get(date)??0}});
+  
+  const cells = Array.from({length},(_,i)=>{const date=new Date(first.getTime()+i*86400000).toISOString().slice(0,10);return {date,count:counts.get(date)??0}});
   const visible = cells.filter(d=>d.date<=today);
+  const max = Math.max(1,...visible.map(d=>d.count));
   const columns = Math.max(1,Math.ceil((visible.length+first.getUTCDay())/7));
   return <article className={styles.platform} data-platform={platform}>
     <header className={styles.row}><h3><a className={styles.profile} href={profiles[platform]} target="_blank" rel="noreferrer"><img alt="" src={'https://cdn.simpleicons.org/'+platform+'/'+(platform==='github'?'ffffff':'ffa116')}/>{platform==='github'?'GitHub':'LeetCode'} ↗</a></h3><div className={styles.period}><button aria-label="Previous three months" onClick={()=>{setOffset(v=>v+1);setSelected('')}}>‹</button><span>{first.toLocaleString('en',{month:'short',timeZone:'UTC'})}–{new Date(end.getTime()-86400000).toLocaleString('en',{month:'short',timeZone:'UTC'})} {year}</span><button aria-label="Next three months" disabled={!offset} onClick={()=>{setOffset(v=>Math.max(0,v-1));setSelected('')}}>›</button></div></header>
-    {data?<><div className={styles.stats}>{data.stats.map(s=><div key={s.label}><strong>{s.value.toLocaleString()}</strong><small>{s.label}{s.label==='Contributions'||s.label==='Submissions'||s.label==='Active days'?' · '+year:''}</small></div>)}</div>
+    {data?<><div className={styles.stats}>{data.stats.map(s=><div key={s.label}><strong>{(s.label==='Contributions'||s.label==='Submissions'?visible.reduce((n,d)=>n+d.count,0):s.label==='Active days'?visible.filter(d=>d.count>0).length:s.value).toLocaleString()}</strong><small>{s.label}{s.label==='Contributions'||s.label==='Submissions'||s.label==='Active days'?' · period':''}</small></div>)}</div>
     <div className={styles.scroll}><div className={styles.months} style={{gridTemplateColumns:'repeat('+columns+', minmax(0, 1fr))'}}>{visible.filter(d=>d.date.endsWith('-01')).map(d=><span key={d.date} style={{gridColumn:Math.floor((Number((Date.parse(d.date)-first.getTime())/86400000)+first.getUTCDay())/7)+1}}>{new Date(d.date+'T00:00:00Z').toLocaleString('en',{month:'short',timeZone:'UTC'})}</span>)}</div><div className={styles.calendar} style={{gridTemplateColumns:'repeat('+columns+', minmax(0, 1fr))'}}>
       {Array.from({length:first.getUTCDay()},(_,i)=><span key={'pad'+i}/>)}
       {visible.map((d,i)=>{const level=d.count?Math.min(4,Math.ceil(d.count/max*4)):0;const label=d.date+': '+d.count+' '+(platform==='github'?'contributions':'submissions');return <button type="button" key={d.date} className={styles.cell} data-level={level} disabled={d.date>today} aria-label={label} title={label} onMouseEnter={()=>setSelected(label)} onFocus={()=>setSelected(label)} onClick={()=>setSelected(label)} style={{animationDelay:Math.floor(i/7)*12+'ms'}}/>})}
