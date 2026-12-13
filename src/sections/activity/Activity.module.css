@@ -48,5 +48,5 @@
 .end{margin-top:16px;padding-top:16px}
 :global([data-theme="dark"]) .section{background:linear-gradient(145deg,#0b1d35dc,#101b30e8);border-color:#7295ff55}
 :global([data-theme="dark"]) .platform{background:#10233b99;border-color:#7295ff26}
-@media(min-width:901px){.calendar,.months{grid-template-columns:repeat(var(--weeks,53),minmax(4px,1fr))!important}}
+
 @media(max-width:900px){.panels{grid-template-columns:1fr}.calendar,.months{min-width:620px}}
