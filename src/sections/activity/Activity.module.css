@@ -30,3 +30,10 @@
 .status{padding:20px 0}
 @keyframes ink{from{opacity:0;transform:scale(.65)}to{opacity:1;transform:scale(1)}}
 @media(prefers-reduced-motion:reduce){.cell{animation:none;transition:none}.cell:hover,.cell:focus-visible{transform:none}}
+
+/* Editorial journal: two independent translucent paper panels. */
+.platform{border:1px solid var(--color-border);border-radius:12px;padding:clamp(16px,3vw,28px);margin:18px 0;background:color-mix(in srgb,var(--color-surface) 45%,transparent);box-shadow:0 4px 20px rgb(0 0 0 / 3%)}
+.platform h3{display:flex;align-items:center;gap:10px}.platform h3::before{content:'';width:9px;height:9px;border-radius:50%;background:var(--heat)}
+.platform a{border:1px solid var(--color-border);padding:7px 10px;border-radius:20px;transition:color .2s,border-color .2s}.platform a:hover{border-color:var(--heat)}
+.months{display:grid;gap:4px;min-width:690px;margin-bottom:8px;font:10px var(--font-mono);color:var(--color-text-secondary)}
+.stats>div{flex:1;min-width:100px}.stats strong{color:var(--heat)}
