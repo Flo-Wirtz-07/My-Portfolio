@@ -1,8 +1,8 @@
 import { useState, type CSSProperties } from 'react';
 import { motion, useReducedMotion } from 'motion/react';
-import { Clapperboard, TrainFront, Cloud, Code2, FileText, Trophy, ArrowUpRight } from 'lucide-react';
+import { Clapperboard, TrainFront, Cloud, Code2, FileText, Trophy } from 'lucide-react';
 import { TechLogo, skills, brandStyle } from '../hero/TechLogo';
-import IconAction, { GitHubIcon } from '../../components/ui/IconAction';
+import IconAction from '../../components/ui/IconAction';
 import BehindBuild from './BehindBuild';
 import styles from './Projects.module.css';
 
@@ -46,15 +46,15 @@ export default function Projects() {
   const [opened, setOpened] = useState<number | null>(null);
   const reduced = useReducedMotion();
 
-  return <section id="work" className={styles.section} aria-labelledby="projects-heading">
+  return <section className={styles.section} aria-labelledby="projects-heading">
     <span className="mono chapter-label">第02話 — THE CREATIONS</span>
     <motion.div initial={reduced ? false : { opacity: 0, y: 12 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: reduced ? 0 : .45 }}>
       <h2 id="projects-heading" className={styles.heading}>Ideas in <span>bloom.</span></h2>
       <p className={styles.subtitle}>A little imagination. A lot of engineering.</p>
-      <div className={styles.grid} data-focus={active} onPointerLeave={e => { if(e.pointerType === 'mouse' && !e.currentTarget.contains(document.activeElement)) setActive(0); }}>
-        {[0, 1, 2].map(group => <div key={group} className={styles.pair} data-side={Math.floor(active / 2) === group ? active % 2 : -1}>{projects.map((project, i) => {
-          if (Math.floor(i / 2) !== group) return null;
-          return <article data-slot={i} key={project.name} tabIndex={0} className={styles.tile} data-active={active === i} aria-label={project.name + ' — demo concept'} style={{ color: "var(--color-text)" }} onPointerEnter={e => { if(e.pointerType === 'mouse') setActive(i); }} onFocus={e => { if(e.currentTarget.matches(':focus-visible')) setActive(i); }} onClick={() => setActive(i)}>
+      <div className={styles.featured} aria-live="polite">
+        {projects.map((project, i) => {
+          if (i !== active) return null;
+          return <article data-slot={i} key={project.name} className={`${styles.tile} ${styles.feature}`} data-active={active === i} aria-label={project.name + ' — demo concept'} style={{ color: "var(--color-text)" }}>
             <div className={styles.art} style={{ '--ink': project.color } as CSSProperties} aria-hidden="true"><ArchiveArt index={i}/><svg className={styles.blueprint} viewBox="0 0 320 190" fill="none" stroke="currentColor" strokeWidth="1.4">
 <rect x="20" y="24" width="280" height="142" rx="9" fill="var(--color-background)" strokeOpacity=".35"/>
 <path d="M20 43H300" strokeOpacity=".3"/>{[30,39,48].map(x=><circle key={x} cx={x} cy="34" r="2" fill="currentColor" stroke="none"/>)}
@@ -63,11 +63,12 @@ export default function Projects() {
 {i===0 ? <><path className={styles.playhead} d="M34 136V158"/>{[58,75,92,109].map((y,k)=><rect key={y} className={styles.signal} style={{animationDelay:k*.18+'s'}} x="216" y={y} width="70" height="9" rx="2" fill="var(--color-accent)" stroke="none"/>)}</> : i===1 ? <path className={styles.trace} pathLength="1" d="M42 130L140 145L222 65L278 100"/> : i===2 ? <><path className={styles.trace} pathLength="1" d="M35 145L65 120L90 130L120 104L150 119L180 99L210 112L245 91L285 103"/>{[0,1,2].map(k=><circle key={k} className={styles.signal} style={{animationDelay:k*.2+'s'}} cx={100+k*87} cy="62" r="3" fill="var(--color-accent)" stroke="none"/>)}</> : i===3 ? <>{[0,1,2].map(k=><path key={k} className={styles.trace} style={{animationDelay:k*.3+'s'}} pathLength="1" d={`M54 ${67+k*33}l3 3 6 -7`}/>)}</> : i===4 ? <><path className={styles.scanline} d="M110 57H210"/>{[90,103,116,129,142].map((y,k)=><path key={y} className={styles.trace} style={{animationDelay:k*.15+'s'}} pathLength="1" d={`M117 ${y}H202`}/>)}</> : <><path className={styles.trace} pathLength="1" strokeDasharray="4 4" d="M95 75L120 130L190 78L220 120"/><circle className={styles.ball} cx="95" cy="75" r="4" fill="var(--color-accent)" stroke="none"/></>}
 </g></svg><span className={styles.kanji}>{['映像','旅','雲','冒険','創造','蹴球'][i]}</span><span className={styles.previewLabel}>CONCEPT STUDY</span></div>
             <span className={styles.index}>{String(i+1).padStart(2,'0')}</span>
-            <div className={styles.info}><strong>{project.name}</strong><span className={styles.category}>{project.category} · Concept</span><span className={styles.summary}>{summaries[i]}</span><span className={styles.tags}>{stacks[i].map(tech=>{ const brand = skills.find(s=>s.name===tech); return <span key={tech} style={brandStyle(brand?.color ?? (tech==='FFmpeg'?'#007808':tech==='PostgreSQL'?'#336791':'#D32F2F'))}>{brand ? <TechLogo logo={brand.logo}/> : tech==='FFmpeg' ? <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M2 3H22L17 8H7V11H17L12 16H7V21H2Z"/></svg> : tech==='PostgreSQL' ? <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5V19C4 23 20 23 20 19V5M4 12C4 16 20 16 20 12"/></svg> : <FileText aria-hidden="true"/>}<span>{tech}</span></span>; })}</span><div className={styles.projectContext}><motion.div key={active === i ? 'overview' : 'features'} initial={reduced ? false : {opacity:0,y:4}} animate={{opacity:1,y:0}} transition={{duration:reduced ? 0 : .25}}><span className={styles.contextLabel}>{active === i ? 'PROJECT OVERVIEW' : 'KEY FEATURES'}</span>{active === i ? <p className={styles.description}>{project.description}</p> : <ul className={styles.featureList}>{features[i].map(feature=><li key={feature}>{feature}</li>)}</ul>}</motion.div></div><span className={styles.links}><IconAction label="GitHub" icon={<GitHubIcon/>} unavailable/><IconAction label="Website" icon={<ArrowUpRight/>} unavailable/><IconAction label="System Design" icon={<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><rect x="8" y="2" width="8" height="6" rx="1"/><path d="M12 8V12M5 16V12H19V16"/><rect x="1" y="16" width="8" height="6" rx="1"/><rect x="15" y="16" width="8" height="6" rx="1"/></svg>} showLabel onClick={()=>setOpened(i)}/></span></div>
+            <div className={styles.info}><strong>{project.name}</strong><span className={styles.category}>{project.category} · Concept</span><span className={styles.summary}>{summaries[i]}</span><span className={styles.tags}>{stacks[i].map(tech=>{ const brand = skills.find(s=>s.name===tech); return <span key={tech} style={brandStyle(brand?.color ?? (tech==='FFmpeg'?'#007808':tech==='PostgreSQL'?'#336791':'#D32F2F'))}>{brand ? <TechLogo logo={brand.logo}/> : tech==='FFmpeg' ? <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M2 3H22L17 8H7V11H17L12 16H7V21H2Z"/></svg> : tech==='PostgreSQL' ? <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5V19C4 23 20 23 20 19V5M4 12C4 16 20 16 20 12"/></svg> : <FileText aria-hidden="true"/>}<span>{tech}</span></span>; })}</span><div className={styles.projectContext}><p className={styles.description}>{project.description}</p><ul className={styles.featureList}>{features[i].map(feature=><li key={feature}>{feature}</li>)}</ul></div><span className={styles.links}><IconAction label="System Design" icon={<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><rect x="8" y="2" width="8" height="6" rx="1"/><path d="M12 8V12M5 16V12H19V16"/><rect x="1" y="16" width="8" height="6" rx="1"/><rect x="15" y="16" width="8" height="6" rx="1"/></svg>} showLabel onClick={()=>setOpened(i)}/></span></div>
           </article>;
-        })}</div>)}
+        })}
       </div>
-      <div className={styles.footer}><span>HOVER / TAP TO EXPLORE</span><span>{String(projects.length).padStart(2, '0')} / DEMO CONCEPTS</span></div><div className={styles.closing}><span>まだ途中</span><p>Always a work in progress.</p></div>
+      <div className={styles.shelf} role="group" aria-label="Choose a project">{projects.map((project, i) => <button type="button" key={project.name} aria-pressed={active === i} onClick={() => setActive(i)}><span className={styles.thumb}><ArchiveArt index={i}/></span>{project.name}</button>)}</div>
+      <div className={styles.closing}><span>まだ途中</span><p>Always a work in progress.</p></div>
     </motion.div>
     {opened !== null && <BehindBuild key={opened} index={opened} name={projects[opened].name} description={projects[opened].description} preview={<div className={styles.productPreview}>{summaries[opened]}</div>} onClose={()=>setOpened(null)}/>}
   </section>;

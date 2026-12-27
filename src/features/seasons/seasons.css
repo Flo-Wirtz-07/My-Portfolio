@@ -1,0 +1,51 @@
+/* One year, five episodes. Each season owns a colour and a sky. */
+:root{--season:#f2a3bc;}
+:root[data-season='summer']{--season:#cfe86a;}
+:root[data-season='autumn']{--season:#f39a5a;}
+:root[data-season='winter']{--season:#a9cdf5;}
+:root[data-theme='light']{--season:#ad3f66;}
+:root[data-theme='light'][data-season='summer']{--season:#46701b;}
+:root[data-theme='light'][data-season='autumn']{--season:#a5461a;}
+:root[data-theme='light'][data-season='winter']{--season:#2b639d;}
+.chapter-label.chapter-label{color:var(--season);transition:color .8s;}
+
+.season-canvas{position:absolute;inset:0;width:100%;height:100%;z-index:2;}
+.season-sky{position:absolute;inset:0;opacity:0;transition:opacity 1.4s;}
+.season-sky[data-on='true']{opacity:1;}
+.season-sky[data-sky='spring']{background:radial-gradient(ellipse at 90% 0,#d77b9f2e,transparent 50%);}
+.season-sky[data-sky='summer']{background:radial-gradient(ellipse at 100% 100%,#3f8f6a4d,transparent 52%),radial-gradient(ellipse at 0 90%,#2b6f7447,transparent 48%);}
+.season-sky[data-sky='autumn']{background:radial-gradient(ellipse at 0 100%,#c4532b45,transparent 52%),radial-gradient(ellipse at 100% 20%,#8f3f4a3b,transparent 48%);}
+.season-sky[data-sky='winter']{background:radial-gradient(ellipse at 50% 110%,#8fb6e84d,transparent 58%),radial-gradient(ellipse at 100% 0,#5b7fb53b,transparent 48%);}
+
+/* The blossom frames the first and last episode, then leaves the page clear. */
+.sakura-canopy.sakura-canopy{transition:opacity .9s,translate 1.2s cubic-bezier(.22,1,.36,1);}
+.sakura-canopy.sakura-left{width:min(27vw,520px);}
+.sakura-canopy.sakura-right{width:min(20vw,400px);}
+:root:not([data-season='spring']) .sakura-canopy.sakura-canopy{opacity:0;translate:0 -60px;}
+
+.season{position:relative;scroll-margin-top:-68px;outline:none;}
+.season::after{content:attr(data-kanji);position:absolute;right:0;top:calc(var(--section-spacing) - 14px);font:500 clamp(76px,13vw,148px)/1 "Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif;color:var(--color-text);opacity:.09;pointer-events:none;}
+.portfolio-page{padding-bottom:110px;}
+.portfolio-header{align-items:flex-start;}
+.portfolio-header .chapter-label{margin-top:clamp(56px,6.5vw,84px);}
+#beginning section{padding-top:14px;}
+#activity::after{top:-8px;}
+
+.player{position:fixed;z-index:var(--z-navigation);left:50%;bottom:16px;transform:translateX(-50%);display:flex;align-items:center;gap:18px;width:max-content;max-width:calc(100vw - 24px);padding:6px 8px 6px 20px;border:1px solid var(--color-border-strong);border-radius:14px;background:var(--color-surface);box-shadow:0 10px 34px #0005;}
+.player-now{width:122px;font-size:.88rem;font-weight:600;line-height:1.3;white-space:nowrap;}
+.player-now small{display:block;color:var(--season);font-weight:500;font-size:.75rem;}
+.player ol{display:flex;gap:4px;margin:0;padding:0;list-style:none;}
+.player button{position:relative;width:clamp(40px,7vw,64px);height:46px;border:0;border-radius:9px;background:none;color:var(--color-text-secondary);font-size:1.05rem;cursor:pointer;overflow:hidden;}
+.player button:hover{background:var(--color-surface-hover);color:var(--color-text);}
+.player button::before,.player i{content:'';position:absolute;left:6px;right:6px;bottom:4px;height:3px;border-radius:2px;background:var(--color-border-strong);}
+.player i{background:var(--season);transform-origin:left;}
+.player [aria-current]{color:var(--season);font-weight:700;}
+@media(max-width:480px){.player{gap:8px;padding-left:14px;}.player-now{width:100px;font-size:.8rem;}}
+
+.eyecatch{position:fixed;inset:0;z-index:var(--z-overlay);overflow:hidden;background:#e88cae;color:#14161f;}
+.eyecatch[data-card='summer']{background:#b9d84f;}.eyecatch[data-card='autumn']{background:#ee7f3d;}.eyecatch[data-card='winter']{background:#a9cdf5;}
+.eyecatch-kanji{position:absolute;right:-3vw;top:50%;translate:0 -52%;font:700 min(88vh,72vw)/1 "Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif;color:#fff;opacity:.5;}
+.eyecatch-title{position:absolute;left:8vw;top:24vh;display:grid;gap:8px;font-size:clamp(1rem,2vw,1.5rem);font-weight:600;}
+.eyecatch-title strong{font-size:clamp(2.8rem,9vw,7rem);line-height:.98;letter-spacing:-.055em;max-width:7ch;}
+.eyecatch img{position:absolute;right:12vw;bottom:0;height:min(62vh,72vw);width:auto;}
+html,body{overflow-x:clip;}

@@ -1,11 +1,12 @@
 import { useEffect, useRef, type CSSProperties } from 'react';
 import './Atmosphere.css';
-import { SakuraRain } from 'sakura-rain/react';
+import SeasonCanvas from '../seasons/SeasonCanvas';
+import type { Season } from '../seasons/chapters';
 import sakuraLeft from './sakura-left.webp';
 import sakuraRight from './sakura-right.webp';
 
 /** Decorative scenery stays outside the reading column. */
-export default function Atmosphere() {
+export default function Atmosphere({ season }: { season: Season }) {
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const photo = new Image();
@@ -34,12 +35,10 @@ export default function Atmosphere() {
     <div className="atmosphere-ridge ridge-far" style={{'--day-photo': 'url("'+import.meta.env.BASE_URL+'assets/environment/fuji-daybreak.webp")','--night-photo': 'url("'+import.meta.env.BASE_URL+'assets/environment/fuji-midnight.webp")'} as CSSProperties} />
     <div className="atmosphere-ridge ridge-near" />
     <div className="atmosphere-wash" />
-    {/* Decorative canopy; the rain canvas is managed by the package. */}
+    {(['spring', 'summer', 'autumn', 'winter'] as const).map(name => <div key={name} className="season-sky" data-sky={name} data-on={season === name} />)}
+    {/* Decorative canopy. */}
     <img className="sakura-canopy sakura-left" src={sakuraLeft} alt="" />
     <img className="sakura-canopy sakura-right" src={sakuraRight} alt="" />
-    <SakuraRain count={55} speed={0.45} wind={0.25}
-      size={[14, 28]} colors={['#e88cae', '#f2a3bc', '#d77b9f', '#ffc1d3']}
-      opacity={[0.65, 0.95]} interactive={true}
-      respectReducedMotion={true} zIndex={2} />
+    <SeasonCanvas season={season} />
   </div>;
 }

@@ -82,3 +82,5 @@
 .months{font-size:13px;font-weight:600;color:var(--color-text);margin-bottom:12px;line-height:1.5}.months span{white-space:nowrap;overflow:visible}
 .scroll{max-width:320px}.calendar{gap:4px}.cell{border-radius:3px}.cell[data-month="10"],.cell[data-month="12"],.cell[data-month="02"],.cell[data-month="04"],.cell[data-month="06"],.cell[data-month="08"]{outline:1px solid color-mix(in srgb,var(--color-text-secondary) 22%,transparent);outline-offset:-1px}
 .end{border-color:var(--color-border)}
+
+.quiet{display:grid;gap:8px;align-content:center;min-height:170px;padding:12px 4px;}.quiet strong{font-size:1.25rem;letter-spacing:-.03em}.quiet p{font-size:.92rem;line-height:1.7}.quiet a,.quiet button{color:var(--color-accent);background:none;border:0;padding:0;font:inherit;text-decoration:underline;cursor:pointer}
