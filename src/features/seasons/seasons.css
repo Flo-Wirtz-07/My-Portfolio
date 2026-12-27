@@ -24,18 +24,17 @@
 :root:not([data-season='spring']) .sakura-canopy.sakura-canopy{opacity:0;translate:0 -60px;}
 
 .season{position:relative;scroll-margin-top:-68px;outline:none;}
-.season::after{content:attr(data-kanji);position:absolute;right:0;top:calc(var(--section-spacing) - 14px);font:500 clamp(76px,13vw,148px)/1 "Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif;color:var(--color-text);opacity:.09;pointer-events:none;}
 .portfolio-page{padding-bottom:110px;}
 .portfolio-header{align-items:flex-start;}
 .portfolio-header .chapter-label{margin-top:clamp(56px,6.5vw,84px);}
 #beginning section{padding-top:14px;}
-#activity::after{top:-8px;}
+#activity .stamp{top:-22px;}
 
 .player{position:fixed;z-index:var(--z-navigation);left:50%;bottom:16px;transform:translateX(-50%);display:flex;align-items:center;gap:18px;width:max-content;max-width:calc(100vw - 24px);padding:6px 8px 6px 20px;border:1px solid var(--color-border-strong);border-radius:14px;background:var(--color-surface);box-shadow:0 10px 34px #0005;}
 .player-now{width:122px;font-size:.88rem;font-weight:600;line-height:1.3;white-space:nowrap;}
 .player-now small{display:block;color:var(--season);font-weight:500;font-size:.75rem;}
 .player ol{display:flex;gap:4px;margin:0;padding:0;list-style:none;}
-.player button{position:relative;width:clamp(40px,7vw,64px);height:46px;border:0;border-radius:9px;background:none;color:var(--color-text-secondary);font-size:1.05rem;cursor:pointer;overflow:hidden;}
+.player button{position:relative;width:clamp(40px,7vw,64px);height:46px;border:0;border-radius:9px;background:none;color:var(--color-text-secondary);font-size:1.05rem;cursor:pointer;}
 .player button:hover{background:var(--color-surface-hover);color:var(--color-text);}
 .player button::before,.player i{content:'';position:absolute;left:6px;right:6px;bottom:4px;height:3px;border-radius:2px;background:var(--color-border-strong);}
 .player i{background:var(--season);transform-origin:left;}
@@ -49,3 +48,49 @@
 .eyecatch-title strong{font-size:clamp(2.8rem,9vw,7rem);line-height:.98;letter-spacing:-.055em;max-width:7ch;}
 .eyecatch img{position:absolute;right:12vw;bottom:0;height:min(62vh,72vw);width:auto;}
 html,body{overflow-x:clip;}
+
+/* Header tools */
+.header-tools{display:flex;align-items:center;gap:12px;margin-top:34px;}
+.sound-toggle{display:grid;place-items:center;width:44px;height:44px;border:1px solid var(--color-border-strong);border-radius:50%;background:var(--color-surface);color:var(--color-text);cursor:pointer;}
+.sound-toggle[aria-pressed='true']{color:var(--season);border-color:var(--season);}
+
+/* Today in the 72 small seasons */
+.today{display:flex;align-items:center;gap:22px;margin-top:44px;padding-bottom:var(--section-spacing);font-size:.88rem;line-height:1.6;color:var(--color-text-secondary);}
+.today strong{display:block;font-size:1.25rem;letter-spacing:-.025em;color:var(--color-text);}
+.today-kanji{flex:none;writing-mode:vertical-rl;padding:12px 7px;border:1px solid var(--season);font:600 1.3rem/1 "Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif;letter-spacing:.14em;color:var(--season);}
+
+/* Collectable season stamps */
+[data-stamp='spring']{--ink:#e0688f;}[data-stamp='summer']{--ink:#7fa531;}[data-stamp='autumn']{--ink:#e2662c;}[data-stamp='winter']{--ink:#5b95d6;}
+.stamp{position:absolute;z-index:3;right:0;top:calc(var(--section-spacing) - 18px);display:grid;justify-items:center;gap:8px;padding:0;border:0;background:none;color:var(--color-text);cursor:pointer;}
+.stamp-face{display:grid;place-items:center;width:clamp(74px,12vw,132px);aspect-ratio:1;border:2px dashed color-mix(in srgb,var(--color-text) 24%,transparent);border-radius:50%;font:600 clamp(40px,6.600vw,74px)/1 "Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif;color:color-mix(in srgb,var(--color-text) 26%,transparent);transition:color .25s,border-color .25s;}
+.stamp:hover .stamp-face,.stamp:focus-visible .stamp-face{color:var(--ink);border-color:var(--ink);}
+.stamp[data-got='true']{cursor:default;}
+.stamp[data-got='true'] .stamp-face{border:4px double var(--ink);color:var(--ink);background:color-mix(in srgb,var(--ink) 11%,transparent);}
+.stamp-hint{font-size:.75rem;color:var(--color-text-secondary);}
+.card{margin-top:clamp(48px,8vw,88px);}
+.card h3{font-size:clamp(1.35rem,2.600vw,1.8rem);letter-spacing:-.035em;margin-bottom:8px;}
+.card p{line-height:1.65;max-width:44ch;}
+.card-paper{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:24px;padding:clamp(20px,3vw,32px);border-radius:6px;background:#f6f1e4;color:#20232b;}
+.card-paper p{color:#565a66;}.card-paper h3{color:#20232b;}
+.card-slots{display:flex;gap:clamp(8px,1.500vw,14px);}
+.card-slots button{display:grid;place-items:center;width:clamp(58px,8vw,78px);aspect-ratio:1;border:1.500px dashed #a9a290;border-radius:50%;background:none;color:#aaa390;font:600 clamp(28px,4vw,40px)/1 "Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif;cursor:pointer;}
+.card-slots button:hover{border-color:#20232b;color:#20232b;}
+.card-slots [data-got='true'],.card-slots [data-got='true']:hover{border:3px double var(--ink);color:var(--ink);rotate:-8deg;}
+.card-slots [data-got='true']:nth-child(even){rotate:7deg;}
+.secret{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(20px,4vw,48px);align-items:center;margin-top:44px;border-bottom:1px solid var(--color-border-strong);}
+.secret h3{font-size:clamp(1.8rem,4vw,2.700rem);line-height:1.1;margin:14px 0 12px;}
+.secret button{margin-top:20px;min-height:44px;padding:0 18px;border:1px solid var(--color-border-strong);border-radius:999px;background:none;color:var(--color-text);font:600 .88rem var(--font-sans);cursor:pointer;}
+.secret img{display:block;width:100%;height:auto;}
+@media(max-width:700px){.secret{grid-template-columns:minmax(0,1fr);}}
+
+/* Mini Bishal on the episode bar */
+.runner-track{position:absolute;left:14px;right:62px;bottom:100%;height:0;pointer-events:none;}
+.runner{position:absolute;bottom:-1px;left:calc(var(--at,0) * 100%);width:34px;height:38px;}
+.runner img{display:block;width:34px;height:auto;position:absolute;bottom:0;left:0;transform-origin:50% 100%;}
+.runner svg{position:absolute;bottom:1px;left:34px;width:13px;height:13px;rotate:var(--roll,0deg);transition:left .25s;}
+.runner[data-back='true'] svg{left:-14px;}
+.runner[data-running='true'] img{animation:runner-hop .28s ease-in-out infinite alternate;}
+@keyframes runner-hop{from{transform:translateY(0) rotate(-5deg);}to{transform:translateY(-5px) rotate(5deg);}}
+.player [data-got='true']::after{content:'';position:absolute;top:6px;right:9px;width:7px;height:7px;border-radius:50%;background:var(--season);}
+/* The blossom scrolls away with the hero, so it never sits over later text. */
+:root[data-chapter='0'] .sakura-canopy.sakura-canopy{translate:0 calc(var(--travel) * -.85);transition:opacity .9s;}

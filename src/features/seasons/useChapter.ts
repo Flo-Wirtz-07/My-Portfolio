@@ -23,6 +23,6 @@ export function useChapter() {
     addEventListener('resize', update);
     return () => { cancelAnimationFrame(frame); removeEventListener('scroll', update); removeEventListener('resize', update); };
   }, []);
-  useEffect(() => { document.documentElement.dataset.season = chapters[current].season; }, [current]);
+  useEffect(() => { document.documentElement.dataset.season = chapters[current].season; document.documentElement.dataset.chapter = String(current); }, [current]);
   return current;
 }
