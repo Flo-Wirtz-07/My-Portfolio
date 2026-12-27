@@ -2,6 +2,10 @@ import { useRef, useState } from 'react';
 import Atmosphere from './features/environment/Atmosphere';
 import EpisodePlayer from './features/seasons/EpisodePlayer';
 import Eyecatch from './features/seasons/Eyecatch';
+import SoundToggle from './features/seasons/SoundToggle';
+import Stamp from './features/seasons/Stamp';
+import StampCard from './features/seasons/StampCard';
+import TodayInJapan from './features/seasons/TodayInJapan';
 import { chapters } from './features/seasons/chapters';
 import { useChapter } from './features/seasons/useChapter';
 import ThemeToggle from './components/ui/ThemeToggle';
@@ -33,12 +37,13 @@ export default function App() {
 
   return <><Atmosphere season={chapters[current].season} /><main className="portfolio-page content-container">
     <div id="beginning" tabIndex={-1} style={{ outline: 'none' }}>
-      <header className="portfolio-header"><span className="mono chapter-label">第01話 — THE BEGINNING</span><ThemeToggle /></header>
+      <header className="portfolio-header"><span className="mono chapter-label">第01話 — THE BEGINNING</span><span className="header-tools"><SoundToggle season={chapters[current].season} /><ThemeToggle /></span></header>
       <Hero />
+      <TodayInJapan />
     </div>
-    <div id="work" className="season" data-kanji="夏" tabIndex={-1}><Projects /></div>
-    <div id="experience" className="season" data-kanji="秋" tabIndex={-1}><Experience /></div>
-    <div id="activity" className="season" data-kanji="冬" tabIndex={-1}><Activity /></div>
-    <div id="next" className="season" data-kanji="春" tabIndex={-1}><Next /></div>
+    <div id="work" className="season" tabIndex={-1}><Stamp season="summer" kanji="夏" /><Projects /></div>
+    <div id="experience" className="season" tabIndex={-1}><Stamp season="autumn" kanji="秋" /><Experience /></div>
+    <div id="activity" className="season" tabIndex={-1}><Stamp season="winter" kanji="冬" /><Activity /></div>
+    <div id="next" className="season" tabIndex={-1}><Stamp season="spring" kanji="春" /><Next><StampCard onJump={jump} /></Next></div>
   </main><EpisodePlayer current={current} onJump={jump} /><Eyecatch index={card} /></>;
 }

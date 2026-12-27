@@ -1,7 +1,8 @@
+import type { ReactNode } from 'react';
 import { ArrowUpRight } from 'lucide-react';
 import styles from './Next.module.css';
 
-export default function Next() {
+export default function Next({ children }: { children?: ReactNode }) {
   return <section className={styles.section} aria-labelledby="next-heading">
     <span className="mono chapter-label">第05話 — NEXT EPISODE</span>
     <div className={styles.layout}>
@@ -15,6 +16,7 @@ export default function Next() {
       </div>
       <div className={styles.preview}><span lang="ja" aria-hidden="true">次回予告</span><img src={`${import.meta.env.BASE_URL}assets/character/avatar.png`} alt="Bishal as a chibi footballer" /></div>
     </div>
+    {children}
     <p className={styles.end}><span lang="ja">つづく</span> To be continued</p>
   </section>;
 }
